@@ -46,6 +46,8 @@ export default function UrediPredmet() {
   const [price, setPrice] = useState("");
   const [priceUnit, setPriceUnit] = useState<PriceUnit>("day");
   const [count, setCount] = useState(0);
+  const [capacity, setCapacity] = useState("");
+  const [stay, setStay] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -72,6 +74,8 @@ export default function UrediPredmet() {
       setName(t.data.name);
       setPrice(centsToInput(t.data.price_cents));
       setPriceUnit(t.data.price_unit);
+      setCapacity(t.data.capacity != null ? String(t.data.capacity) : "");
+      setStay(t.data.default_duration_min);
       setReservable(t.data.reservable);
       setAssignment(t.data.assignment_mode);
       const own =
@@ -106,14 +110,25 @@ export default function UrediPredmet() {
       setError("Cijenu upiši kao broj, npr. 15 ili 12,50.");
       return;
     }
+    const counting = type.tracking === "count";
+    const cap = capacity.trim() === "" ? null : Number(capacity.trim());
+    if (counting && cap != null && (!Number.isInteger(cap) || cap < 1 || cap > 100000)) {
+      setError("Kapacitet upiši kao cijeli broj, npr. 500, ili ostavi prazno.");
+      return;
+    }
     setBusy(true);
     setError(null);
     const { error: e1 } = await supabase
       .from("item_types")
-      .update({ name: name.trim(), price_cents: cents, price_unit: priceUnit })
+      .update({
+        name: name.trim(),
+        price_cents: cents,
+        price_unit: priceUnit,
+        ...(counting ? { capacity: cap, default_duration_min: stay } : {}),
+      })
       .eq("id", type.id);
     let e2 = null;
-    if (!e1 && count !== units.length) {
+    if (!e1 && !counting && count !== units.length) {
       ({ error: e2 } = await supabase.rpc("set_unit_count", {
         p_item_type_id: type.id,
         p_count: count,
@@ -216,14 +231,41 @@ export default function UrediPredmet() {
           ))}
         </Row>
       </View>
-      <Stepper
-        label="Ukupno komada"
-        value={count}
-        min={0}
-        max={1000}
-        onChange={(n) => isOwner && setCount(n)}
-      />
-      {count < units.length ? (
+      {type.tracking === "count" ? (
+        <>
+          <Body muted>Samo brojanje: bez oznaka i mjesta, bilježi se koliko je prodano.</Body>
+          <Field
+            label="Koliko gostiju stane (neobavezno)"
+            value={capacity}
+            onChangeText={setCapacity}
+            keyboardType="number-pad"
+            editable={isOwner}
+            hint="Iz broja prodanih i kapaciteta turisti na karti vide kolika je gužva."
+          />
+          <View>
+            <Label>Gost obično ostaje</Label>
+            <Row>
+              {[60, 120, 180, 240, null].map((m) => (
+                <Chip
+                  key={String(m)}
+                  label={m == null ? "cijeli dan" : `${m / 60} h`}
+                  selected={stay === m}
+                  onPress={() => isOwner && setStay(m)}
+                />
+              ))}
+            </Row>
+          </View>
+        </>
+      ) : (
+        <Stepper
+          label="Ukupno komada"
+          value={count}
+          min={0}
+          max={1000}
+          onChange={(n) => isOwner && setCount(n)}
+        />
+      )}
+      {type.tracking === "count" ? null : count < units.length ? (
         <Body muted>
           Zadnjih {units.length - count} kom bit će maknuto iz mreže. Povijest prodaje i izvještaji
           ostaju.
@@ -241,106 +283,110 @@ export default function UrediPredmet() {
         />
       ) : null}
 
-      {priceUnit === "day" ? (
+      {priceUnit === "day" && type.tracking === "units" ? (
         <>
           <SectionHeading>Dijelovi dana</SectionHeading>
           <SlotsEditor itemTypeId={type.id} businessId={type.business_id} editable={isOwner} />
         </>
       ) : null}
 
-      <SectionHeading>Rezervacije</SectionHeading>
-      {biz && !biz.reservations_enabled ? (
-        <Body muted>
-          Rezervacije su za cijeli objekt isključene. Uključuju se u Postavkama, a ovdje se bira
-          koji se predmeti mogu rezervirati.
-        </Body>
-      ) : null}
-      <Row>
-        <Chip
-          label="Može se rezervirati"
-          selected={reservable}
-          onPress={() => isOwner && setReservable(true)}
-        />
-        <Chip
-          label="Bez rezervacija"
-          selected={!reservable}
-          onPress={() => isOwner && setReservable(false)}
-        />
-      </Row>
-      {reservable ? (
+      {type.tracking === "units" ? (
         <>
-          <View>
-            <Label>Tko bira mjesto</Label>
-            <Row>
-              <Chip
-                label="Gost bira sam"
-                selected={assignment === "guest_choice"}
-                onPress={() => isOwner && setAssignment("guest_choice")}
-              />
-              <Chip
-                label="Automatski, prvo slobodno"
-                selected={assignment === "auto"}
-                onPress={() => isOwner && setAssignment("auto")}
-              />
-            </Row>
-          </View>
-          <View>
-            <Label>Rok dolaska i razdoblje</Label>
-            <Row>
-              <Chip
-                label="Kao za cijeli objekt"
-                selected={!customRules}
-                onPress={() => isOwner && setCustomRules(false)}
-              />
-              <Chip
-                label="Posebno za ovaj predmet"
-                selected={customRules}
-                onPress={() => isOwner && setCustomRules(true)}
-              />
-            </Row>
-          </View>
-          {!customRules && biz ? (
+          <SectionHeading>Rezervacije</SectionHeading>
+          {biz && !biz.reservations_enabled ? (
             <Body muted>
-              {describeBookingRules({
-                holdUntil: shortClock(biz.reservation_hold_until) || null,
-                opensDaysBefore: biz.booking_opens_days_before,
-                opensAt: shortClock(biz.booking_opens_at),
-                closesAt: shortClock(biz.booking_closes_at) || null,
-              })}
+              Rezervacije su za cijeli objekt isključene. Uključuju se u Postavkama, a ovdje se bira
+              koji se predmeti mogu rezervirati.
             </Body>
           ) : null}
-          {customRules && rules ? (
-            <BookingRulesEditor
-              value={rules}
-              onChange={setRules}
-              allowNoHold={false}
-              disabled={!isOwner}
+          <Row>
+            <Chip
+              label="Može se rezervirati"
+              selected={reservable}
+              onPress={() => isOwner && setReservable(true)}
+            />
+            <Chip
+              label="Bez rezervacija"
+              selected={!reservable}
+              onPress={() => isOwner && setReservable(false)}
+            />
+          </Row>
+          {reservable ? (
+            <>
+              <View>
+                <Label>Tko bira mjesto</Label>
+                <Row>
+                  <Chip
+                    label="Gost bira sam"
+                    selected={assignment === "guest_choice"}
+                    onPress={() => isOwner && setAssignment("guest_choice")}
+                  />
+                  <Chip
+                    label="Automatski, prvo slobodno"
+                    selected={assignment === "auto"}
+                    onPress={() => isOwner && setAssignment("auto")}
+                  />
+                </Row>
+              </View>
+              <View>
+                <Label>Rok dolaska i razdoblje</Label>
+                <Row>
+                  <Chip
+                    label="Kao za cijeli objekt"
+                    selected={!customRules}
+                    onPress={() => isOwner && setCustomRules(false)}
+                  />
+                  <Chip
+                    label="Posebno za ovaj predmet"
+                    selected={customRules}
+                    onPress={() => isOwner && setCustomRules(true)}
+                  />
+                </Row>
+              </View>
+              {!customRules && biz ? (
+                <Body muted>
+                  {describeBookingRules({
+                    holdUntil: shortClock(biz.reservation_hold_until) || null,
+                    opensDaysBefore: biz.booking_opens_days_before,
+                    opensAt: shortClock(biz.booking_opens_at),
+                    closesAt: shortClock(biz.booking_closes_at) || null,
+                  })}
+                </Body>
+              ) : null}
+              {customRules && rules ? (
+                <BookingRulesEditor
+                  value={rules}
+                  onChange={setRules}
+                  allowNoHold={false}
+                  disabled={!isOwner}
+                />
+              ) : null}
+            </>
+          ) : null}
+          <ErrorText>{resError}</ErrorText>
+          {isOwner ? (
+            <Button
+              title={resSaved ? "Spremljeno" : "Spremi rezervacije"}
+              onPress={saveReservations}
+              loading={resBusy}
+              block
             />
           ) : null}
+
+          <SectionHeading>Oznake</SectionHeading>
+          <Body muted>Dodirni oznaku za vlastiti naziv, npr. „VIP 1” ili „Uz more 3”.</Body>
+          <View style={s.labels}>
+            {units.map((u) => (
+              <LabelChip
+                key={u.id}
+                label={u.label}
+                disabled={!isOwner}
+                onCommit={(v) => void rename(u, v)}
+              />
+            ))}
+          </View>
         </>
       ) : null}
-      <ErrorText>{resError}</ErrorText>
-      {isOwner ? (
-        <Button
-          title={resSaved ? "Spremljeno" : "Spremi rezervacije"}
-          onPress={saveReservations}
-          loading={resBusy}
-          block
-        />
-      ) : null}
-
-      <SectionHeading>Oznake</SectionHeading>
-      <Body muted>Dodirni oznaku za vlastiti naziv, npr. „VIP 1” ili „Uz more 3”.</Body>
-      <View style={s.labels}>
-        {units.map((u) => (
-          <LabelChip
-            key={u.id}
-            label={u.label}
-            disabled={!isOwner}
-            onCommit={(v) => void rename(u, v)}
-          />
-        ))}
-      </View>
 
       {isOwner ? (
         <>

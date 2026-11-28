@@ -16,9 +16,15 @@ export interface ItemTemplate {
   count: number;
   priceEur: number;
   priceUnit: PriceUnit;
-  /** Za satni najam: koliko traje jedno izdavanje. */
+  /** Za satni najam: koliko traje jedno izdavanje. Za brojanje: koliko gost obično ostaje. */
   durationMin?: number;
+  /** "count": nema mreže mjesta, bilježi se samo broj prodanih (ulaznice, usluge). */
+  tracking?: ItemTracking;
+  /** Za brojanje: koliko gostiju stane, za gužvu na karti. */
+  capacity?: number;
 }
+
+export type ItemTracking = "units" | "count";
 
 export const TEMPLATES: readonly ItemTemplate[] = [
   {
@@ -186,9 +192,46 @@ export const TEMPLATES: readonly ItemTemplate[] = [
     name: "Aquapark (ulaznice)",
     prefix: "A",
     labelStyle: "number",
-    count: 50,
+    count: 0,
     priceEur: 15,
     priceUnit: "day",
+    tracking: "count",
+    capacity: 500,
+  },
+  {
+    key: "tickets",
+    group: "Zabava",
+    name: "Ulaznice ili usluge (samo brojanje)",
+    prefix: "",
+    labelStyle: "number",
+    count: 0,
+    priceEur: 10,
+    priceUnit: "session",
+    tracking: "count",
+  },
+  {
+    key: "massage_count",
+    group: "Usluge",
+    name: "Masaže (samo brojanje)",
+    prefix: "",
+    labelStyle: "number",
+    count: 0,
+    priceEur: 40,
+    priceUnit: "session",
+    durationMin: 60,
+    tracking: "count",
+  },
+  {
+    key: "diving_course",
+    group: "Usluge",
+    name: "Ronjenje s instruktorom (samo brojanje)",
+    prefix: "",
+    labelStyle: "number",
+    count: 0,
+    priceEur: 60,
+    priceUnit: "session",
+    durationMin: 120,
+    tracking: "count",
   },
   {
     key: "massage",

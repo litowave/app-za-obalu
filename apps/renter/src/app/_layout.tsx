@@ -11,7 +11,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { BusinessProvider, useBusiness } from "@/lib/business";
 import { SunProvider } from "@/lib/sun";
 
-/** Bez prijave → prijava; prijavljen bez objekta → čarobnjak; inače bilježnica. */
+/** Bez prijave → prijava; prijavljen bez objekta → čarobnjak; inače bilježnica (ili nova poslovnica). */
 function Gate() {
   const { session, loading: authLoading } = useAuth();
   const { memberships, loading } = useBusiness();
@@ -25,7 +25,8 @@ function Gate() {
       if (first !== "prijava") router.replace("/prijava");
     } else if (memberships.length === 0) {
       if (first !== "carobnjak") router.replace("/carobnjak");
-    } else if (first === "prijava" || first === "carobnjak") {
+    } else if (first === "prijava") {
+      // Čarobnjak ostaje otvoren i kad objekt već postoji: tako se dodaje nova poslovnica.
       router.replace("/");
     }
   }, [authLoading, loading, session, memberships.length, first, router]);

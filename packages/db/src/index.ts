@@ -20,6 +20,8 @@ export type PaymentMethod = Enums["payment_method"];
 export type AssignmentMode = Enums["assignment_mode"];
 export type CrowdLevel = Enums["crowd_level"];
 export type MemberRole = Enums["member_role"];
+export type BusinessPlan = Enums["business_plan"];
+export type ItemTracking = Enums["item_tracking"];
 export type NearbyBusiness =
   Database["public"]["Functions"]["nearby_businesses"]["Returns"][number];
 export type ReservationByToken =

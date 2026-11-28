@@ -1,4 +1,5 @@
-import type { Business, BusinessCategory } from "@obala/db";
+import type { Business, BusinessCategory, BusinessPlan } from "@obala/db";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
@@ -48,15 +49,39 @@ function publicationStatus(b: Business): string {
   if (!b.is_published) return "Objekt nije na karti.";
   if (!b.approved_at)
     return "Zahtjev za objavu je poslan. Objekt se pojavljuje turistima nakon odobrenja.";
-  if (!b.subscription_until || b.subscription_until < new Date().toISOString().slice(0, 10)) {
-    return "Pretplata je istekla, objekt nije na karti. Tvoji podaci ostaju.";
-  }
-  return `Na karti. Pretplata vrijedi do ${b.subscription_until.split("-").reverse().join(". ")}.`;
+  return "Na karti i u QR vodiču za turiste.";
+}
+
+const PLANS: { key: BusinessPlan; label: string; text: string }[] = [
+  {
+    key: "map",
+    label: "Karta",
+    text: "Besplatno: lokacija, opis i QR kod u apartmanima. Bez bilježnice i gužve.",
+  },
+  {
+    key: "counter",
+    label: "Promet",
+    text: "Bilježiš samo broj prodanih ulaznica ili usluga. Blagajna, izvještaj za sezonu i gužva na karti.",
+  },
+  {
+    key: "notebook",
+    label: "Bilježnica",
+    text: "Mreža ležaljki, cabana i ostalog po komadu, rezervacije, blagajna, izvještaji i gužva.",
+  },
+];
+
+function paidText(b: Business): string {
+  if (!b.subscription_until) return "Plaćanje još nije uključeno. Do tada sve radi besplatno.";
+  const until = b.subscription_until.split("-").reverse().join(". ");
+  return b.subscription_until < new Date().toISOString().slice(0, 10)
+    ? `Plaćeno do ${until}. Pretplata je istekla.`
+    : `Plaćeno do ${until}.`;
 }
 
 export default function Postavke() {
   const { session, isAnonymous } = useAuth();
   const { active, memberships, setActive, isOwner, refresh } = useBusiness();
+  const router = useRouter();
   const b = active?.business;
   const [form, setForm] = useState({
     name: "",
@@ -231,7 +256,7 @@ export default function Postavke() {
 
       {memberships.length > 1 ? (
         <View style={s.block}>
-          <SectionHeading>Objekt</SectionHeading>
+          <SectionHeading>Poslovnica</SectionHeading>
           <Row>
             {memberships.map((m) => (
               <Chip
@@ -247,6 +272,47 @@ export default function Postavke() {
 
       {isOwner ? (
         <>
+          <View style={s.block}>
+            <SectionHeading>Paket</SectionHeading>
+            {PLANS.map((p) => (
+              <Card key={p.key} style={[s.plan, b.plan === p.key && s.planOn]}>
+                <Row>
+                  <Chip
+                    label={p.label}
+                    selected={b.plan === p.key}
+                    onPress={() => void update("plan", { plan: p.key })}
+                  />
+                </Row>
+                <Body muted>{p.text}</Body>
+              </Card>
+            ))}
+            <Body muted>{paidText(b)}</Body>
+            {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
+          </View>
+
+          {!b.is_demo ? (
+            <View style={s.block}>
+              <SectionHeading>Poslovnice</SectionHeading>
+              <Body muted>
+                Imaš li više lokacija, svaka je zasebna poslovnica: svoja lokacija na karti,
+                predmeti, djelatnici, blagajna i izvještaj. Gore biraš na kojoj radiš.
+              </Body>
+              {memberships
+                .filter((m) => m.role === "owner" && !m.business.is_demo)
+                .map((m) => (
+                  <Text key={m.business.id} style={s.branch}>
+                    {m.business.name}
+                    {m.business.place ? `, ${m.business.place}` : ""}
+                  </Text>
+                ))}
+              <Button
+                title="Dodaj poslovnicu"
+                kind="glass"
+                onPress={() => router.push("/carobnjak")}
+              />
+            </View>
+          ) : null}
+
           <View style={s.block}>
             <SectionHeading>Profil objekta</SectionHeading>
             <Field
@@ -477,5 +543,8 @@ const s = StyleSheet.create({
   block: { gap: space.m },
   member: { flexDirection: "row", alignItems: "center", gap: space.m },
   memberName: { flex: 1, fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
+  plan: { gap: 6 },
+  branch: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
+  planOn: { borderColor: color.buttonText, borderWidth: 1 },
   memberRole: { fontFamily: fonts.body, fontSize: 13, color: color.textMuted },
 });

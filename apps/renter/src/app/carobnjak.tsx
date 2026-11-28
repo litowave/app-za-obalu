@@ -1,4 +1,5 @@
-import type { BusinessCategory } from "@obala/db";
+import type { BusinessCategory, BusinessPlan } from "@obala/db";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { ItemForm } from "@/components/ItemForm";
@@ -21,17 +22,49 @@ import { CATEGORIES } from "@/lib/categories";
 import { createItemType } from "@/lib/items";
 import { errorMessage, supabase } from "@/lib/supabase";
 
-/** Tri koraka nakon registracije (specifikacija 4.1 I1): objekt, lokacija, prva ponuda. */
+const PLAN_CHOICES: { key: BusinessPlan; label: string; text: string }[] = [
+  {
+    key: "notebook",
+    label: "Bilježnica",
+    text: "Mreža ležaljki, cabana i ostalog po komadu, s rezervacijama.",
+  },
+  {
+    key: "counter",
+    label: "Promet",
+    text: "Samo brojiš prodane ulaznice ili usluge, npr. aquapark ili masaža.",
+  },
+  { key: "map", label: "Samo karta", text: "Besplatno: lokacija, opis i QR kod, bez bilježnice." },
+];
+
+/** Plaža i najam po komadu idu u bilježnicu, ulaznice i usluge u brojanje. */
+function planFor(category: BusinessCategory): BusinessPlan {
+  return category === "beach" || category === "watersports" ? "notebook" : "counter";
+}
+
+/**
+ * Tri koraka (specifikacija 4.1 I1): objekt, lokacija, prva ponuda. Isti čarobnjak otvara
+ * i novu poslovnicu (Postavke > Dodaj poslovnicu), uz mogućnost kopiranja predmeta.
+ */
 export default function Carobnjak() {
-  const { refresh, setActive } = useBusiness();
+  const router = useRouter();
+  const { refresh, setActive, memberships } = useBusiness();
+  const owned = memberships.filter((m) => m.role === "owner" && !m.business.is_demo);
+  const isNewBranch = memberships.length > 0;
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<BusinessCategory>("beach");
+  const [plan, setPlan] = useState<BusinessPlan>("notebook");
+  const [planTouched, setPlanTouched] = useState(false);
   const [place, setPlace] = useState("");
   const [coords, setCoords] = useState<PickedLocation | null>(null);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function finish() {
+    await refresh();
+    router.replace("/");
+  }
 
   async function createBusiness() {
     if (!coords) return;
@@ -42,6 +75,7 @@ export default function Carobnjak() {
       .insert({
         name: name.trim(),
         category,
+        plan,
         place: place.trim() || null,
         location: `SRID=4326;POINT(${coords.lng} ${coords.lat})`,
       } as never)
@@ -54,20 +88,50 @@ export default function Carobnjak() {
     }
     setBusinessId(data.id);
     setActive(data.id);
+    if (plan === "map") {
+      await finish();
+      return;
+    }
     setStep(3);
+  }
+
+  async function copyFrom(fromId: string) {
+    if (!businessId) return;
+    setBusy(true);
+    setError(null);
+    const { error: e } = await supabase.rpc("copy_item_types", {
+      p_from: fromId,
+      p_to: businessId,
+    });
+    setBusy(false);
+    if (e) {
+      setError(errorMessage(e));
+      return;
+    }
+    await finish();
   }
 
   return (
     <Screen>
+      {isNewBranch && step < 3 ? (
+        <Button title="‹ Odustani" kind="text" onPress={() => router.replace("/")} />
+      ) : null}
       <Body muted>Korak {step} od 3</Body>
       {step === 1 ? (
         <>
-          <Title>Tvoj objekt</Title>
+          <Title>{isNewBranch ? "Nova poslovnica" : "Tvoj objekt"}</Title>
+          {isNewBranch ? (
+            <Body>
+              Nova lokacija s vlastitim mjestom na karti, predmetima, djelatnicima i blagajnom.
+            </Body>
+          ) : null}
           <Field
             label="Naziv"
             value={name}
             onChangeText={setName}
-            placeholder="npr. Primošten Cabana"
+            placeholder={
+              isNewBranch ? "npr. Primošten Cabana, plaža Raduča" : "npr. Primošten Cabana"
+            }
           />
           <View>
             <Label>Što nudiš</Label>
@@ -77,10 +141,30 @@ export default function Carobnjak() {
                   key={c.key}
                   label={c.label}
                   selected={category === c.key}
-                  onPress={() => setCategory(c.key)}
+                  onPress={() => {
+                    setCategory(c.key);
+                    if (!planTouched) setPlan(planFor(c.key));
+                  }}
                 />
               ))}
             </Row>
+          </View>
+          <View>
+            <Label>Kako ćeš bilježiti</Label>
+            <Row>
+              {PLAN_CHOICES.map((p) => (
+                <Chip
+                  key={p.key}
+                  label={p.label}
+                  selected={plan === p.key}
+                  onPress={() => {
+                    setPlan(p.key);
+                    setPlanTouched(true);
+                  }}
+                />
+              ))}
+            </Row>
+            <Body muted>{PLAN_CHOICES.find((p) => p.key === plan)?.text}</Body>
           </View>
           <Field
             label="Mjesto"
@@ -102,7 +186,7 @@ export default function Carobnjak() {
         <>
           <Title>Gdje si na karti</Title>
           <Body>
-            Ovdje će te turisti vidjeti. Ako si sada na plaži, dodirni "Koristi moju trenutnu
+            Ovdje će te turisti vidjeti. Ako si sada na lokaciji, dodirni "Koristi moju trenutnu
             lokaciju". Kasnije je možeš promijeniti u postavkama.
           </Body>
           <LocationPicker initial={coords} onChange={setCoords} />
@@ -122,18 +206,40 @@ export default function Carobnjak() {
       {step === 3 && businessId ? (
         <>
           <Title>Prva ponuda</Title>
+          {owned.length > 0 ? (
+            <View style={{ gap: space.s }}>
+              <Body>
+                Iste predmete i cijene kao u drugoj poslovnici? Kopiraj ih jednim dodirom.
+              </Body>
+              <Row>
+                {owned.map((m) => (
+                  <Button
+                    key={m.business.id}
+                    title={`Kopiraj iz: ${m.business.name}`}
+                    kind="glass"
+                    loading={busy}
+                    onPress={() => void copyFrom(m.business.id)}
+                  />
+                ))}
+              </Row>
+              <Body muted>Ili dodaj nove:</Body>
+            </View>
+          ) : null}
           <Body>
-            Odaberi što iznajmljuješ. Sustav sam numerira, a svaku oznaku možeš promijeniti.
+            {plan === "counter"
+              ? "Odaberi što prodaješ, npr. Aquapark (ulaznice) ili Ulaznice ili usluge. Bilježit ćeš samo koliko si prodao."
+              : "Odaberi što iznajmljuješ. Sustav sam numerira, a svaku oznaku možeš promijeniti."}
           </Body>
+          <ErrorText>{error}</ErrorText>
           <ItemForm
             businessId={businessId}
             saveLabel={(n) => `Spremi ${n} kom i otvori bilježnicu`}
             onSave={async (input) => {
               await createItemType(input);
-              await refresh();
+              await finish();
             }}
           />
-          <Button title="Preskoči, dodat ću kasnije" kind="text" onPress={() => void refresh()} />
+          <Button title="Preskoči, dodat ću kasnije" kind="text" onPress={() => void finish()} />
         </>
       ) : null}
     </Screen>

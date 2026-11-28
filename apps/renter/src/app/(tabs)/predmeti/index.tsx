@@ -79,7 +79,9 @@ export default function Predmeti() {
               <View style={{ flex: 1 }}>
                 <Text style={s.name}>{t.name}</Text>
                 <Text style={s.meta}>
-                  {list.length} kom{first ? ` · ${first} do ${last}` : ""}
+                  {t.tracking === "count"
+                    ? `samo brojanje${t.capacity ? ` · stane ${t.capacity}` : ""}`
+                    : `${list.length} kom${first ? ` · ${first} do ${last}` : ""}`}
                   {t.price_cents != null
                     ? ` · ${formatEur(t.price_cents)} / ${PRICE_UNIT_LABEL[t.price_unit]}`
                     : ""}

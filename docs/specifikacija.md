@@ -9,6 +9,8 @@ Dva proizvoda nad istom bazom:
 1. **Turistički dio (web)**. Gost skenira QR kod u apartmanu, hotelu ili na naljepnici u mjestu i u pregledniku, bez instalacije i bez računa, vidi kartu ponude u blizini: ležaljke, komplete, cabane, jet ski, pedaline, kajake, SUP, trampoline, masaže na plaži, aquaparkove, škole ronjenja i automate za najam. Za svaki objekt vidi kolika je gužva sada i kada je obično najveća. Kod objekata koji to žele može rezervirati.
 2. **Aplikacija za iznajmljivače (web aplikacija za mobitel, tablet i računalo)**. Aplikacija je radna digitalna bilježnica: popis predmeta s oznakama, dodirom se označi što je prodano ili rezervirano i kako je plaćeno. Iz toga se sami slažu izvještaji po danu, mjesecu i za cijelu sezonu, koje vlasnik gleda u aplikaciji ili na računalu.
 
+Jedan račun može imati više **poslovnica** (npr. dvije plaže iste tvrtke). Svaka ima svoje mjesto na karti, predmete, djelatnike i blagajnu, a vlasnik se među njima prebacuje u postavkama.
+
 Plaćanja u aplikaciji nema. Gost plaća na licu mjesta, a aplikacija bilježi cijenu i način plaćanja (gotovina ili kartica) radi izvještaja.
 
 ### Što aplikacija nije
@@ -132,7 +134,9 @@ Nova verzija stiže sama: pri sljedećem otvaranju s vezom aplikacija učita nov
 
 **I1. Prijava i registracija**
 - E-mail i lozinka, ili prijava poveznicom na e-mail.
-- Nakon registracije kratki čarobnjak u tri koraka: podaci o objektu (naziv, kategorija, mjesto), lokacija (pribadača na karti), prva ponuda iz predloška. Cilj je da iznajmljivač za pet minuta ima prvi ekran "Danas".
+- Nakon registracije kratki čarobnjak u tri koraka: podaci o objektu (naziv, kategorija, paket, mjesto), lokacija (pribadača na karti), prva ponuda iz predloška. Cilj je da iznajmljivač za pet minuta ima prvi ekran "Danas".
+- Isti čarobnjak otvara i novu poslovnicu (Postavke > Dodaj poslovnicu). U trećem koraku predmete i cijene može kopirati iz postojeće poslovnice jednim dodirom.
+- Paket se bira prema načinu rada: plaža i najam po komadu idu u bilježnicu, aquapark i usluge u brojanje prometa (vidi 9.2).
 - **Demo način**: gumb "Isprobaj bez registracije" otvara objekt s izmišljenim podacima i izvještajima pune sezone. Služi za zimsko testiranje s prijateljima i za prodaju.
 
 **I2. Danas** (glavni ekran, otvara se pri pokretanju)
@@ -218,7 +222,8 @@ U aplikaciji (prilagođeno tabletu) i u **web panelu za vlasnike**, već u prvoj
 4. Cijena se kod prodaje preuzima iz cjenika i može se promijeniti za tu prodaju (popust, stalni gost). Promjena cjenika ne mijenja prošle prodaje.
 5. Svaka prodaja ima način plaćanja: gotovina ili kartica. Rezervacija ga dobiva kad gost stigne.
 6. Najam na više dana (gost uzme komplet za cijeli tjedan) bilježi se jednim potezom, a sustav stvori zapis za svaki dan, povezane u jednu grupu. U izvještajima se prihod raspoređuje po danima.
-7. Ništa se ne briše. Otkazane i istekle rezervacije ostaju u povijesti s pripadajućim statusom.
+7. **Samo brojanje.** Vrsta predmeta može se bilježiti bez pojedinačnih komada (aquapark, masaža, škola ronjenja): djelatnik upiše koliko je ulaznica ili usluga prodao i način plaćanja. Cijena je iz cjenika puta količina. Vlasnik upisuje koliko stane gostiju i koliko gost obično ostaje; iz toga se računa gužva. Takva vrsta nema komade ni rezervacije, a način bilježenja se kasnije ne mijenja (za drugi način dodaje se nova vrsta).
+8. Ništa se ne briše. Otkazane i istekle rezervacije ostaju u povijesti s pripadajućim statusom.
 
 ### 6.2 Rezervacije
 1. Rezervacije su isključene dok ih vlasnik ne uključi, za cijeli objekt i posebno za svaku vrstu predmeta (npr. cabane da, kompleti ne).
@@ -243,7 +248,7 @@ U aplikaciji (prilagođeno tabletu) i u **web panelu za vlasnike**, već u prvoj
 4. Ovo se provodi u bazi (pravila pristupa i izvještajni pogledi samo za vlasnika), ne samo skrivanjem u aplikaciji.
 
 ### 6.4 Objava i privatnost
-1. Objekt se na karti pojavljuje tek kad ga administrator odobri. Tako sprječavamo lažne i duplicirane objekte.
+1. Objekt se na karti pojavljuje tek kad ga administrator odobri. Tako sprječavamo lažne i duplicirane objekte. Mjesto na karti je besplatno i ne ovisi o pretplati (odluka 28. 11. 2026.).
 2. Turisti vide samo razinu gužve, nikad brojke, imena ni brojeve drugih gostiju.
 3. Ime i telefon gosta vide samo članovi tog objekta. Brišu se 30 dana nakon datuma rezervacije, a u izvještajima ostaju samo brojke.
 4. Turistički dio ne koristi kolačiće za praćenje. Bilježi se samo da je QR kod skeniran, bez podataka o osobi.
@@ -283,6 +288,7 @@ Osnova je dobra i specifikacija je ne ruši. Potrebne su dopune iz 7.2.
 - `approved_at`, `approved_by`: objava ide preko administratora, ne samo preko `is_published`
 - `is_demo`: demo objekti, nikad vidljivi na pravoj karti
 - `subscription_until`: do kada je pretplata plaćena
+- `plan`: `map` (samo karta), `counter` (brojanje prometa) ili `notebook` (bilježnica)
 - fotografije u Supabase Storageu, nova tablica `business_photos`
 
 **`item_types`**
@@ -290,7 +296,8 @@ Osnova je dobra i specifikacija je ne ruši. Potrebne su dopune iz 7.2.
 - `assignment_mode`: `guest_choice` ili `auto`
 - `reservation_hold_until`: rok dolaska za ovu vrstu, ako se razlikuje od roka objekta (null = vrijedi rok objekta)
 - `booking_opens_days_before`, `booking_opens_at`, `booking_closes_at`: razdoblje za rezervacije za ovu vrstu (null = vrijedi objekt). Za cabane u Primošten Cabani: 1, 12:00, 08:00.
-- `description`, `default_duration_min` (za satni najam, npr. 30)
+- `description`, `default_duration_min` (za satni najam, npr. 30; kod brojanja koliko gost obično ostaje, null = cijeli dan)
+- `tracking`: `units` (komadi u mreži) ili `count` (samo brojanje), `capacity`: koliko gostiju stane, za gužvu kod brojanja
 - nova tablica `item_type_slots`: dijelovi dana po vrsti (naziv, početak, kraj ili "zalazak sunca", cijena, može li se rezervirati). Rezervacija i prodaja vežu se uz dio dana, a postojeće pravilo protiv preklapanja u bazi i dalje vrijedi jer se uspoređuju vremenski rasponi.
 
 **`units`**
@@ -309,6 +316,7 @@ Osnova je dobra i specifikacija je ne ruši. Potrebne su dopune iz 7.2.
 - `qr_scans`: datum i kod, bez podataka o osobi
 - `platform_admins`: tko je administrator
 - `blocked_phones`: brojevi koje je objekt blokirao
+- `counter_sales`: prodaja brojanjem (vrsta, količina, ukupna cijena, način plaćanja, vrijeme, poništenje). Upisuje se samo kroz `record_count_sale`, koji je otporan na ponovno slanje iz reda čekanja, a poništava kroz `cancel_count_sale`.
 - `push_tokens`: pretplate preglednika za web push (adresa push servisa i ključevi za šifriranje), po objektu
 
 **Novi pogledi i funkcije**
@@ -319,6 +327,7 @@ Osnova je dobra i specifikacija je ne ruši. Potrebne su dopune iz 7.2.
 - `request_reservation` prima ili konkretne jedinice (kad gost bira) ili vrstu i količinu (automatski) i vraća `public_token`
 - `available_units(item_type, datum)`: slobodne jedinice za prikaz rasporeda turistu, bez ikakvih podataka o gostima
 - `cancel_reservation(token)` za turista
+- `copy_item_types(iz, u)`: kopira predmete, dijelove dana i komade s oznakama u novu poslovnicu istog vlasnika
 
 ## 8. Što se mijenja u PR #1
 
@@ -358,7 +367,16 @@ Datumi su okvirni i ovise o tome koliko vremena imaš za pregled i testiranje.
 ### 9.2 Poslovni model
 
 - Zima 2026./2027.: besplatno testiranje kroz demo i s nekoliko poznatih iznajmljivača.
-- Prva sezona: paket **100 € za sezonu** po objektu. Naplata izvan aplikacije (račun obrta Lito), a u bazi se samo bilježi do kada pretplata vrijedi. Kad istekne, iznajmljivač i dalje vidi svoje podatke, ali objekt nestaje s karte.
+- Prva sezona, tri paketa po poslovnici (odluka 28. 11. 2026., cijene još nisu određene):
+
+| Paket | Što dobiva | Cijena |
+|---|---|---|
+| Samo karta | Lokacija, opis i QR kod na karti za turiste | besplatno |
+| Promet | Brojanje prodanih ulaznica i usluga, blagajna, gužva iz prodaje, izvještaj sezone (prihod, najveća gužva) | jeftiniji, po sezoni |
+| Bilježnica | Mreža predmeta, rezervacije, obavijesti, sve iz paketa Promet | puni, po sezoni |
+
+- Naplata ide izvan aplikacije (račun obrta Lito), a u bazi se bilježi samo paket i do kada vrijedi. Plaćanje u aplikaciji se ne gradi. Dok naplata nije uključena, sve radi besplatno. Kad pretplata istekne, objekt ostaje na karti, a vlasnik i dalje vidi svoje podatke.
+- Kasnije: dodatno isticanje na karti za turiste uz doplatu po sezoni.
 - Turistima je sve besplatno.
 - Dugoročno: **integracija s POS uređajem**. Jedan dodir na terminalu bi izdao fiskalni račun i označio jedinicu, pa iznajmljivač ne radi dvaput isto. Tada se aplikacija prodaje kao paket uz uslugu pružatelja POS-a. Zato baza od početka ima jasno odvojene funkcije za bilježenje prodaje, koje kasnije može pozivati i POS, a ne samo naša aplikacija.
 
@@ -394,7 +412,8 @@ Datumi su okvirni i ovise o tome koliko vremena imaš za pregled i testiranje.
 | POS | Kandidat za kasniju integraciju je Teya (već je koristiš). Nije dio prve verzije. |
 | Domena | `litowave.hr` i `litowave.com` već postoje; QR kodovi vode na `litowave.hr/q/{kod}`. |
 | Aplikacija za iznajmljivače | Web aplikacija na `app.litowave.hr` koja se dodaje na početni zaslon, bez App Storea i Google Playa. Obavijesti preko web pusha, rad bez signala ostaje (odluka 28. 11. 2026.). |
-| Poslovni model | Zimsko testiranje, zatim 100 € za sezonu, dugoročno integracija s POS-om. |
+| Poslovni model | Zimsko testiranje, zatim paketi po sezoni (vidi 9.2), dugoročno integracija s POS-om. |
+| Poslovnice i paketi | Više poslovnica po računu. Karta i QR besplatni, brojanje prometa jeftiniji paket, bilježnica puni paket, isticanje na karti kasnije uz doplatu. Plaćanje se ne gradi (odluka 28. 11. 2026.). |
 
 ### 10.2 Ime i domena
 
