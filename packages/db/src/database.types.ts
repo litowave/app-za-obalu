@@ -269,6 +269,7 @@ export type Database = {
           owner_id: string;
           phone: string | null;
           place: string | null;
+          plan: Database["public"]["Enums"]["business_plan"];
           reservation_hold_until: string | null;
           reservation_note: string | null;
           reservations_enabled: boolean;
@@ -301,6 +302,7 @@ export type Database = {
           owner_id?: string;
           phone?: string | null;
           place?: string | null;
+          plan?: Database["public"]["Enums"]["business_plan"];
           reservation_hold_until?: string | null;
           reservation_note?: string | null;
           reservations_enabled?: boolean;
@@ -332,6 +334,7 @@ export type Database = {
           owner_id?: string;
           phone?: string | null;
           place?: string | null;
+          plan?: Database["public"]["Enums"]["business_plan"];
           reservation_hold_until?: string | null;
           reservation_note?: string | null;
           reservations_enabled?: boolean;
@@ -343,6 +346,61 @@ export type Database = {
           website?: string | null;
         };
         Relationships: [];
+      };
+      counter_sales: {
+        Row: {
+          business_id: string;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_by: string | null;
+          id: string;
+          item_type_id: string;
+          paid_at: string;
+          payment_method: Database["public"]["Enums"]["payment_method"];
+          price_cents: number;
+          quantity: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_by?: string | null;
+          id?: string;
+          item_type_id: string;
+          paid_at?: string;
+          payment_method: Database["public"]["Enums"]["payment_method"];
+          price_cents: number;
+          quantity: number;
+        };
+        Update: {
+          business_id?: string;
+          cancelled_at?: string | null;
+          cancelled_by?: string | null;
+          created_by?: string | null;
+          id?: string;
+          item_type_id?: string;
+          paid_at?: string;
+          payment_method?: Database["public"]["Enums"]["payment_method"];
+          price_cents?: number;
+          quantity?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "counter_sales_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: false;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "counter_sales_item_type_id_fkey";
+            columns: ["item_type_id"];
+            isOneToOne: false;
+            referencedRelation: "item_types";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       item_type_slots: {
         Row: {
@@ -416,6 +474,7 @@ export type Database = {
           booking_opens_at: string | null;
           booking_opens_days_before: number | null;
           business_id: string;
+          capacity: number | null;
           created_at: string;
           default_duration_min: number | null;
           description: string | null;
@@ -429,6 +488,7 @@ export type Database = {
           reservation_hold_until: string | null;
           sort_order: number;
           template_key: string | null;
+          tracking: Database["public"]["Enums"]["item_tracking"];
           updated_at: string;
         };
         ComputedFields: never;
@@ -439,6 +499,7 @@ export type Database = {
           booking_opens_at?: string | null;
           booking_opens_days_before?: number | null;
           business_id: string;
+          capacity?: number | null;
           created_at?: string;
           default_duration_min?: number | null;
           description?: string | null;
@@ -452,6 +513,7 @@ export type Database = {
           reservation_hold_until?: string | null;
           sort_order?: number;
           template_key?: string | null;
+          tracking?: Database["public"]["Enums"]["item_tracking"];
           updated_at?: string;
         };
         Update: {
@@ -461,6 +523,7 @@ export type Database = {
           booking_opens_at?: string | null;
           booking_opens_days_before?: number | null;
           business_id?: string;
+          capacity?: number | null;
           created_at?: string;
           default_duration_min?: number | null;
           description?: string | null;
@@ -474,6 +537,7 @@ export type Database = {
           reservation_hold_until?: string | null;
           sort_order?: number;
           template_key?: string | null;
+          tracking?: Database["public"]["Enums"]["item_tracking"];
           updated_at?: string;
         };
         Relationships: [
@@ -994,6 +1058,27 @@ export type Database = {
       business_public: { Args: { p_slug: string }; Returns: Json };
       can_see_workday: { Args: { p_business_id: string; p_date: string }; Returns: boolean };
       cancel_booking: { Args: { p_booking_id: string }; Returns: undefined };
+      cancel_count_sale: {
+        Args: { p_id: string };
+        Returns: {
+          business_id: string;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_by: string | null;
+          id: string;
+          item_type_id: string;
+          paid_at: string;
+          payment_method: Database["public"]["Enums"]["payment_method"];
+          price_cents: number;
+          quantity: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "counter_sales";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       cancel_reservation: { Args: { p_token: string }; Returns: number };
       catalog_price: { Args: { p_slot_id: string; p_unit_id: string }; Returns: number };
       check_in: {
@@ -1024,6 +1109,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      copy_item_types: { Args: { p_from: string; p_to: string }; Returns: number };
+      counted_present: { Args: { p_at: string; p_item_type_id: string }; Returns: number };
       create_demo_business: { Args: Record<PropertyKey, never>; Returns: string };
       crowd_level_for: {
         Args: { p_occupied: number; p_total: number };
@@ -1127,6 +1214,32 @@ export type Database = {
       };
       purge_guest_data: { Args: Record<PropertyKey, never>; Returns: number };
       queue_reservation_push: { Args: { p_group_id: string }; Returns: number };
+      record_count_sale: {
+        Args: {
+          p_id?: string;
+          p_item_type_id: string;
+          p_payment_method: Database["public"]["Enums"]["payment_method"];
+          p_quantity: number;
+        };
+        Returns: {
+          business_id: string;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          created_by: string | null;
+          id: string;
+          item_type_id: string;
+          paid_at: string;
+          payment_method: Database["public"]["Enums"]["payment_method"];
+          price_cents: number;
+          quantity: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "counter_sales";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       record_reservation: {
         Args: {
           p_customer_name: string;
@@ -1276,8 +1389,10 @@ export type Database = {
         | "diving"
         | "self_service"
         | "other";
+      business_plan: "map" | "counter" | "notebook";
       cancelled_by: "guest" | "business";
       crowd_level: "no_data" | "empty" | "few" | "moderate" | "busy" | "full";
+      item_tracking: "units" | "count";
       label_style: "number" | "letter";
       member_role: "owner" | "staff";
       payment_method: "cash" | "card";
@@ -1410,8 +1525,10 @@ export const Constants = {
         "self_service",
         "other",
       ],
+      business_plan: ["map", "counter", "notebook"],
       cancelled_by: ["guest", "business"],
       crowd_level: ["no_data", "empty", "few", "moderate", "busy", "full"],
+      item_tracking: ["units", "count"],
       label_style: ["number", "letter"],
       member_role: ["owner", "staff"],
       payment_method: ["cash", "card"],

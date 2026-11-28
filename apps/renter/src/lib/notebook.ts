@@ -7,15 +7,21 @@
  */
 
 import {
+  addDays,
+  applyCounterOutbox,
   applyOutbox,
+  type CounterSale,
   dayRange,
   dropPendingBooking,
+  dropPendingCount,
   isTempId,
   type NotebookBooking,
   type OutboxOp,
   type PaymentMethod,
   remapIds,
   type TimeRange,
+  uuidv4,
+  zagrebDateTime,
   zagrebToday,
 } from "@obala/core";
 import type { ItemType, ItemTypeSlot, Unit } from "@obala/db";
@@ -34,9 +40,14 @@ interface Snapshot {
   slots: ItemTypeSlot[];
   units: Unit[];
   bookings: NotebookBooking[];
+  /** Prodaja brojanjem za odabrani dan (po danu plaćanja). */
+  counts?: CounterSale[];
 }
 
-const EMPTY: Snapshot = { types: [], slots: [], units: [], bookings: [] };
+const EMPTY: Snapshot = { types: [], slots: [], units: [], bookings: [], counts: [] };
+
+const COUNT_COLUMNS =
+  "id, item_type_id, quantity, price_cents, payment_method, paid_at, cancelled_at";
 
 let counter = 0;
 function newId(prefix = "op") {
@@ -76,7 +87,7 @@ export function useNotebook(businessId: string | null, date: string) {
   const load = useCallback(async () => {
     if (!businessId) return;
     const cacheKey = `lito.nb.${businessId}.${date}`;
-    const [types, slots, units, bookings] = await Promise.all([
+    const [types, slots, units, bookings, counts] = await Promise.all([
       supabase
         .from("item_types")
         .select("*")
@@ -101,8 +112,15 @@ export function useNotebook(businessId: string | null, date: string) {
         .select(BOOKING_COLUMNS)
         .eq("business_id", businessId)
         .eq("service_date", date),
+      supabase
+        .from("counter_sales")
+        .select(COUNT_COLUMNS)
+        .eq("business_id", businessId)
+        .gte("paid_at", zagrebDateTime(date).toISOString())
+        .lt("paid_at", zagrebDateTime(addDays(date, 1)).toISOString())
+        .order("paid_at"),
     ]);
-    const error = types.error ?? slots.error ?? units.error ?? bookings.error;
+    const error = types.error ?? slots.error ?? units.error ?? bookings.error ?? counts.error;
     if (error) {
       if (isNetworkError(error)) setOnline(false);
       const cached = await loadJson<Snapshot>(cacheKey);
@@ -115,6 +133,7 @@ export function useNotebook(businessId: string | null, date: string) {
       slots: slots.data ?? [],
       units: units.data ?? [],
       bookings: (bookings.data ?? []) as NotebookBooking[],
+      counts: (counts.data ?? []) as CounterSale[],
     };
     freshKey.current = cacheKey;
     setSnap(next);
@@ -228,6 +247,19 @@ export function useNotebook(businessId: string | null, date: string) {
           timer = setTimeout(() => void load(), 400);
         },
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "counter_sales",
+          filter: `business_id=eq.${businessId}`,
+        },
+        () => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => void load(), 400);
+        },
+      )
       .subscribe();
     const interval = setInterval(() => void flush().then(load), 30000);
     return () => {
@@ -251,6 +283,18 @@ export function useNotebook(businessId: string | null, date: string) {
   const bookings = useMemo(
     () => applyOutbox(snap.bookings, ops, rangeFor).filter((b) => b.service_date === date),
     [snap.bookings, ops, rangeFor, date],
+  );
+
+  const priceOf = useCallback(
+    (itemTypeId: string) => snap.types.find((t) => t.id === itemTypeId)?.price_cents ?? null,
+    [snap.types],
+  );
+  const counts = useMemo(
+    () =>
+      applyCounterOutbox(snap.counts ?? [], ops, priceOf).filter(
+        (c) => zagrebToday(new Date(c.paid_at)) === date,
+      ),
+    [snap.counts, ops, priceOf, date],
   );
 
   const enqueue = useCallback(
@@ -308,6 +352,29 @@ export function useNotebook(businessId: string | null, date: string) {
       release(bookingId: string) {
         enqueue({ kind: "release", id: newId(), createdAt: new Date().toISOString(), bookingId });
       },
+      /** Prodaja brojanjem: "3 ulaznice, gotovina". Vraća id prodaje (za Poništi). */
+      count(itemTypeId: string, quantity: number, payment: PaymentMethod): string {
+        const saleId = uuidv4();
+        enqueue({
+          kind: "count",
+          id: newId(),
+          createdAt: new Date().toISOString(),
+          saleId,
+          itemTypeId,
+          quantity,
+          payment,
+        });
+        return saleId;
+      },
+      /** Poništi prodaju brojanjem. Neposlana se samo makne iz reda. */
+      cancelCount(saleId: string) {
+        const dropped = dropPendingCount(opsRef.current, saleId);
+        if (dropped) {
+          persistOps(dropped);
+          return;
+        }
+        enqueue({ kind: "countCancel", id: newId(), createdAt: new Date().toISOString(), saleId });
+      },
       /** Poništi ili otkaži. Neposlana prodaja samo se makne iz reda. */
       cancel(bookingId: string) {
         const resolved = idMap.current.get(bookingId) ?? bookingId;
@@ -330,6 +397,7 @@ export function useNotebook(businessId: string | null, date: string) {
   return {
     ...snap,
     bookings,
+    counts,
     slotsById,
     rangeFor,
     pendingCount: ops.length,
@@ -391,6 +459,15 @@ async function send(op: OutboxOp): Promise<{ error: unknown; ids?: [string, stri
     case "cancel":
       if (isTempId(op.bookingId)) return { error: null };
       return supabase.rpc("cancel_booking", { p_booking_id: op.bookingId });
+    case "count":
+      return supabase.rpc("record_count_sale", {
+        p_item_type_id: op.itemTypeId,
+        p_quantity: op.quantity,
+        p_payment_method: op.payment,
+        p_id: op.saleId,
+      });
+    case "countCancel":
+      return supabase.rpc("cancel_count_sale", { p_id: op.saleId });
   }
 }
 

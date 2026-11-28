@@ -106,3 +106,26 @@ select u.id, (now() at time zone 'Europe/Zagreb')::date + 1, 'e0000000-0000-0000
 from public.units u
 join public.businesses b on b.id = u.business_id
 where u.item_type_id = 'b0000000-0000-0000-0000-000000000001' and u.position = 5;
+
+-- Druga poslovnica istog vlasnika (vodice@demo.local), paket Promet: aquapark bez mreže mjesta,
+-- bilježi se samo broj prodanih ulaznica.
+insert into public.businesses (id, owner_id, name, slug, category, place, address, location, is_published,
+                               approved_at, plan)
+values ('a0000000-0000-0000-0000-000000000004', '22222222-2222-2222-2222-222222222222',
+        'Aquapark Vodice (demo)', 'aquapark-vodice-demo', 'aquapark', 'Vodice', 'Srima',
+        'SRID=4326;POINT(15.8030 43.7420)', true, now(), 'counter');
+
+insert into public.item_types (id, business_id, name, template_key, price_cents, price_unit, tracking,
+                               capacity, default_duration_min, sort_order)
+values
+  ('b0000000-0000-0000-0000-000000000007', 'a0000000-0000-0000-0000-000000000004', 'Ulaznica odrasli',
+   'aquapark', 2500, 'day', 'count', 600, null, 1),
+  ('b0000000-0000-0000-0000-000000000008', 'a0000000-0000-0000-0000-000000000004', 'Ulaznica dijete',
+   'aquapark', 1500, 'day', 'count', null, null, 2);
+
+insert into public.counter_sales (business_id, item_type_id, quantity, price_cents, payment_method, paid_at, created_by)
+values
+  ('a0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000007', 2, 5000, 'card',
+   now() - interval '2 hours', '22222222-2222-2222-2222-222222222222'),
+  ('a0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000008', 3, 4500, 'cash',
+   now() - interval '1 hour', '22222222-2222-2222-2222-222222222222');

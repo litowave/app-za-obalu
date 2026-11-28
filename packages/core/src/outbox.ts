@@ -35,7 +35,18 @@ export type OutboxOp =
     }
   | { kind: "checkIn"; id: string; createdAt: string; bookingId: string; payment: PaymentMethod }
   | { kind: "release"; id: string; createdAt: string; bookingId: string }
-  | { kind: "cancel"; id: string; createdAt: string; bookingId: string };
+  | { kind: "cancel"; id: string; createdAt: string; bookingId: string }
+  /** Prodaja brojanjem (counter.ts). saleId daje aplikacija, pa nema privremenih id-eva. */
+  | {
+      kind: "count";
+      id: string;
+      createdAt: string;
+      saleId: string;
+      itemTypeId: string;
+      quantity: number;
+      payment: PaymentMethod;
+    }
+  | { kind: "countCancel"; id: string; createdAt: string; saleId: string };
 
 export const TEMP_PREFIX = "tmp-";
 
@@ -145,6 +156,9 @@ export function applyOutbox(
         }
         break;
       }
+      default:
+        // Brojanje se primjenjuje u counter.ts.
+        break;
     }
   }
   return list;

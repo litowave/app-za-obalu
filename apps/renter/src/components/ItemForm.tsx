@@ -32,6 +32,7 @@ export function ItemForm({
   const [picked, setPicked] = useState<string | null>(null);
   const [form, setForm] = useState<NewItemInput | null>(null);
   const [price, setPrice] = useState("");
+  const [capacity, setCapacity] = useState("");
   const [labels, setLabels] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,8 +50,14 @@ export function ItemForm({
       setError("Cijenu upiši kao broj, npr. 15 ili 12,50.");
       return;
     }
+    const counting = form.tracking === "count";
+    const cap = capacity.trim() === "" ? null : Number(capacity.trim());
+    if (counting && cap != null && (!Number.isInteger(cap) || cap < 1 || cap > 100000)) {
+      setError("Kapacitet upiši kao cijeli broj, npr. 500, ili ostavi prazno.");
+      return;
+    }
     const used = new Set<string>();
-    for (let i = 1; i <= form.count; i++) {
+    for (let i = 1; i <= (counting ? 0 : form.count); i++) {
       const l = (labels[i] ?? unitLabel(form.labelStyle, i, form.prefix)).trim();
       if (used.has(l)) {
         setError(`Oznaka "${l}" se ponavlja. Oznake moraju biti različite.`);
@@ -61,7 +68,12 @@ export function ItemForm({
     setSaving(true);
     setError(null);
     try {
-      await onSave({ ...form, priceCents: cents, customLabels: labels });
+      await onSave({
+        ...form,
+        priceCents: cents,
+        capacity: counting ? cap : null,
+        customLabels: counting ? {} : labels,
+      });
       setPicked(null);
       setForm(null);
       setLabels({});
@@ -80,6 +92,7 @@ export function ItemForm({
           setPicked(t.name);
           setForm(inputFromTemplate(businessId, t));
           setPrice(centsToInput(Math.round(t.priceEur * 100)));
+          setCapacity(t.capacity ? String(t.capacity) : "");
           setLabels({});
         }}
         onCustom={() => {
@@ -94,8 +107,11 @@ export function ItemForm({
             priceCents: null,
             priceUnit: "day",
             durationMin: null,
+            tracking: form?.tracking ?? "units",
+            capacity: null,
           });
           setPrice("");
+          setCapacity("");
           setLabels({});
         }}
       />
@@ -109,43 +125,92 @@ export function ItemForm({
             placeholder="npr. Ležaljke prvi red"
             autoFocus={picked === CUSTOM_TEMPLATE_KEY}
           />
-          <Row gap={space.l}>
-            <Stepper
-              label="Ukupno komada"
-              value={form.count}
-              min={1}
-              max={500}
-              onChange={(count) => set({ count })}
-            />
-            <View style={{ flex: 1, minWidth: 110 }}>
-              <Field
-                label="Oznaka ispred broja"
-                value={form.prefix}
-                onChangeText={(prefix) => {
-                  set({ prefix: prefix.slice(0, 10) });
-                  setLabels({});
-                }}
-                autoCapitalize="characters"
-                placeholder="bez oznake"
-              />
-            </View>
-          </Row>
           <View>
-            <Label>Numeriranje</Label>
+            <Label>Kako se bilježi</Label>
             <Row>
-              {(["number", "letter"] as LabelStyle[]).map((st) => (
-                <Chip
-                  key={st}
-                  label={st === "number" ? "Brojevi 1, 2, 3" : "Slova A, B, C"}
-                  selected={form.labelStyle === st}
-                  onPress={() => {
-                    set({ labelStyle: st });
+              <Chip
+                label="Po komadu (mreža mjesta)"
+                selected={form.tracking === "units"}
+                onPress={() => set({ tracking: "units", count: form.count || 10 })}
+              />
+              <Chip
+                label="Samo brojanje"
+                selected={form.tracking === "count"}
+                onPress={() => set({ tracking: "count" })}
+              />
+            </Row>
+            <Body muted>
+              {form.tracking === "count"
+                ? "Bez oznaka i mjesta: bilježiš samo koliko si prodao, npr. 3 ulaznice, gotovina."
+                : "Svaki komad ima oznaku (L1, L2…) i vidi se je li slobodan, rezerviran ili prodan."}
+            </Body>
+          </View>
+          {form.tracking === "count" ? (
+            <>
+              <Field
+                label="Koliko gostiju stane (neobavezno)"
+                value={capacity}
+                onChangeText={setCapacity}
+                keyboardType="number-pad"
+                placeholder="npr. 500"
+                hint="Iz broja prodanih i kapaciteta turisti na karti vide kolika je gužva."
+              />
+              <View>
+                <Label>Gost obično ostaje</Label>
+                <Row>
+                  {[60, 120, 180, 240, null].map((m) => (
+                    <Chip
+                      key={String(m)}
+                      label={m == null ? "cijeli dan" : `${m / 60} h`}
+                      selected={form.durationMin === m}
+                      onPress={() => set({ durationMin: m })}
+                    />
+                  ))}
+                </Row>
+              </View>
+            </>
+          ) : null}
+          {form.tracking === "units" ? (
+            <Row gap={space.l}>
+              <Stepper
+                label="Ukupno komada"
+                value={form.count}
+                min={1}
+                max={500}
+                onChange={(count) => set({ count })}
+              />
+              <View style={{ flex: 1, minWidth: 110 }}>
+                <Field
+                  label="Oznaka ispred broja"
+                  value={form.prefix}
+                  onChangeText={(prefix) => {
+                    set({ prefix: prefix.slice(0, 10) });
                     setLabels({});
                   }}
+                  autoCapitalize="characters"
+                  placeholder="bez oznake"
                 />
-              ))}
+              </View>
             </Row>
-          </View>
+          ) : null}
+          {form.tracking === "units" ? (
+            <View>
+              <Label>Numeriranje</Label>
+              <Row>
+                {(["number", "letter"] as LabelStyle[]).map((st) => (
+                  <Chip
+                    key={st}
+                    label={st === "number" ? "Brojevi 1, 2, 3" : "Slova A, B, C"}
+                    selected={form.labelStyle === st}
+                    onPress={() => {
+                      set({ labelStyle: st });
+                      setLabels({});
+                    }}
+                  />
+                ))}
+              </Row>
+            </View>
+          ) : null}
           <Row gap={space.l}>
             <View style={{ flex: 1, minWidth: 120 }}>
               <Field
@@ -166,16 +231,20 @@ export function ItemForm({
                   label={PRICE_UNIT_LABEL[u]}
                   selected={form.priceUnit === u}
                   onPress={() =>
-                    set({
-                      priceUnit: u,
-                      durationMin: u === "day" ? null : (form.durationMin ?? 60),
-                    })
+                    set(
+                      form.tracking === "count"
+                        ? { priceUnit: u }
+                        : {
+                            priceUnit: u,
+                            durationMin: u === "day" ? null : (form.durationMin ?? 60),
+                          },
+                    )
                   }
                 />
               ))}
             </Row>
           </View>
-          {form.priceUnit !== "day" ? (
+          {form.priceUnit !== "day" && form.tracking === "units" ? (
             <Stepper
               label="Trajanje jednog izdavanja (min)"
               value={form.durationMin ?? 60}
@@ -185,40 +254,48 @@ export function ItemForm({
             />
           ) : null}
 
-          <View>
-            <Label>Oznake</Label>
-            <View style={s.labels}>
-              {Array.from({ length: Math.min(form.count, MAX_PREVIEW) }, (_, i) => i + 1).map(
-                (pos) => {
-                  const auto = unitLabel(form.labelStyle, pos, form.prefix);
-                  const custom = labels[pos];
-                  return (
-                    <LabelChip
-                      key={pos}
-                      label={custom ?? auto}
-                      custom={Boolean(custom)}
-                      onCommit={(v) =>
-                        setLabels((prev) => {
-                          const next = { ...prev };
-                          if (v && v !== auto) next[pos] = v;
-                          else delete next[pos];
-                          return next;
-                        })
-                      }
-                    />
-                  );
-                },
-              )}
+          {form.tracking === "units" ? (
+            <View>
+              <Label>Oznake</Label>
+              <View style={s.labels}>
+                {Array.from({ length: Math.min(form.count, MAX_PREVIEW) }, (_, i) => i + 1).map(
+                  (pos) => {
+                    const auto = unitLabel(form.labelStyle, pos, form.prefix);
+                    const custom = labels[pos];
+                    return (
+                      <LabelChip
+                        key={pos}
+                        label={custom ?? auto}
+                        custom={Boolean(custom)}
+                        onCommit={(v) =>
+                          setLabels((prev) => {
+                            const next = { ...prev };
+                            if (v && v !== auto) next[pos] = v;
+                            else delete next[pos];
+                            return next;
+                          })
+                        }
+                      />
+                    );
+                  },
+                )}
+              </View>
+              <Body muted>
+                {form.count > MAX_PREVIEW
+                  ? `Prikazano prvih ${MAX_PREVIEW}. Ostale oznake možeš promijeniti nakon spremanja.`
+                  : "Dodirni oznaku za vlastiti naziv, npr. „Prvi red 1”."}
+              </Body>
             </View>
-            <Body muted>
-              {form.count > MAX_PREVIEW
-                ? `Prikazano prvih ${MAX_PREVIEW}. Ostale oznake možeš promijeniti nakon spremanja.`
-                : "Dodirni oznaku za vlastiti naziv, npr. „Prvi red 1”."}
-            </Body>
-          </View>
+          ) : null}
           <ErrorText>{error}</ErrorText>
           <Button
-            title={saveLabel ? saveLabel(form.count) : `Spremi ${form.count} kom`}
+            title={
+              form.tracking === "count"
+                ? "Spremi"
+                : saveLabel
+                  ? saveLabel(form.count)
+                  : `Spremi ${form.count} kom`
+            }
             onPress={save}
             loading={saving}
             block

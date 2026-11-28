@@ -1,5 +1,6 @@
 import {
   addDays,
+  counterTotals,
   countStates,
   formatDayRelative,
   formatEur,
@@ -18,6 +19,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CounterPanel } from "@/components/CounterPanel";
 import { ChevronIcon, ClockIcon, SunIcon } from "@/components/icons";
 import { UnitButton } from "@/components/UnitButton";
 import {
@@ -79,7 +81,8 @@ export default function Danas() {
     () => nb.units.filter((u) => u.item_type_id === type?.id),
     [nb.units, type?.id],
   );
-  const timed = type ? isTimedUnit(type.price_unit) : false;
+  const counting = type?.tracking === "count";
+  const timed = type && !counting ? isTimedUnit(type.price_unit) : false;
   const isPast = date < today;
 
   const states = useMemo(
@@ -207,6 +210,12 @@ export default function Danas() {
         {active.business.is_demo ? (
           <Banner>Demo objekt s izmišljenim podacima. Slobodno klikaj.</Banner>
         ) : null}
+        {active.business.plan === "map" ? (
+          <Banner>
+            Paket Karta: objekt je na karti i u QR vodiču. Za bilježenje prometa, blagajnu i gužvu
+            na karti odaberi paket u Postavkama.
+          </Banner>
+        ) : null}
 
         {nb.revenue && date === today ? (
           <Pressable
@@ -229,11 +238,13 @@ export default function Danas() {
           </Pressable>
         ) : null}
 
-        <Row gap={space.s}>
-          <Counter n={counts.free} label="Slobodno" />
-          <Counter n={counts.reserved} label="Rezerv." />
-          <Counter n={counts.sold} label="Prodano" />
-        </Row>
+        {!counting ? (
+          <Row gap={space.s}>
+            <Counter n={counts.free} label="Slobodno" />
+            <Counter n={counts.reserved} label="Rezerv." />
+            <Counter n={counts.sold} label="Prodano" />
+          </Row>
+        ) : null}
 
         {nb.types.length === 0 && !nb.loading ? (
           <Body muted>Još nema predmeta. Dodaj ih pod „Predmeti”.</Body>
@@ -248,7 +259,11 @@ export default function Danas() {
             <Chip
               key={t.id}
               label={t.name}
-              count={nb.units.filter((u) => u.item_type_id === t.id).length}
+              count={
+                t.tracking === "count"
+                  ? counterTotals(nb.counts, t.id).quantity
+                  : nb.units.filter((u) => u.item_type_id === t.id).length
+              }
               selected={t.id === type?.id}
               onPress={() => {
                 setTypeId(t.id);
@@ -271,7 +286,25 @@ export default function Danas() {
           </Row>
         ) : null}
 
-        {type && timed && date === today ? (
+        {type && counting ? (
+          <CounterPanel
+            type={type}
+            sales={nb.counts}
+            isToday={date === today}
+            now={new Date(Math.max(now.getTime(), Date.now()))}
+            onSell={(qty, payment) => {
+              const id = nb.actions.count(type.id, qty, payment);
+              showToast(`${type.name}: ${qty} kom, ${PAY_LABEL[payment]}`, () => {
+                nb.actions.cancelCount(id);
+                setToast(null);
+              });
+            }}
+            onCancel={(sale) => {
+              nb.actions.cancelCount(sale.id);
+              showToast(`Prodaja poništena (${sale.quantity} kom)`);
+            }}
+          />
+        ) : type && timed && date === today ? (
           <View style={{ gap: space.s }}>
             {units.map((u) => (
               <TimedRow

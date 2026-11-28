@@ -1,4 +1,4 @@
-import type { ItemTemplate, LabelStyle, PriceUnit } from "@obala/core";
+import type { ItemTemplate, ItemTracking, LabelStyle, PriceUnit } from "@obala/core";
 import { supabase } from "./supabase";
 
 export interface NewItemInput {
@@ -11,6 +11,10 @@ export interface NewItemInput {
   priceCents: number | null;
   priceUnit: PriceUnit;
   durationMin: number | null;
+  /** "count": bez komada, bilježi se samo broj prodanih. */
+  tracking: ItemTracking;
+  /** Za brojanje: koliko gostiju stane (gužva). */
+  capacity: number | null;
   /** Vlastite oznake po poziciji (1 = prva), ako ih je korisnik promijenio prije spremanja. */
   customLabels?: Record<number, string>;
 }
@@ -26,6 +30,8 @@ export function inputFromTemplate(businessId: string, t: ItemTemplate): NewItemI
     priceCents: Math.round(t.priceEur * 100),
     priceUnit: t.priceUnit,
     durationMin: t.durationMin ?? null,
+    tracking: t.tracking ?? "units",
+    capacity: t.capacity ?? null,
   };
 }
 
@@ -42,10 +48,13 @@ export async function createItemType(input: NewItemInput): Promise<string> {
       price_cents: input.priceCents,
       price_unit: input.priceUnit,
       default_duration_min: input.durationMin,
+      tracking: input.tracking,
+      capacity: input.tracking === "count" ? input.capacity : null,
     })
     .select("id")
     .single();
   if (error) throw error;
+  if (input.tracking === "count") return data.id;
   if (input.count > 0) {
     const { error: e2 } = await supabase.rpc("add_units", {
       p_item_type_id: data.id,

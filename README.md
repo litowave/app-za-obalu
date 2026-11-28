@@ -39,16 +39,17 @@ Pravila su opisana u `docs/specifikacija.md`. Ovdje je kratki pregled gdje što 
 
 | Tablica | Što je |
 |---|---|
-| `businesses` | Objekt s lokacijom, radnim vremenom, sezonom, pravilima rezervacija. Na karti je tek kad ga odobri administrator i dok vrijedi pretplata |
+| `businesses` | Objekt s lokacijom, radnim vremenom, sezonom, pravilima rezervacija. Na karti je tek kad ga odobri administrator (karta je besplatna). `plan`: `map`, `counter` ili `notebook`. Jedan vlasnik može imati više poslovnica |
 | `business_members` | Tko radi u objektu (`owner`, `staff`). Vlasnik se dodaje automatski |
-| `item_types` | Vrsta predmeta: naziv, predložak, oznake, cijena, način dodjele mjesta, rok i razdoblje rezervacija (null = vrijedi objekt) |
+| `item_types` | Vrsta predmeta: naziv, predložak, oznake, cijena, način dodjele mjesta, rok i razdoblje rezervacija (null = vrijedi objekt). `tracking = count` znači samo brojanje, s `capacity` za gužvu |
+| `counter_sales` | Prodaja brojanjem (aquapark, masaža): količina, cijena, način plaćanja. Ulazi u blagajnu, gužvu i izvještaje |
 | `item_type_slots` | Dijelovi dana po vrsti, npr. cabana cijeli dan, 1. i 2. polovica. Kraj može biti "do zalaska sunca" |
 | `units` | Pojedinačna jedinica. Oznaka se generira (`L1`, `K1`, `A`... `AA`), a vlasnik je može preimenovati |
 | `bookings` | Rezervacija ili prodaja jedne jedinice: dio dana, način plaćanja, stvarni dolazak i odlazak, grupa, poveznica za turista |
 | `qr_codes`, `qr_scans` | QR kodovi koje dijeli administrator i broj skeniranja, bez podataka o osobi |
 | `blocked_phones`, `push_tokens`, `business_photos`, `platform_admins`, `popular_times` | Pomoćne tablice |
 
-**Bilježnica (aplikacija iznajmljivača).** `record_sale` (jedna ili više jedinica, više dana, satni najam), `record_reservation`, `check_in` (gost stigao), `release_booking` (vraćeno ranije), `cancel_booking`. Iste funkcije kasnije može zvati i POS.
+**Bilježnica (aplikacija iznajmljivača).** `record_sale` (jedna ili više jedinica, više dana, satni najam), `record_reservation`, `check_in` (gost stigao), `release_booking` (vraćeno ranije), `cancel_booking`. Iste funkcije kasnije može zvati i POS. Za brojanje: `record_count_sale` (otporan na ponovno slanje) i `cancel_count_sale`. `copy_item_types` kopira ponudu u novu poslovnicu.
 
 **Dvostruka prodaja nije moguća.** Exclusion constraint ne dopušta da se ista jedinica preklapa u vremenu. Vraćena jedinica (`released_at`) odmah je slobodna, a polovice dana se ne preklapaju.
 
