@@ -81,7 +81,9 @@ Demo prijave (lozinka `obala123`): `cabana@demo.local` vlasnik, `djelatnik@demo.
 
 **Web aplikacija.** Nema App Storea ni Google Playa: `pnpm --filter @obala/renter build` izveze statičnu stranicu u `apps/renter/dist` (`expo export --platform web`, pa `scripts/precache.mjs` upiše popis datoteka i verziju u `sw.js`). `apps/renter/vercel.json` je postavka za Vercel projekt s korijenom `apps/renter` i domenom `app.litowave.hr`: sve adrese vode na `index.html`, `sw.js` se ne sprema u predmemoriju. U `public/` su manifest, ikone i service worker (`sw.js`): aplikacija se može dodati na početni zaslon i otvara se bez signala.
 
-**Push obavijesti (web push).** Postavljanje jednom:
+**Objava** na prave adrese (Supabase, Vercel, domene, DNS) korak po korak: [docs/objava.md](docs/objava.md). Baza i funkcija `send-push` objavljuju se same nakon spajanja u main (`.github/workflows/supabase.yml`), a ključeve za obavijesti jednom napravi `.github/workflows/push-kljucevi.yml`.
+
+**Push obavijesti (web push).** Postavljanje jednom: (ručno; isto radi `push-kljucevi.yml`)
 1. `npx web-push generate-vapid-keys`
 2. Javni ključ u `EXPO_PUBLIC_VAPID_PUBLIC_KEY` (postavka izrade aplikacije).
 3. `supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:info@litowave.hr PUSH_FUNCTION_SECRET=<dugi slučajni niz>` i `supabase functions deploy send-push`.
