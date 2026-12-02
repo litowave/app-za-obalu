@@ -1,6 +1,6 @@
 # Objava: Lito na pravim adresama
 
-Cilj: turisti na `litowave.hr` (i `litowave.com`), iznajmljivači na `app.litowave.hr`, baza na Supabaseu.
+Cilj: turisti na `map.litowave.hr` (i `map.litowave.com`), iznajmljivači i djelatnici na `app.litowave.hr`, baza na Supabaseu. Na `litowave.hr` ostaje postojeća stranica Lito Wave na Kuhadinom hostingu, zajedno s e-poštom.
 
 Treba oko sat vremena, u jednom komadu ili po koracima. Sve je besplatno do prvih stvarnih korisnika (Supabase Free, Vercel Hobby). Upiši na papir ili u bilješke ono što piše **zapiši**, trebat će kasnije.
 
@@ -46,7 +46,7 @@ U Supabaseu, lijevo **Authentication**:
    - Site URL: `https://app.litowave.hr`
    - Redirect URLs, **Add URL** za svaku:
      - `https://app.litowave.hr/**`
-     - `https://litowave.hr/**`
+     - `https://map.litowave.hr/**`
 
 ## Korak 4. Vercel, stranica za turiste (10 min)
 
@@ -80,22 +80,21 @@ U Supabaseu, lijevo **Authentication**:
 
 ## Korak 6. Domene u Vercelu (5 min)
 
-1. Projekt `lito-web` > **Settings > Domains**. Dodaj jednu po jednu: `litowave.hr`, `www.litowave.hr`, `litowave.com`, `www.litowave.com`. Kad Vercel ponudi preusmjeravanje `www` na glavnu adresu, prihvati.
+1. Projekt `lito-web` > **Settings > Domains** > **Add Existing**: `map.litowave.hr` i `map.litowave.com`, Production. Kod `map.litowave.com` odaberi **Redirect to** `map.litowave.hr`. Glavne domene `litowave.hr` i `litowave.com` **ne** dodaji u Vercel, na njima je stranica Lito Wave.
 2. Projekt `lito-app` > **Settings > Domains**. Dodaj `app.litowave.hr`. Dodaj i `app.litowave.com` i kod nje odaberi **Redirect to** `app.litowave.hr`.
 3. Vercel kod svake domene pokaže crveno *Invalid Configuration* i zapis koji treba upisati. To je sljedeći korak.
 
 ## Korak 7. DNS na Kuhadi (10 min)
 
 1. Prijavi se na [kuhada.com](https://www.kuhada.com), otvori **Moje domene**, pa `litowave.hr` i **DNS zapisi** (ili **Upravljanje DNS-om**).
-2. Dodaj zapise. Ako Vercel u koraku 6 pokaže drukčiju vrijednost, upiši onu iz Vercela.
+2. Dodaj dva nova CNAME zapisa. Vrijednost je ona koju Vercel pokaže kod domene u koraku 6 (oblika `xxxxxxxx.vercel-dns-017.com.`).
 
 | Vrsta | Ime (host) | Vrijednost |
 |---|---|---|
-| A | `@` (prazno) | `76.76.21.21` |
-| CNAME | `www` | `cname.vercel-dns.com` |
-| CNAME | `app` | `cname.vercel-dns.com` |
+| CNAME | `app` | vrijednost iz Vercela |
+| CNAME | `map` | vrijednost iz Vercela |
 
-3. Ako na `@` ili `www` već postoji stari zapis (A ili CNAME od Kuhadine parkirane stranice), obriši ga. Zapise **MX** i **TXT** ne diraj, oni služe za e-poštu.
+3. Postojeće zapise **ne diraj**: A zapis na `@` vodi na stranicu Lito Wave, a `mail`, `webmail`, MX i TXT služe za e-poštu.
 4. Isto ponovi za `litowave.com`.
 5. Pričekaj 10 do 60 minuta. U Vercelu domene postanu zelene, a Vercel sam napravi HTTPS.
 
@@ -120,7 +119,7 @@ Tako odobravaš objekte za kartu.
 1. Na mobitelu otvori `app.litowave.hr` i dodaj na početni zaslon (Android: izbornik, **Instaliraj aplikaciju**; iPhone: Safari, **Dijeli**, **Dodaj na početni zaslon**).
 2. Otvori Lito s početnog zaslona, napravi objekt, u **Postavkama** uključi rezervacije i **Obavijesti**.
 3. Kao administrator odobri objekt za kartu.
-4. Na drugom mobitelu ili računalu otvori `litowave.hr`, nađi objekt i rezerviraj. Na prvom mobitelu mora stići obavijest.
+4. Na drugom mobitelu ili računalu otvori `map.litowave.hr`, nađi objekt i rezerviraj. Na prvom mobitelu mora stići obavijest.
 
 ---
 

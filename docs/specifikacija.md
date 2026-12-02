@@ -439,12 +439,13 @@ Prije odluke provjeri je li ime zaštićeno kao žig (baza Državnog zavoda za i
 |---|---|
 | `litowave.hr` | Stranica obrta i proizvoda: što aplikacija radi, cijena paketa, kontakt, poveznice na trgovine aplikacija. |
 | `litowave.hr/q/{kod}` | **Adresa na QR kodovima.** Samo preusmjerava na turistički dio. Namjerno je na glavnoj domeni, a ne na poddomeni, da tiskani kodovi rade i ako se aplikacija jednom preseli ili preimenuje. |
-| `plaza.litowave.hr` | Turistički dio: karta, objekti, rezervacije. |
+| `map.litowave.hr` | Turistički dio: karta, objekti, rezervacije (odluka 2. 12. 2026.). |
+| `app.litowave.hr` | Aplikacija za iznajmljivače i djelatnike. |
 | `panel.litowave.hr` | Web panel za vlasnike: izvještaji, ponuda, postavke. |
 | `litowave.com` | Za strance i kasnije širenje izvan Hrvatske: ista stranica proizvoda na engleskom, a `litowave.com/q/{kod}` radi jednako kao na .hr. |
 | `info@litowave.hr` | E-mail za iznajmljivače i partnere. |
 
-Naziv poddomene za turiste (`plaza`) je prijedlog. Alternative su `more`, `karta` ili `app`. Na QR kodovima se ne pojavljuje, ali je u poveznicama koje turisti dijele, pa je dobro odlučiti prije prve sezone.
+Turistički dio je na `map.litowave.hr` (i `map.litowave.com`), a `litowave.hr` ostaje stranica Lito Wave na Kuhadinom hostingu. Preusmjeravanje `litowave.hr/q/{kod}` na `map.litowave.hr/q/{kod}` postavlja se na tom hostingu prije tiska prvih QR kodova.
 
 Domene drži na automatskom produženju: ako `litowave.hr` istekne, svi tiskani QR kodovi prestaju raditi.
 
