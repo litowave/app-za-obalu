@@ -66,7 +66,7 @@ const PLANS: { key: BusinessPlan; label: string; text: string }[] = [
   {
     key: "notebook",
     label: "Bilježnica",
-    text: "Mreža ležaljki, cabana i ostalog po komadu, rezervacije, blagajna, izvještaji i gužva.",
+    text: "Prodaja, rezervacije i pregled blagajne.",
   },
 ];
 

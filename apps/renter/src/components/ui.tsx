@@ -300,7 +300,15 @@ export function Row({ children, gap = space.s }: { children: ReactNode; gap?: nu
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.background },
   scroll: { paddingBottom: 48 },
-  screenPad: { paddingHorizontal: space.l, paddingTop: space.m, gap: space.l },
+  // Na računalu i tabletu obrasci ne idu preko cijelog ekrana (mreža na Danas ima svoj raspored).
+  screenPad: {
+    paddingHorizontal: space.l,
+    paddingTop: space.m,
+    gap: space.l,
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+  },
   title: { fontFamily: fonts.heading, fontSize: fontSize.title, color: color.text },
   subtitle: { fontFamily: fonts.heading, fontSize: fontSize.subtitle, color: color.text },
   body: { fontFamily: fonts.body, fontSize: fontSize.body, color: color.text, lineHeight: 21 },
