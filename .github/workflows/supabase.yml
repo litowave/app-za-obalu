@@ -8,7 +8,7 @@ name: Supabase
 on:
   push:
     branches: [main]
-    paths: ["supabase/**"]
+    paths: ["supabase/**", ".github/workflows/supabase.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -44,7 +44,7 @@ jobs:
         run: supabase link --project-ref "$PROJECT_REF" --yes
       - if: steps.check.outputs.ready == 'true'
         name: Migracije
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD" --yes
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes
       - if: steps.check.outputs.ready == 'true'
         name: Funkcija send-push
         run: supabase functions deploy send-push --use-api --no-verify-jwt --yes
