@@ -145,6 +145,36 @@ export type Database = {
           },
         ];
       };
+      business_changes: {
+        Row: {
+          business_id: string;
+          changes: Json;
+          requested_at: string;
+          requested_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_id: string;
+          changes: Json;
+          requested_at?: string;
+          requested_by?: string | null;
+        };
+        Update: {
+          business_id?: string;
+          changes?: Json;
+          requested_at?: string;
+          requested_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "business_changes_business_id_fkey";
+            columns: ["business_id"];
+            isOneToOne: true;
+            referencedRelation: "businesses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       business_invites: {
         Row: {
           accepted_at: string | null;
@@ -605,6 +635,13 @@ export type Database = {
           },
         ];
       };
+      profile_changes: {
+        Row: { changes: Json; requested_at: string; user_id: string };
+        ComputedFields: never;
+        Insert: { changes: Json; requested_at?: string; user_id: string };
+        Update: { changes?: Json; requested_at?: string; user_id?: string };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -1023,6 +1060,8 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      approve_business_changes: { Args: { p_business_id: string }; Returns: undefined };
+      approve_profile_changes: { Args: { p_user_id: string }; Returns: undefined };
       approve_business: {
         Args: { p_business_id: string; p_subscription_until?: string };
         Returns: undefined;
@@ -1302,6 +1341,8 @@ export type Database = {
         };
         Returns: boolean;
       };
+      reject_business_changes: { Args: { p_business_id: string }; Returns: undefined };
+      reject_profile_changes: { Args: { p_user_id: string }; Returns: undefined };
       reject_business: { Args: { p_business_id: string }; Returns: undefined };
       release_booking: { Args: { p_booking_id: string }; Returns: undefined };
       release_expired_reservations: { Args: Record<PropertyKey, never>; Returns: number };

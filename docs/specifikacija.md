@@ -417,6 +417,7 @@ Datumi su okvirni i ovise o tome koliko vremena imaš za pregled i testiranje.
 | Poslovni model | Zimsko testiranje, zatim paketi po sezoni (vidi 9.2), dugoročno integracija s POS-om. |
 | Unos objekta | Iznajmljivač se registrira i unese objekt sam, ili ga unese Lito i u Postavkama > Predaja vlasniku preda na e-mail iznajmljivača. Prvom prijavom tim e-mailom objekt postaje njegov (odluka 3. 12. 2026.). |
 | Provjera iznajmljivača | Prije zahtjeva za objavu vlasnik upiše naziv obrta ili tvrtke, OIB i adresu sjedišta (Postavke). Administrator ih vidi u Administraciji i provjerava u obrtnom ili sudskom registru prije odobrenja; isti podaci služe za račun. Nedovršen prvi objekt sprema se uz račun, pa se iznajmljivač može odjaviti i nastaviti kasnije (odluka 3. 12. 2026.). |
+| Promjene nakon odobrenja | Kad je objekt na karti, promjene naziva, vrste, opisa, kontakta, adrese, mjesta, lokacije, radnog vremena i podataka o obrtu čekaju potvrdu administratora (obavijest na mobitel, Administracija > Promjene za pregled); do tada karta pokazuje staro. Predmeti, cijene, rezervacije i blagajna mijenjaju se odmah (odluka 3. 12. 2026.). |
 | Poslovnice i paketi | Više poslovnica po računu. Karta i QR besplatni, brojanje prometa jeftiniji paket, bilježnica puni paket, isticanje na karti kasnije uz doplatu. Plaćanje se ne gradi (odluka 28. 11. 2026.). |
 
 ### 10.2 Ime i domena

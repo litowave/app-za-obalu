@@ -53,6 +53,55 @@ function CompanyLine({ c }: { c: Company | undefined }) {
 const categoryLabel = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
 const planLabel = (key: string) => PLANS.find((p) => p.key === key)?.label ?? key;
 
+interface ChangeRow {
+  business_id: string;
+  changes: Record<string, unknown>;
+  requested_at: string;
+  business: Record<string, unknown> & { name: string; lat: number | null; lng: number | null };
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  name: "Naziv",
+  category: "Vrsta",
+  description: "Opis",
+  phone: "Telefon",
+  website: "Web",
+  address: "Adresa",
+  place: "Mjesto",
+  location: "Lokacija",
+  opening_hours: "Radno vrijeme",
+};
+
+/** Udaljenost u metrima između dvije točke (dovoljno točno za pomak pribadače). */
+function metersBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const r = 6371000;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * r * Math.asin(Math.sqrt(x)));
+}
+
+function showValue(field: string, v: unknown): string {
+  if (v == null || v === "") return "(prazno)";
+  if (field === "category") return categoryLabel(String(v));
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+/** Jedan redak promjene: staro → novo. */
+function changeLine(field: string, next: unknown, b: ChangeRow["business"]): string {
+  const label = FIELD_LABELS[field] ?? field;
+  if (field === "location") {
+    const n = next as { lat: number; lng: number };
+    if (b.lat == null || b.lng == null)
+      return `${label}: nova (${n.lat.toFixed(5)}, ${n.lng.toFixed(5)})`;
+    return `${label}: pomaknuta za ${metersBetween({ lat: b.lat, lng: b.lng }, n)} m (${n.lat.toFixed(5)}, ${n.lng.toFixed(5)})`;
+  }
+  return `${label}: ${showValue(field, b[field])} → ${showValue(field, next)}`;
+}
+
 /** 2027-12-31 → 31. 12. 2027. */
 function showDate(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-");
@@ -81,6 +130,10 @@ export default function Admin() {
   const [error, setError] = useState<string | null>(null);
   const [paid, setPaid] = useState<Record<string, string>>({});
   const [companies, setCompanies] = useState<Record<string, Company>>({});
+  const [changes, setChanges] = useState<ChangeRow[]>([]);
+  const [profileChanges, setProfileChanges] = useState<
+    { user_id: string; changes: Record<string, string>; requested_at: string }[]
+  >([]);
 
   const load = useCallback(async () => {
     const { data: isAdmin } = await supabase.rpc("is_platform_admin");
@@ -94,9 +147,23 @@ export default function Admin() {
       .eq("is_demo", false)
       .order("created_at", { ascending: false });
     if (e) setError(errorMessage(e));
+    const { data: ch } = await supabase
+      .from("business_changes")
+      .select(
+        "business_id, changes, requested_at, business:businesses(name, category, description, phone, website, address, place, opening_hours, lat, lng)",
+      )
+      .order("requested_at");
+    setChanges((ch ?? []) as unknown as ChangeRow[]);
+    const { data: pc } = await supabase
+      .from("profile_changes")
+      .select("user_id, changes, requested_at")
+      .order("requested_at");
+    setProfileChanges((pc ?? []) as typeof profileChanges);
     if (!data) return;
     setList(data as AdminBusiness[]);
-    const owners = [...new Set(data.map((b) => b.owner_id))];
+    const owners = [
+      ...new Set([...data.map((b) => b.owner_id), ...(pc ?? []).map((x) => x.user_id)]),
+    ];
     if (owners.length === 0) return;
     const { data: profiles } = await supabase
       .from("profiles")
@@ -204,6 +271,86 @@ export default function Admin() {
           Odbijeni objekt nestaje s popisa zahtjeva. Vlasnik može ispraviti podatke i ponovno
           poslati zahtjev u Postavkama.
         </Body>
+      </View>
+
+      <View style={s.block}>
+        <SectionHeading>
+          Promjene za pregled ({changes.length + profileChanges.length})
+        </SectionHeading>
+        {changes.length + profileChanges.length === 0 ? (
+          <Body muted>Nema promjena koje čekaju.</Body>
+        ) : null}
+        {changes.map((c) => (
+          <Card key={c.business_id} style={s.card}>
+            <Text style={s.name}>{c.business.name}</Text>
+            <Body muted>Poslano {showDate(c.requested_at)}</Body>
+            {Object.entries(c.changes).map(([field, next]) => (
+              <Text key={field} style={s.company}>
+                {changeLine(field, next, c.business)}
+              </Text>
+            ))}
+            <Row gap={space.s}>
+              <Button
+                title="Potvrdi"
+                loading={busy === `cok-${c.business_id}`}
+                onPress={() =>
+                  void run(`cok-${c.business_id}`, () =>
+                    supabase.rpc("approve_business_changes", { p_business_id: c.business_id }),
+                  )
+                }
+              />
+              <Button
+                title="Odbij"
+                kind="glass"
+                loading={busy === `cno-${c.business_id}`}
+                onPress={() =>
+                  void run(`cno-${c.business_id}`, () =>
+                    supabase.rpc("reject_business_changes", { p_business_id: c.business_id }),
+                  )
+                }
+              />
+            </Row>
+          </Card>
+        ))}
+        {profileChanges.map((c) => (
+          <Card key={c.user_id} style={s.card}>
+            <Text style={s.name}>Podaci o obrtu</Text>
+            <Body muted>Poslano {showDate(c.requested_at)}. Sada:</Body>
+            <CompanyLine c={companies[c.user_id]} />
+            <Body muted>Novo:</Body>
+            <Text style={s.company} selectable>
+              {[
+                c.changes.company_name,
+                c.changes.company_oib && `OIB ${c.changes.company_oib}`,
+                c.changes.company_address,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
+            <Row gap={space.s}>
+              <Button
+                title="Potvrdi"
+                loading={busy === `pok-${c.user_id}`}
+                onPress={() =>
+                  void run(`pok-${c.user_id}`, () =>
+                    supabase.rpc("approve_profile_changes", { p_user_id: c.user_id }),
+                  )
+                }
+              />
+              <Button
+                title="Odbij"
+                kind="glass"
+                loading={busy === `pno-${c.user_id}`}
+                onPress={() =>
+                  void run(`pno-${c.user_id}`, () =>
+                    supabase.rpc("reject_profile_changes", { p_user_id: c.user_id }),
+                  )
+                }
+              />
+            </Row>
+          </Card>
+        ))}
+        <Body muted>Do potvrde turisti na karti vide stare podatke.</Body>
       </View>
 
       <View style={s.block}>
