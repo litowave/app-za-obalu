@@ -41,6 +41,29 @@ interface Member {
   profile: { full_name: string | null } | null;
 }
 
+const FIELD_LABELS: Record<string, string> = {
+  name: "naziv",
+  category: "vrsta",
+  description: "opis",
+  phone: "telefon",
+  website: "web",
+  address: "adresa",
+  place: "mjesto",
+  location: "lokacija",
+  opening_hours: "radno vrijeme",
+};
+
+interface PendingChanges {
+  name?: string;
+  category?: BusinessCategory;
+  description?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  address?: string | null;
+  place?: string | null;
+  location?: { lat: number; lng: number };
+}
+
 interface Invite {
   id: string;
   email: string;
@@ -98,23 +121,42 @@ export default function Postavke() {
   const [company, setCompany] = useState({ name: "", oib: "", address: "" });
   const [hasCompany, setHasCompany] = useState(false);
   const [companySaved, setCompanySaved] = useState(false);
+  const [companyPending, setCompanyPending] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  // Promjene odobrenog objekta koje čekaju potvrdu administratora.
+  const [pending, setPending] = useState<PendingChanges | null>(null);
   const [resEnabled, setResEnabled] = useState(false);
   const [resNote, setResNote] = useState("");
   const [rules, setRules] = useState<RulesDraft | null>(null);
   const [resSaved, setResSaved] = useState(false);
 
+  const loadPending = useCallback(async () => {
+    if (!b) return;
+    const { data } = await supabase
+      .from("business_changes")
+      .select("changes")
+      .eq("business_id", b.id)
+      .maybeSingle();
+    setPending((data?.changes as PendingChanges | undefined) ?? null);
+  }, [b]);
+
+  useEffect(() => {
+    void loadPending();
+  }, [loadPending]);
+
   useEffect(() => {
     if (!b) return;
+    // U obrascu se vide podaci koje je vlasnik zadnje upisao, i dok čekaju odobrenje.
+    const v = { ...b, ...(pending ?? {}) };
     setForm({
-      name: b.name,
-      phone: b.phone ?? "",
-      address: b.address ?? "",
-      place: b.place ?? "",
-      description: b.description ?? "",
-      website: b.website ?? "",
+      name: v.name,
+      phone: v.phone ?? "",
+      address: v.address ?? "",
+      place: v.place ?? "",
+      description: v.description ?? "",
+      website: v.website ?? "",
     });
-    setCategory(b.category);
+    setCategory(v.category);
     setResEnabled(b.reservations_enabled);
     setResNote(b.reservation_note ?? "");
     setRules(
@@ -125,7 +167,7 @@ export default function Postavke() {
         closes_at: b.booking_closes_at,
       }),
     );
-  }, [b]);
+  }, [b, pending]);
 
   const loadTeam = useCallback(async () => {
     if (!b || !isOwner) return;
@@ -156,16 +198,22 @@ export default function Postavke() {
   useEffect(() => {
     if (!userId) return;
     void (async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("company_name, company_oib, company_address")
-        .eq("id", userId)
-        .maybeSingle();
+      const [{ data }, { data: ch }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("company_name, company_oib, company_address")
+          .eq("id", userId)
+          .maybeSingle(),
+        supabase.from("profile_changes").select("changes").eq("user_id", userId).maybeSingle(),
+      ]);
       if (!data) return;
+      // Dok promjena čeka potvrdu, u obrascu se vide novi podaci.
+      const c = (ch?.changes ?? {}) as Record<string, string>;
+      setCompanyPending(!!ch);
       setCompany({
-        name: data.company_name ?? "",
-        oib: data.company_oib ?? "",
-        address: data.company_address ?? "",
+        name: c.company_name ?? data.company_name ?? "",
+        oib: c.company_oib ?? data.company_oib ?? "",
+        address: c.company_address ?? data.company_address ?? "",
       });
       setHasCompany(!!(data.company_name && data.company_oib && data.company_address));
     })();
@@ -186,12 +234,18 @@ export default function Postavke() {
         .eq("is_published", true)
         .is("approved_at", null)
         .eq("is_demo", false);
-      setPendingCount(count ?? 0);
+      const [{ count: bc }, { count: pc }] = await Promise.all([
+        supabase.from("business_changes").select("business_id", { count: "exact", head: true }),
+        supabase.from("profile_changes").select("user_id", { count: "exact", head: true }),
+      ]);
+      setPendingCount((count ?? 0) + (bc ?? 0) + (pc ?? 0));
     })();
   }, [activeId]);
 
   if (!b) return null;
   const hasLocation = b.lat != null && b.lng != null;
+  // Promjene odobrenog objekta idu na provjeru (administrator ih radi odmah).
+  const reviewed = !!b.approved_at && !b.is_demo && !isAdmin;
 
   async function update(key: string, patch: Partial<Business>) {
     if (!b) return;
@@ -208,6 +262,7 @@ export default function Postavke() {
       return false;
     }
     await refresh();
+    await loadPending();
     return true;
   }
 
@@ -319,6 +374,12 @@ export default function Postavke() {
     }
     setCompany({ name, oib, address });
     setHasCompany(true);
+    const { data: ch } = await supabase
+      .from("profile_changes")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    setCompanyPending(!!ch);
     setCompanySaved(true);
     setTimeout(() => setCompanySaved(false), 2000);
   }
@@ -417,8 +478,38 @@ export default function Postavke() {
             </View>
           ) : null}
 
+          {pending ? (
+            <Card style={s.pending}>
+              <Text style={s.memberName}>Promjene čekaju odobrenje</Text>
+              <Body muted>
+                {`Promijenio si: ${Object.keys(pending)
+                  .map((k) => FIELD_LABELS[k] ?? k)
+                  .join(
+                    ", ",
+                  )}. Turisti na karti do potvrde vide stare podatke. Obično potvrđujemo isti dan.`}
+              </Body>
+              <Button
+                title="Povuci promjene"
+                kind="text"
+                onPress={() =>
+                  void (async () => {
+                    await supabase.from("business_changes").delete().eq("business_id", b.id);
+                    await loadPending();
+                    setLocVersion((x) => x + 1);
+                  })()
+                }
+              />
+            </Card>
+          ) : null}
+
           <View style={s.block}>
             <SectionHeading>Profil objekta</SectionHeading>
+            {reviewed ? (
+              <Body muted>
+                Objekt je na karti, pa promjene naziva, opisa, kontakta i lokacije prolaze kratku
+                provjeru prije nego što ih turisti vide.
+              </Body>
+            ) : null}
             <Field
               label="Naziv"
               value={form.name}
@@ -466,7 +557,7 @@ export default function Postavke() {
               multiline
             />
             <Button
-              title={saved ? "Spremljeno" : "Spremi profil"}
+              title={saved ? (reviewed ? "Poslano na odobrenje" : "Spremljeno") : "Spremi profil"}
               onPress={saveProfile}
               loading={busy === "profile"}
               block
@@ -477,8 +568,11 @@ export default function Postavke() {
           <View style={s.block}>
             <SectionHeading>Lokacija na karti</SectionHeading>
             <LocationPicker
-              key={`${b.id}-${locVersion}`}
-              initial={b.lat != null && b.lng != null ? { lat: b.lat, lng: b.lng } : null}
+              key={`${b.id}-${locVersion}-${pending?.location ? "p" : "s"}`}
+              initial={
+                pending?.location ??
+                (b.lat != null && b.lng != null ? { lat: b.lat, lng: b.lng } : null)
+              }
               locked={hasLocation && !locEditing}
               onChange={(p) => {
                 const moved =
@@ -493,7 +587,9 @@ export default function Postavke() {
               <>
                 <Body muted>
                   {locSaved
-                    ? "Lokacija spremljena."
+                    ? reviewed
+                      ? "Nova lokacija čeka odobrenje."
+                      : "Lokacija spremljena."
                     : "Pribadača pokazuje gdje te turisti vide na karti."}
                 </Body>
                 <Button
@@ -554,12 +650,19 @@ export default function Postavke() {
                 placeholder="ulica i broj, mjesto"
               />
               <Button
-                title={companySaved ? "Spremljeno" : "Spremi podatke"}
+                title={
+                  companySaved
+                    ? companyPending
+                      ? "Poslano na odobrenje"
+                      : "Spremljeno"
+                    : "Spremi podatke"
+                }
                 kind="glass"
                 onPress={saveCompany}
                 loading={busy === "company"}
                 block
               />
+              {companyPending ? <Body muted>Promjena podataka o obrtu čeka odobrenje.</Body> : null}
               {errorFor === "company" ? <ErrorText>{error}</ErrorText> : null}
             </View>
           ) : null}
@@ -759,6 +862,7 @@ function Notifications() {
 
 const s = StyleSheet.create({
   block: { gap: space.m },
+  pending: { gap: 6, borderColor: color.buttonText, borderWidth: 1 },
   member: { flexDirection: "row", alignItems: "center", gap: space.m },
   memberName: { flex: 1, fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
   branch: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
