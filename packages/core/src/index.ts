@@ -3,6 +3,7 @@ export * from "./crowd";
 export * from "./money";
 export * from "./notebook";
 export * from "./outbox";
+export * from "./past-seasons";
 export * from "./reservations";
 export * from "./templates";
 export * from "./unit-labels";

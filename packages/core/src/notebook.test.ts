@@ -162,7 +162,7 @@ describe("pomoćno", () => {
   });
   it("predlošci po skupinama", () => {
     expect(templateGroups().map((g) => g.group)).toEqual([
-      "Plaža",
+      "Ležaljke i cabane",
       "Vodeni sportovi",
       "Zabava",
       "Usluge",

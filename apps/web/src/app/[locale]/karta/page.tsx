@@ -22,5 +22,7 @@ export default async function MapPage({
   const vrsta = typeof sp.vrsta === "string" && isOfferFilter(sp.vrsta) ? sp.vrsta : null;
   const center =
     lat != null && lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
-  return <MapView center={center} initialOffer={vrsta} />;
+  const objekt =
+    typeof sp.objekt === "string" && /^[0-9a-f-]{36}$/i.test(sp.objekt) ? sp.objekt : null;
+  return <MapView center={center} initialOffer={vrsta} initialSelected={objekt} />;
 }

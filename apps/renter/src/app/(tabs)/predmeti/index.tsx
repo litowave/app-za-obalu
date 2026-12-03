@@ -19,6 +19,7 @@ import {
 import { useBusiness } from "@/lib/business";
 import { createItemType } from "@/lib/items";
 import { supabase } from "@/lib/supabase";
+import { requestTranslation } from "@/lib/translate";
 
 export default function Predmeti() {
   const { active, canManage } = useBusiness();
@@ -61,11 +62,9 @@ export default function Predmeti() {
     <View style={{ flex: 1 }}>
       <Screen>
         <Title>Predmeti</Title>
-        <Body muted>Sve što iznajmljuješ, s oznakama kakve koristiš na plaži.</Body>
+        <Body muted>Sve što iznajmljuješ, s oznakama kakve koristiš.</Body>
         {types.map((t) => {
           const list = units.filter((u) => u.item_type_id === t.id);
-          const first = list[0]?.label;
-          const last = list[list.length - 1]?.label;
           return (
             <Pressable
               key={t.id}
@@ -81,7 +80,7 @@ export default function Predmeti() {
                 <Text style={s.meta}>
                   {t.tracking === "count"
                     ? `samo brojanje${t.capacity ? ` · stane ${t.capacity}` : ""}`
-                    : `${list.length} kom${first ? ` · ${first} do ${last}` : ""}`}
+                    : `${list.length} kom`}
                   {t.price_cents != null
                     ? ` · ${formatEur(t.price_cents)} / ${priceUnitText(t)}`
                     : ""}
@@ -98,6 +97,7 @@ export default function Predmeti() {
               businessId={businessId}
               onSave={async (input) => {
                 await createItemType(input);
+                requestTranslation(businessId);
                 setToast("Dodano, vidi pod Danas");
                 setTimeout(() => setToast(null), 2000);
                 await load();

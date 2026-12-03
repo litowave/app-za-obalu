@@ -1,18 +1,18 @@
 {
   "meta": {
-    "title": "Spiaggia e mare vicino a te",
+    "title": "Noleggi al mare nelle vicinanze",
     "description": "Lettini, cabane, moto d'acqua, pedalò e acquapark intorno a te, con l'affollamento in tempo reale."
   },
   "home": {
     "hello": "Benvenuti! Cosa c'è oggi al mare?",
-    "lead": "Noleggi in spiaggia nelle vicinanze, con una stima dell'affollamento in tempo reale.",
+    "lead": "Lettini, cabanas, sport acquatici e altro nelle vicinanze, con una stima dell'affollamento in tempo reale.",
     "nearby": "Alloggio: {name}",
     "lookingFor": "Cosa cercate?",
     "openMap": "Apri la mappa",
     "footnote": "Senza registrazione e senza pagamento. Prenotazioni solo dove il locale le offre.",
     "language": "Lingua",
     "around": "{count, plural, one {locale} other {locali}} entro 15 km",
-    "quietest": "Più tranquillo ora"
+    "quietest": "Meno affollato ora"
   },
   "offers": {
     "all": "Tutto",
@@ -28,10 +28,11 @@
   "crowd": {
     "no_data": "Nessun dato dal vivo",
     "empty": "Vuoto",
-    "few": "Poca gente",
+    "few": "Poco affollato",
     "moderate": "Moderato",
     "busy": "Affollato",
-    "full": "Pieno"
+    "full": "Pieno",
+    "free": "{count, plural, one {Ancora # posto libero} other {Ancora # posti liberi}}"
   },
   "map": {
     "search": "Cerca una località sulla costa",

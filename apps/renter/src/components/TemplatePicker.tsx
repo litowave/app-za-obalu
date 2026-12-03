@@ -5,7 +5,7 @@ import { ChevronIcon } from "./icons";
 import { color, fonts, Label, radius, Sheet } from "./ui";
 
 /**
- * Padajući izbornik predmeta po skupinama (Plaža, Vodeni sportovi, Zabava, Usluge),
+ * Padajući izbornik predmeta po skupinama (Ležaljke i cabane, Vodeni sportovi, Zabava, Usluge),
  * s opcijom "Vlastiti naziv…" na dnu, kao u odobrenom prototipu.
  */
 export function TemplatePicker({

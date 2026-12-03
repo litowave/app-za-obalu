@@ -19,6 +19,7 @@ import {
 } from "@/lib/geo";
 import { matchesOffer, OFFER_FILTERS, type OfferFilter } from "@/lib/offers";
 import { supabase } from "@/lib/supabase";
+import { loadTranslations } from "@/lib/translations";
 import { CrowdScale, PopularBars, quietestHour } from "./Crowd";
 import { CloseIcon, ListIcon, LocateIcon, MapIcon, SearchIcon } from "./icons";
 
@@ -38,9 +39,11 @@ interface Props {
   /** Smještaj s QR koda ili mjesto iz poveznice. */
   center: Point | null;
   initialOffer: OfferFilter | null;
+  /** Objekt čija se kartica otvara odmah (poveznica "Pogledaj na karti" iz aplikacije). */
+  initialSelected?: string | null;
 }
 
-export function MapView({ center, initialOffer }: Props) {
+export function MapView({ center, initialOffer, initialSelected = null }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
@@ -57,11 +60,12 @@ export function MapView({ center, initialOffer }: Props) {
   const [notBusy, setNotBusy] = useState(false);
   const [reservable, setReservable] = useState(false);
   const [view, setView] = useState<"map" | "list">("map");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelected);
   const [origin, setOrigin] = useState<Point | null>(center);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [free, setFree] = useState<number | null>(null);
   const [hours, setHours] = useState<{ hour: number; level: CrowdLevel }[]>([]);
 
   const visible = useMemo(
@@ -98,10 +102,18 @@ export function MapView({ center, initialOffer }: Props) {
       p_east: bounds.getEast(),
     });
     if (id !== request.current) return;
+    // Nazivi predmeta koje je upisao iznajmljivač, na jeziku gosta.
+    const tr = data
+      ? await loadTranslations(
+          locale,
+          data.flatMap((b) => b.offers),
+        )
+      : null;
+    if (id !== request.current) return;
     setLoading(false);
     setFailed(Boolean(error));
-    if (data) setAll(data);
-  }, []);
+    if (data && tr) setAll(data.map((b) => ({ ...b, offers: b.offers.map(tr) })));
+  }, [locale]);
 
   // Karta se stvara jednom.
   // biome-ignore lint/correctness/useExhaustiveDependencies: početno središte vrijedi samo pri otvaranju
@@ -203,6 +215,21 @@ export function MapView({ center, initialOffer }: Props) {
       el.setAttribute("aria-label", `${b.name}, ${t(`crowd.${b.crowd}`)}`);
     }
   }, [visible, selectedId, t]);
+
+  // Koliko je mjesta za rezervaciju slobodno, za odabrani objekt.
+  useEffect(() => {
+    setFree(null);
+    if (!selectedId) return;
+    let stale = false;
+    void supabase()
+      .rpc("business_free_units", { p_business_id: selectedId })
+      .then(({ data }) => {
+        if (!stale) setFree(typeof data === "number" ? data : null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [selectedId]);
 
   // "Kada je gužva" za odabrani objekt.
   useEffect(() => {
@@ -441,6 +468,9 @@ export function MapView({ center, initialOffer }: Props) {
             </button>
           </div>
           <CrowdScale level={selected.crowd} label={t(`crowd.${selected.crowd}`)} />
+          {free != null && free > 0 ? (
+            <p className="free">{t("crowd.free", { count: free })}</p>
+          ) : null}
           <PopularBars hours={hours} nowHour={nowHour} nowLabel={t("map.now")} />
           {quiet != null ? <p className="quiet">{t("map.fewest", { hour: quiet })}</p> : null}
           {selected.reservations_enabled ? (

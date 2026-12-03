@@ -8,6 +8,7 @@ import {
   type RulesDraft,
   rulesFromDraft,
 } from "@/components/BookingRulesEditor";
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -20,7 +21,6 @@ import {
   ErrorText,
   Field,
   fonts,
-  Label,
   Row,
   Screen,
   SectionHeading,
@@ -30,11 +30,12 @@ import {
 import { useAdmin } from "@/lib/admin";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
-import { CATEGORIES } from "@/lib/categories";
+import { isOnMap, openOnMap } from "@/lib/mapLink";
 import { oibValid } from "@/lib/oib";
 import { PRICING_NOTE } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, supabase } from "@/lib/supabase";
+import { requestTranslation } from "@/lib/translate";
 
 interface Member {
   user_id: string;
@@ -243,6 +244,8 @@ export default function Postavke() {
       setError(errorMessage(e));
       return false;
     }
+    // Prijevod za kartu; promjene na provjeri prevode se kad ih administrator potvrdi.
+    if (!reviewed) requestTranslation(b.id);
     await refresh();
     await loadPending();
     return true;
@@ -501,19 +504,7 @@ export default function Postavke() {
               value={form.name}
               onChangeText={(name) => setForm({ ...form, name })}
             />
-            <View>
-              <Label>Što nudiš</Label>
-              <Row>
-                {CATEGORIES.map((c) => (
-                  <Chip
-                    key={c.key}
-                    label={c.label}
-                    selected={category === c.key}
-                    onPress={() => setCategory(c.key)}
-                  />
-                ))}
-              </Row>
-            </View>
+            <CategoryPicker value={category} onChange={setCategory} businessId={b?.id} />
             <Field
               label="Mjesto"
               value={form.place}
@@ -672,12 +663,32 @@ export default function Postavke() {
               />
             ) : null}
             {errorFor === "publish" ? <ErrorText>{error}</ErrorText> : null}
+            <Button title="Pogledaj na karti" kind="glass" onPress={() => openOnMap(b)} block />
+            {!isOnMap(b) ? (
+              <Body muted>
+                Objekt još nije na karti. Otvara se karta oko tvoje lokacije, s objektima koji su
+                već odobreni.
+              </Body>
+            ) : null}
           </View>
         </>
       ) : null}
 
       {canManage ? (
         <>
+          <View style={s.block}>
+            <SectionHeading>Izvještaji</SectionHeading>
+            <Body muted>
+              Prihod po godinama i mjesecima, usporedba dan po dan i unos prošlih sezona iz
+              bilježnice, Excela ili sa slike.
+            </Body>
+            <Button
+              title="Otvori izvještaje"
+              kind="glass"
+              onPress={() => router.push("/izvjestaji")}
+            />
+          </View>
+
           <View style={s.block}>
             <SectionHeading>Rezervacije</SectionHeading>
             <Body muted>
