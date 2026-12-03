@@ -3,6 +3,7 @@ import type { ItemTypeSlot } from "@obala/db";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { errorMessage, supabase } from "@/lib/supabase";
+import { TimeSelect } from "./TimeSelect";
 import { Body, Button, Card, Chip, color, ErrorText, Field, fonts, Row, space } from "./ui";
 
 interface SlotDraft {
@@ -159,22 +160,20 @@ export function SlotsEditor({
             />
             <Row gap={space.m}>
               <View style={{ flex: 1, minWidth: 90 }}>
-                <Field
+                <TimeSelect
                   label="Od (sat)"
                   value={d.from}
-                  onChangeText={(from) => patch(i, { from })}
-                  keyboardType="numbers-and-punctuation"
-                  editable={editable}
+                  onChange={(from) => patch(i, { from })}
+                  disabled={!editable}
                 />
               </View>
               {!d.toSunset ? (
                 <View style={{ flex: 1, minWidth: 90 }}>
-                  <Field
+                  <TimeSelect
                     label="Do (sat)"
                     value={d.to}
-                    onChangeText={(to) => patch(i, { to })}
-                    keyboardType="numbers-and-punctuation"
-                    editable={editable}
+                    onChange={(to) => patch(i, { to })}
+                    disabled={!editable}
                   />
                 </View>
               ) : null}
