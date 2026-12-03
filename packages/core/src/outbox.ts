@@ -21,6 +21,8 @@ export type OutboxOp =
       slotId: string | null;
       durationMin: number | null;
       days: number;
+      /** Ukupna cijena koju je upisao vlasnik ili voditelj (npr. popust za tjedan). */
+      totalCents?: number | null;
     }
   | {
       kind: "reserve";

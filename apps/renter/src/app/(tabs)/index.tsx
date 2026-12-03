@@ -1,5 +1,6 @@
 import {
   addDays,
+  centsToInput,
   counterTotals,
   countStates,
   formatDayRelative,
@@ -7,7 +8,8 @@ import {
   isTimedUnit,
   type NotebookBooking,
   type PaymentMethod,
-  PRICE_UNIT_LABEL,
+  parseEurToCents,
+  priceUnitText,
   timedStatus,
   type UnitState,
   unitStates,
@@ -42,6 +44,7 @@ import {
 import { useBusiness } from "@/lib/business";
 import { useNotebook } from "@/lib/notebook";
 import { useSun } from "@/lib/sun";
+import { errorMessage, supabase } from "@/lib/supabase";
 
 const PAY_LABEL: Record<PaymentMethod, string> = { cash: "gotovina", card: "kartica" };
 
@@ -55,7 +58,7 @@ function useNow(intervalMs = 15000) {
 }
 
 export default function Danas() {
-  const { active } = useBusiness();
+  const { active, canManage } = useBusiness();
   const router = useRouter();
   const { sunMode, toggle: toggleSun } = useSun();
   const today = zagrebToday();
@@ -123,8 +126,14 @@ export default function Danas() {
     payment: PaymentMethod,
     days = 1,
     durationMin: number | null = null,
+    totalCents: number | null = null,
   ) {
-    const ids = nb.actions.sell(unitIds, payment, { slotId: slot?.id ?? null, days, durationMin });
+    const ids = nb.actions.sell(unitIds, payment, {
+      slotId: slot?.id ?? null,
+      days,
+      durationMin,
+      totalCents,
+    });
     const labels = unitIds.map((id) => nb.units.find((u) => u.id === id)?.label).join(", ");
     showToast(`${labels} prodano, ${PAY_LABEL[payment]}`, () => {
       for (const id of ids) nb.actions.cancel(id);
@@ -403,14 +412,20 @@ export default function Danas() {
         booking={sheetStatus?.booking ?? null}
         priceText={
           price != null && type
-            ? `${slot ? `${slot.name} · ` : ""}${formatEur(price)} / ${PRICE_UNIT_LABEL[type.price_unit]}`
+            ? `${slot ? `${slot.name} · ` : ""}${formatEur(price)} / ${priceUnitText(type)}`
             : (slot?.name ?? "")
         }
+        unitPrice={price}
+        canManage={canManage}
         isToday={date === today}
         isPast={isPast}
         onClose={() => setSheetUnit(null)}
-        onSell={(payment, days) => {
-          if (sheetUnit) sell([sheetUnit.id], payment, days);
+        onSell={(payment, days, totalCents) => {
+          if (sheetUnit) sell([sheetUnit.id], payment, days, null, totalCents);
+          setSheetUnit(null);
+        }}
+        onPriceChanged={(text) => {
+          showToast(text);
           setSheetUnit(null);
         }}
         onReserve={(name, phone) => {
@@ -523,10 +538,15 @@ function UnitSheet(props: {
   state: UnitState;
   booking: NotebookBooking | null;
   priceText: string;
+  /** Cijena iz cjenika za jedan dan (ili dio dana), za prijedlog ukupne cijene. */
+  unitPrice: number | null;
+  /** Vlasnik ili voditelj: smije upisati drugu cijenu. */
+  canManage: boolean;
   isToday: boolean;
   isPast: boolean;
   onClose: () => void;
-  onSell: (payment: PaymentMethod, days: number) => void;
+  onSell: (payment: PaymentMethod, days: number, totalCents: number | null) => void;
+  onPriceChanged: (text: string) => void;
   onReserve: (name: string, phone: string | null) => void;
   onCheckIn: (payment: PaymentMethod) => void;
   onRelease: () => void;
@@ -537,6 +557,11 @@ function UnitSheet(props: {
   const [reserving, setReserving] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  // Druga ukupna cijena (popust); prazno = cjenik.
+  const [total, setTotal] = useState("");
+  const [priceEditing, setPriceEditing] = useState(false);
+  const [priceBusy, setPriceBusy] = useState(false);
+  const [priceError, setPriceError] = useState<string | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: novi list za svako mjesto
   useEffect(() => {
@@ -544,7 +569,45 @@ function UnitSheet(props: {
     setReserving(false);
     setName("");
     setPhone("");
+    setTotal("");
+    setPriceEditing(false);
+    setPriceError(null);
   }, [unit?.id]);
+
+  const listTotal = props.unitPrice != null ? props.unitPrice * days : null;
+  const totalCents = total.trim() === "" ? null : parseEurToCents(total);
+  const totalInvalid = total.trim() !== "" && totalCents == null;
+
+  async function saveGroupPrice() {
+    if (!booking || totalCents == null) return;
+    setPriceBusy(true);
+    setPriceError(null);
+    const { error } = await supabase.rpc("set_group_price", {
+      p_booking_id: booking.id,
+      p_total_cents: totalCents,
+    });
+    setPriceBusy(false);
+    if (error) {
+      setPriceError(errorMessage(error));
+      return;
+    }
+    props.onPriceChanged(`Cijena promijenjena na ${formatEur(totalCents)}`);
+  }
+
+  const priceField = (
+    <Field
+      label="Ukupna cijena (€)"
+      value={total}
+      onChangeText={setTotal}
+      keyboardType="decimal-pad"
+      placeholder={listTotal != null ? centsToInput(listTotal) : "npr. 400"}
+      hint={
+        state === "free"
+          ? "Prazno = cijena iz cjenika. Upiši drugu za popust, npr. za tjedan dana."
+          : "Vrijedi za cijelu prodaju, svi dani zajedno."
+      }
+    />
+  );
 
   const title = `${props.typeName} ${unit?.label ?? ""}`;
   const pill =
@@ -570,22 +633,28 @@ function UnitSheet(props: {
           <>
             {props.isToday ? (
               <>
-                <Button
-                  title="Prodano · gotovina"
-                  onPress={() => props.onSell("cash", days)}
-                  block
-                />
-                <Button
-                  title="Prodano · kartica"
-                  onPress={() => props.onSell("card", days)}
-                  block
-                />
                 <Stepper
                   label="Broj dana (tjedni najam)"
                   value={days}
                   min={1}
                   max={60}
                   onChange={setDays}
+                />
+                {props.canManage ? priceField : null}
+                {totalInvalid ? (
+                  <Body muted>Cijenu upiši kao broj, npr. 400 ili 380,50.</Body>
+                ) : null}
+                <Button
+                  title="Prodano · gotovina"
+                  disabled={totalInvalid}
+                  onPress={() => props.onSell("cash", days, totalCents)}
+                  block
+                />
+                <Button
+                  title="Prodano · kartica"
+                  disabled={totalInvalid}
+                  onPress={() => props.onSell("card", days, totalCents)}
+                  block
                 />
               </>
             ) : null}
@@ -650,6 +719,28 @@ function UnitSheet(props: {
                 onPress={props.onRelease}
                 block
               />
+            ) : null}
+            {props.canManage && !booking.id.startsWith("tmp") ? (
+              priceEditing ? (
+                <>
+                  {priceField}
+                  {priceError ? <Body muted>{priceError}</Body> : null}
+                  <Button
+                    title="Spremi cijenu"
+                    disabled={totalCents == null}
+                    loading={priceBusy}
+                    onPress={() => void saveGroupPrice()}
+                    block
+                  />
+                </>
+              ) : (
+                <Button
+                  title="Promijeni cijenu (popust)"
+                  kind="glass"
+                  onPress={() => setPriceEditing(true)}
+                  block
+                />
+              )
             ) : null}
             <Button title="Poništi prodaju (greška)" kind="text" onPress={props.onCancel} block />
           </>

@@ -16,6 +16,8 @@ export interface ItemTemplate {
   count: number;
   priceEur: number;
   priceUnit: PriceUnit;
+  /** Vlastiti opis za što vrijedi cijena, npr. "dan, do zalaska sunca". */
+  priceLabel?: string;
   /** Za satni najam: koliko traje jedno izdavanje. Za brojanje: koliko gost obično ostaje. */
   durationMin?: number;
   /** "count": nema mreže mjesta, bilježi se samo broj prodanih (ulaznice, usluge). */
@@ -66,6 +68,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
     count: 6,
     priceEur: 90,
     priceUnit: "day",
+    priceLabel: "dan, do zalaska sunca",
   },
   {
     key: "canopy",
@@ -284,3 +287,8 @@ export const PRICE_UNIT_LABEL: Record<PriceUnit, string> = {
   hour: "sat",
   session: "termin",
 };
+
+/** Za što vrijedi cijena: vlastiti opis (npr. "dan, do zalaska sunca") ili jedinica. */
+export function priceUnitText(t: { price_unit: PriceUnit; price_label?: string | null }): string {
+  return t.price_label?.trim() || PRICE_UNIT_LABEL[t.price_unit];
+}

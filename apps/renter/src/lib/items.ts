@@ -10,6 +10,8 @@ export interface NewItemInput {
   count: number;
   priceCents: number | null;
   priceUnit: PriceUnit;
+  /** Vlastiti opis za što vrijedi cijena; prazno = prema jedinici. */
+  priceLabel: string;
   durationMin: number | null;
   /** "count": bez komada, bilježi se samo broj prodanih. */
   tracking: ItemTracking;
@@ -29,6 +31,7 @@ export function inputFromTemplate(businessId: string, t: ItemTemplate): NewItemI
     count: t.count,
     priceCents: Math.round(t.priceEur * 100),
     priceUnit: t.priceUnit,
+    priceLabel: t.priceLabel ?? "",
     durationMin: t.durationMin ?? null,
     tracking: t.tracking ?? "units",
     capacity: t.capacity ?? null,
@@ -47,6 +50,7 @@ export async function createItemType(input: NewItemInput): Promise<string> {
       label_style: input.labelStyle,
       price_cents: input.priceCents,
       price_unit: input.priceUnit,
+      price_label: input.priceLabel.trim() || null,
       default_duration_min: input.durationMin,
       tracking: input.tracking,
       capacity: input.tracking === "count" ? input.capacity : null,

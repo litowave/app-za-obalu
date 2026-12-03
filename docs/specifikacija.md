@@ -158,7 +158,7 @@ Nova verzija stiže sama: pri sljedećem otvaranju s vezom aplikacija učita nov
 - Uz svaku rezervaciju: ime, telefon (dodirom poziv), mjesta, rok, izvor (aplikacija, telefon, uživo).
 
 **I4. Ponuda** (vrste predmeta i jedinice)
-- Dodavanje vrste iz predloška ili vlastite: naziv po izboru, **ukupan broj komada**, način numeriranja, cijena i jedinica cijene (dan, pola dana, sat, termin).
+- Dodavanje vrste iz predloška ili vlastite: naziv po izboru, **ukupan broj komada**, način numeriranja, cijena i jedinica cijene (dan, sat, termin), uz neobavezan vlastiti opis za što cijena vrijedi, npr. "dan, do zalaska sunca" ili "3 sata" (odluka 3. 12. 2026.).
 - Rezervacije za tu vrstu: uključeno ili ne, **rok dolaska** i **razdoblje za rezervacije** (ako se razlikuju od zadanih za objekt), **način dodjele mjesta**: gost bira sam ili automatski.
 - Način numeriranja: brojevi (1, 2, 3), slova (A, B, C ... Z, AA, AB) i neobavezni prefiks (L1, L2 ili K1, K2). Pregled oznaka vidi se prije spremanja.
 - Sustav sam stvori i numerira jedinice. Svaku oznaku moguće je zatim preimenovati (npr. "VIP 1", "Uz more 3"). Oznake unutar iste vrste moraju biti jedinstvene.
@@ -214,13 +214,13 @@ U aplikaciji (prilagođeno tabletu) i u **web panelu za vlasnike**, već u prvoj
 ### 6.1 Jedinice i prodaja
 1. Svaka jedinica u jednom trenutku može imati najviše jednu aktivnu rezervaciju ili prodaju. Baza to provjerava, ne samo aplikacija.
 2. Dnevni najam traje od otvaranja do kraja dana. Satni najam i termini imaju točno vrijeme početka i povratka.
-3. **Dijelovi dana.** Vlasnik po vrsti predmeta određuje koji se dijelovi dana prodaju i koji od njih se mogu rezervirati. Primjer, Primošten Cabana, cabane:
+3. **Dijelovi dana.** Neobavezno. Vlasnik po vrsti predmeta određuje koji se dijelovi dana prodaju i koji od njih se mogu rezervirati. Cabane u Primoštenu zasad nemaju pola dana (rade do zalaska sunca, odluka 3. 12. 2026.); primjer kako bi izgledalo s polovicama:
    - cijeli dan (9:00 do zalaska sunca), prodaja i rezervacija
    - 1. polovica (9:00 do 15:00), prodaja i rezervacija
    - 2. polovica (15:00 do zalaska sunca), samo prodaja na licu mjesta
 
    Ista cabana može se prodati za 1. polovicu jednom gostu, a za 2. drugom. Cijeli dan zauzima obje polovice. Kraj "do zalaska sunca" sustav sam računa za lokaciju objekta i datum. Ležaljke i kompleti zadano imaju samo cijeli dan.
-4. Cijena se kod prodaje preuzima iz cjenika i može se promijeniti za tu prodaju (popust, stalni gost). Promjena cjenika ne mijenja prošle prodaje.
+4. Cijena se kod prodaje preuzima iz cjenika. Vlasnik ili voditelj kod prodaje može upisati drugu ukupnu cijenu (popust za tjedan dana, stalni gost) ili je kasnije promijeniti za cijelu prodaju; raspoređuje se jednako po danima i predmetima. Djelatnik cijenu ne mijenja. Promjena cjenika ne mijenja prošle prodaje.
 5. Svaka prodaja ima način plaćanja: gotovina ili kartica. Rezervacija ga dobiva kad gost stigne.
 6. Najam na više dana (gost uzme komplet za cijeli tjedan) bilježi se jednim potezom, a sustav stvori zapis za svaki dan, povezane u jednu grupu. U izvještajima se prihod raspoređuje po danima.
 7. **Samo brojanje.** Vrsta predmeta može se bilježiti bez pojedinačnih komada (aquapark, masaža, škola ronjenja): djelatnik upiše koliko je ulaznica ili usluga prodao i način plaćanja. Cijena je iz cjenika puta količina. Vlasnik upisuje koliko stane gostiju i koliko gost obično ostaje; iz toga se računa gužva. Takva vrsta nema komade ni rezervacije, a način bilježenja se kasnije ne mijenja (za drugi način dodaje se nova vrsta).

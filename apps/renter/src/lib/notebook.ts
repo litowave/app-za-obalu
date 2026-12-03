@@ -310,7 +310,12 @@ export function useNotebook(businessId: string | null, date: string) {
       sell(
         unitIds: string[],
         payment: PaymentMethod,
-        opts: { slotId?: string | null; days?: number; durationMin?: number | null } = {},
+        opts: {
+          slotId?: string | null;
+          days?: number;
+          durationMin?: number | null;
+          totalCents?: number | null;
+        } = {},
       ): string[] {
         const tempIds = unitIds.map(() => newId("tmp"));
         enqueue({
@@ -324,6 +329,7 @@ export function useNotebook(businessId: string | null, date: string) {
           slotId: opts.slotId ?? null,
           durationMin: opts.durationMin ?? null,
           days: opts.days ?? 1,
+          totalCents: opts.totalCents ?? null,
         });
         return tempIds;
       },
@@ -421,6 +427,7 @@ async function send(op: OutboxOp): Promise<{ error: unknown; ids?: [string, stri
         p_slot_id: op.slotId ?? undefined,
         p_days: op.days,
         p_duration_min: op.durationMin ?? undefined,
+        p_total_cents: op.totalCents ?? undefined,
       });
       if (error) return { error };
       // Baza vraća zapise po jedinici i danu; prvi dan svake jedinice je onaj na ekranu.
