@@ -18,9 +18,10 @@ import {
 } from "@/components/ui";
 import { useAdmin } from "@/lib/admin";
 import { useBusiness } from "@/lib/business";
-import { CATEGORIES } from "@/lib/categories";
+import { categoryLabel } from "@/lib/categories";
 import { PLANS } from "@/lib/plans";
 import { errorMessage, supabase } from "@/lib/supabase";
+import { requestTranslation } from "@/lib/translate";
 
 interface AdminBusiness {
   id: string;
@@ -51,7 +52,6 @@ function CompanyLine({ c }: { c: Company | undefined }) {
   );
 }
 
-const categoryLabel = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
 const planLabel = (key: string) => PLANS.find((p) => p.key === key)?.label ?? key;
 
 interface ChangeRow {
@@ -263,9 +263,10 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
                 title="Odobri"
                 loading={busy === `ok-${b.id}`}
                 onPress={() =>
-                  void run(`ok-${b.id}`, () =>
-                    supabase.rpc("approve_business", { p_business_id: b.id }),
-                  )
+                  void run(`ok-${b.id}`, () => {
+                    requestTranslation(b.id);
+                    return supabase.rpc("approve_business", { p_business_id: b.id });
+                  })
                 }
               />
               <Button
@@ -312,9 +313,13 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
                 title="Potvrdi"
                 loading={busy === `cok-${c.business_id}`}
                 onPress={() =>
-                  void run(`cok-${c.business_id}`, () =>
-                    supabase.rpc("approve_business_changes", { p_business_id: c.business_id }),
-                  )
+                  void run(`cok-${c.business_id}`, async () => {
+                    const r = await supabase.rpc("approve_business_changes", {
+                      p_business_id: c.business_id,
+                    });
+                    requestTranslation(c.business_id);
+                    return r;
+                  })
                 }
               />
               <Button

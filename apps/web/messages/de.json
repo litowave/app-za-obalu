@@ -1,18 +1,18 @@
 {
   "meta": {
-    "title": "Strand und Meer in der Nähe",
+    "title": "Verleih am Meer in der Nähe",
     "description": "Liegen, Cabanas, Jetskis, Tretboote und Aquaparks in deiner Nähe, mit Live-Auslastung."
   },
   "home": {
     "hello": "Willkommen! Was ist heute am Meer los?",
-    "lead": "Strandangebote in der Nähe, mit Live-Einschätzung, wie voll es ist.",
+    "lead": "Liegen, Cabanas, Wassersport und mehr in der Nähe, mit Live-Einschätzung, wie voll es ist.",
     "nearby": "Unterkunft: {name}",
     "lookingFor": "Was suchen Sie?",
     "openMap": "Karte öffnen",
     "footnote": "Ohne Anmeldung und ohne Bezahlung. Reservierung nur, wo der Anbieter sie anbietet.",
     "language": "Sprache",
     "around": "{count, plural, one {Anbieter} other {Anbieter}} im Umkreis von 15 km",
-    "quietest": "Gerade am ruhigsten"
+    "quietest": "Gerade am wenigsten los"
   },
   "offers": {
     "all": "Alle",
@@ -30,8 +30,9 @@
     "empty": "Leer",
     "few": "Wenig los",
     "moderate": "Mäßig",
-    "busy": "Voll",
-    "full": "Ausgebucht"
+    "busy": "Viel los",
+    "full": "Voll",
+    "free": "Noch {count, plural, one {# Platz} other {# Plätze}} frei"
   },
   "map": {
     "search": "Ort an der Küste suchen",

@@ -45,6 +45,8 @@ function Gate() {
         <Stack.Screen name="carobnjak" />
         <Stack.Screen name="radni-dan" />
         <Stack.Screen name="admin" />
+        <Stack.Screen name="izvjestaji" />
+        <Stack.Screen name="prosle-sezone" />
       </Stack>
       {busy ? (
         <View

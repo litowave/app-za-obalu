@@ -583,6 +583,47 @@ export type Database = {
           },
         ];
       };
+      past_revenue: {
+        Row: {
+          amount_cents: number;
+          business_id: string;
+          category: string;
+          created_by: string | null;
+          day: string;
+          id: string;
+          source: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          business_id: string;
+          category?: string;
+          created_by?: string | null;
+          day: string;
+          id?: string;
+          source?: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount_cents?: number;
+          business_id?: string;
+          category?: string;
+          created_by?: string | null;
+          day?: string;
+          id?: string;
+          source?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      text_translations: {
+        Row: { source: string; locale: string; text: string; created_at: string };
+        ComputedFields: never;
+        Insert: { source: string; locale: string; text: string; created_at?: string };
+        Update: { source?: string; locale?: string; text?: string; created_at?: string };
+        Relationships: [];
+      };
       platform_admins: {
         Row: {
           created_at: string;
@@ -1416,6 +1457,39 @@ export type Database = {
           place: string;
           redirect_to: string;
         }[];
+      };
+      save_past_revenue: {
+        Args: { p_business_id: string; p_days: Json; p_category?: string; p_source?: string };
+        Returns: number;
+      };
+      delete_past_year: {
+        Args: { p_business_id: string; p_year: number; p_category?: string };
+        Returns: number;
+      };
+      business_free_units: {
+        Args: { p_business_id: string };
+        Returns: number | null;
+      };
+      relabel_units: {
+        Args: {
+          p_item_type_id: string;
+          p_style: Database["public"]["Enums"]["label_style"];
+        };
+        Returns: undefined;
+      };
+      revenue_by_month: {
+        Args: { p_business_id: string };
+        Returns: {
+          year: number;
+          month: number;
+          recorded_cents: number;
+          past_cents: number;
+          days: number;
+        }[];
+      };
+      revenue_by_day: {
+        Args: { p_business_id: string; p_month: number };
+        Returns: { day: string; recorded_cents: number; past_cents: number }[];
       };
       set_group_price: {
         Args: { p_booking_id: string; p_total_cents: number };

@@ -2,30 +2,19 @@ import type { BusinessCategory, BusinessPlan } from "@obala/db";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { ItemForm } from "@/components/ItemForm";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
 import { PlanPicker } from "@/components/PlanPicker";
-import {
-  Body,
-  Button,
-  Chip,
-  ErrorText,
-  Field,
-  Label,
-  Row,
-  Screen,
-  space,
-  Title,
-} from "@/components/ui";
+import { Body, Button, ErrorText, Field, Label, Row, Screen, space, Title } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
-import { CATEGORIES } from "@/lib/categories";
 import { createItemType } from "@/lib/items";
 import { PRICING_NOTE } from "@/lib/plans";
 import { errorMessage, supabase } from "@/lib/supabase";
 
-/** Plaža i najam po komadu idu u bilježnicu, ulaznice i usluge u brojanje. */
+/** Najam po komadu (ležaljke, cabane, vodeni sportovi) idu u bilježnicu, ulaznice i usluge u brojanje. */
 function planFor(category: BusinessCategory): BusinessPlan {
   return category === "beach" || category === "watersports" ? "notebook" : "counter";
 }
@@ -183,22 +172,13 @@ export default function Carobnjak() {
               isNewBranch ? "npr. Primošten Cabana, plaža Raduča" : "npr. Primošten Cabana"
             }
           />
-          <View>
-            <Label>Što nudiš</Label>
-            <Row>
-              {CATEGORIES.map((c) => (
-                <Chip
-                  key={c.key}
-                  label={c.label}
-                  selected={category === c.key}
-                  onPress={() => {
-                    setCategory(c.key);
-                    if (!planTouched) setPlan(planFor(c.key));
-                  }}
-                />
-              ))}
-            </Row>
-          </View>
+          <CategoryPicker
+            value={category}
+            onChange={(c) => {
+              setCategory(c);
+              if (!planTouched) setPlan(planFor(c));
+            }}
+          />
           <View style={{ gap: space.s }}>
             <Label>Paket</Label>
             <PlanPicker

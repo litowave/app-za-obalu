@@ -1,18 +1,18 @@
 {
   "meta": {
-    "title": "Beach and sea nearby",
+    "title": "Rentals by the sea nearby",
     "description": "Sunbeds, cabanas, jet skis, pedal boats and water parks around you, with live crowd levels."
   },
   "home": {
-    "hello": "Welcome! What's on at the sea today?",
-    "lead": "Beach rentals nearby, with a live estimate of how busy they are.",
+    "hello": "Welcome! What's on by the sea today?",
+    "lead": "Sunbeds, cabanas, water sports and more nearby, with a live estimate of how busy they are.",
     "nearby": "Staying at: {name}",
     "lookingFor": "What are you looking for?",
     "openMap": "Open the map",
     "footnote": "No sign-up and no payment. Reservations only where the place offers them.",
     "language": "Language",
     "around": "{count, plural, one {place} other {places}} within 15 km",
-    "quietest": "Quietest now"
+    "quietest": "Least busy now"
   },
   "offers": {
     "all": "All",
@@ -28,10 +28,11 @@
   "crowd": {
     "no_data": "No live data",
     "empty": "Empty",
-    "few": "Quiet",
+    "few": "Not busy",
     "moderate": "Moderate",
     "busy": "Busy",
-    "full": "Full"
+    "full": "Full",
+    "free": "{count, plural, one {# place} other {# places}} still free"
   },
   "map": {
     "search": "Search a place on the coast",

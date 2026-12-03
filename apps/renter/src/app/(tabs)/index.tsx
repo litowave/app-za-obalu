@@ -42,6 +42,7 @@ import {
   Toast,
 } from "@/components/ui";
 import { useBusiness } from "@/lib/business";
+import { openOnMap } from "@/lib/mapLink";
 import { useNotebook } from "@/lib/notebook";
 import { useSun } from "@/lib/sun";
 import { errorMessage, supabase } from "@/lib/supabase";
@@ -245,6 +246,19 @@ export default function Danas() {
               </Text>
             </Card>
           </Pressable>
+        ) : null}
+
+        {date === today ? (
+          <Row gap={space.s}>
+            {canManage ? (
+              <Button title="Izvještaji ›" kind="text" onPress={() => router.push("/izvjestaji")} />
+            ) : null}
+            <Button
+              title="Pogledaj na karti ›"
+              kind="text"
+              onPress={() => openOnMap(active.business)}
+            />
+          </Row>
         ) : null}
 
         {!counting ? (

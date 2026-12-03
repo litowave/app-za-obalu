@@ -7,24 +7,26 @@ import { BackIcon, PinIcon } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { directionsUrl } from "@/lib/geo";
 import { supabase } from "@/lib/supabase";
+import { translateBusiness } from "@/lib/translations";
 
 // Gužva se mijenja tijekom dana, pa se stranica slaže pri svakom otvaranju.
 export const dynamic = "force-dynamic";
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
-async function loadBusiness(slug: string): Promise<PublicBusiness | null> {
+async function loadBusiness(slug: string, locale = "hr"): Promise<PublicBusiness | null> {
   const { data } = await supabase().rpc("business_public", { p_slug: slug });
-  return (data as unknown as PublicBusiness | null) ?? null;
+  const b = (data as unknown as PublicBusiness | null) ?? null;
+  return b ? translateBusiness(b, locale) : null;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const b = await loadBusiness(slug);
+  const { locale, slug } = await params;
+  const b = await loadBusiness(slug, locale);
   if (!b) return {};
   return {
     title: [b.name, b.place].filter(Boolean).join(", "),
@@ -45,7 +47,7 @@ export default async function BusinessPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const b = await loadBusiness(slug);
+  const b = await loadBusiness(slug, locale);
 
   if (!b) {
     return (
@@ -58,9 +60,11 @@ export default async function BusinessPage({
     );
   }
 
-  const { data: popular } = await supabase().rpc("business_popular_times", {
-    p_business_id: b.id,
-  });
+  const [{ data: popular }, { data: freeData }] = await Promise.all([
+    supabase().rpc("business_popular_times", { p_business_id: b.id }),
+    supabase().rpc("business_free_units", { p_business_id: b.id }),
+  ]);
+  const free = typeof freeData === "number" ? freeData : null;
   const hours = (popular ?? []) as { hour: number; level: CrowdLevel }[];
   const nowHour = Number(
     new Intl.DateTimeFormat("en-GB", { hour: "numeric", timeZone: "Europe/Zagreb" }).format(
@@ -98,6 +102,9 @@ export default async function BusinessPage({
 
       <section className="lito-card block">
         <CrowdScale level={b.crowd} label={t(`crowd.${b.crowd}`)} />
+        {free != null && free > 0 ? (
+          <p className="free">{t("crowd.free", { count: free })}</p>
+        ) : null}
         {hours.length > 0 ? (
           <>
             <h2 className="small-h">{t("business.popularToday")}</h2>

@@ -1,12 +1,46 @@
 import type { BusinessCategory } from "@obala/db";
 
-/** Kategorije objekta (specifikacija 3.3), redom kako ih iznajmljivač bira. */
-export const CATEGORIES: { key: BusinessCategory; label: string }[] = [
-  { key: "beach", label: "Plaža" },
-  { key: "watersports", label: "Vodeni sportovi" },
-  { key: "aquapark", label: "Aquapark" },
-  { key: "massage", label: "Masaža na plaži" },
-  { key: "diving", label: "Škola ronjenja" },
-  { key: "self_service", label: "Automat za najam" },
-  { key: "other", label: "Ostalo" },
-];
+/** Vrsta objekta (ikona i skupina na karti), za prikaz u administraciji. */
+const LABELS: Record<BusinessCategory, string> = {
+  beach: "Ležaljke i cabane",
+  watersports: "Vodeni sportovi",
+  aquapark: "Aquapark",
+  massage: "Masaža",
+  diving: "Ronjenje",
+  self_service: "Automat za najam",
+  other: "Ostalo",
+};
+
+export const categoryLabel = (key: string) => LABELS[key as BusinessCategory] ?? key;
+
+/**
+ * "Što nudiš" bira se iz istog popisa kao predmeti, a vrsta objekta za kartu izvodi se
+ * iz odabranog predmeta.
+ */
+export function categoryForTemplate(key: string): BusinessCategory {
+  switch (key) {
+    case "diving":
+    case "diving_course":
+      return "diving";
+    case "aquapark":
+    case "tickets":
+      return "aquapark";
+    case "massage":
+    case "massage_count":
+      return "massage";
+    case "self_service":
+      return "self_service";
+    case "pedalo":
+    case "jet_ski":
+    case "sup":
+    case "kayak":
+    case "canoe":
+    case "banana":
+    case "wakeboard":
+      return "watersports";
+    case "other":
+      return "other";
+    default:
+      return "beach";
+  }
+}

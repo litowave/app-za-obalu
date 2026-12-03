@@ -3,6 +3,7 @@ import type { ItemTypeSlot } from "@obala/db";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { errorMessage, supabase } from "@/lib/supabase";
+import { requestTranslation } from "@/lib/translate";
 import { TimeSelect } from "./TimeSelect";
 import { Body, Button, Card, Chip, color, ErrorText, Field, fonts, Row, space } from "./ui";
 
@@ -107,6 +108,7 @@ export function SlotsEditor({
     if (open.some((x) => !x.id)) setDrafts((list) => [...list, ...open.filter((x) => !x.id)]);
     setSavedName(row.name);
     setTimeout(() => setSavedName(null), 3000);
+    requestTranslation(businessId);
     onChanged?.();
   }
 

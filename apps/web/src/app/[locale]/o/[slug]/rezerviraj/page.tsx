@@ -4,6 +4,7 @@ import { BackIcon } from "@/components/icons";
 import { ReserveForm } from "@/components/ReserveForm";
 import { Link } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
+import { translateBusiness } from "@/lib/translations";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export default async function ReservePage({
   setRequestLocale(locale);
   const t = await getTranslations();
   const { data } = await supabase().rpc("business_public", { p_slug: slug });
-  const b = data as unknown as PublicBusiness | null;
+  const raw = data as unknown as PublicBusiness | null;
+  const b = raw ? await translateBusiness(raw, locale) : null;
 
   return (
     <main className="page">

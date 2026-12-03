@@ -34,6 +34,7 @@ import {
 } from "@/components/ui";
 import { useBusiness } from "@/lib/business";
 import { errorMessage, supabase } from "@/lib/supabase";
+import { requestTranslation } from "@/lib/translate";
 
 /** Uređivanje vrste predmeta: naziv, cijena, broj komada i vlastite oznake (vlasnik ili voditelj). */
 export default function UrediPredmet() {
@@ -145,6 +146,7 @@ export default function UrediPredmet() {
     }
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
+    requestTranslation(type.business_id);
     await load();
   }
 
@@ -183,6 +185,17 @@ export default function UrediPredmet() {
     }
     setResSaved(true);
     setTimeout(() => setResSaved(false), 2000);
+    await load();
+  }
+
+  /** Sve oznake ispočetka brojevima ili slovima (i ručno preimenovane). */
+  async function relabel(style: "number" | "letter") {
+    if (!type || type.label_style === style) return;
+    const { error: e } = await supabase.rpc("relabel_units", {
+      p_item_type_id: type.id,
+      p_style: style,
+    });
+    if (e) return setError(errorMessage(e));
     await load();
   }
 
@@ -389,6 +402,20 @@ export default function UrediPredmet() {
           ) : null}
 
           <SectionHeading>Oznake</SectionHeading>
+          {canManage && type ? (
+            <Row>
+              <Chip
+                label="Brojevi 1, 2, 3"
+                selected={type.label_style === "number"}
+                onPress={() => void relabel("number")}
+              />
+              <Chip
+                label="Slova A, B, C"
+                selected={type.label_style === "letter"}
+                onPress={() => void relabel("letter")}
+              />
+            </Row>
+          ) : null}
           <Body muted>Dodirni oznaku za vlastiti naziv, npr. „VIP 1” ili „Uz more 3”.</Body>
           <View style={s.labels}>
             {units.map((u) => (

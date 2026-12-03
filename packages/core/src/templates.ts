@@ -31,7 +31,7 @@ export type ItemTracking = "units" | "count";
 export const TEMPLATES: readonly ItemTemplate[] = [
   {
     key: "lounger",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Ležaljke",
     prefix: "L",
     labelStyle: "number",
@@ -41,7 +41,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   },
   {
     key: "set",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Kompleti (2 ležaljke + suncobran)",
     prefix: "K",
     labelStyle: "number",
@@ -51,7 +51,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   },
   {
     key: "umbrella",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Suncobrani",
     prefix: "S",
     labelStyle: "number",
@@ -61,10 +61,10 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   },
   {
     key: "cabana",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Cabane",
     prefix: "",
-    labelStyle: "letter",
+    labelStyle: "number",
     count: 6,
     priceEur: 90,
     priceUnit: "day",
@@ -72,7 +72,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   },
   {
     key: "canopy",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Baldahini",
     prefix: "B",
     labelStyle: "number",
@@ -82,7 +82,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   },
   {
     key: "beanbag",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Vreće za sjedenje",
     prefix: "V",
     labelStyle: "number",
@@ -92,7 +92,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   },
   {
     key: "trampoline",
-    group: "Plaža",
+    group: "Ležaljke i cabane",
     name: "Trampolini",
     prefix: "T",
     labelStyle: "number",
