@@ -31,6 +31,23 @@ interface AdminBusiness {
   approved_at: string | null;
   subscription_until: string | null;
   created_at: string;
+  owner_id: string;
+}
+
+interface Company {
+  company_name: string | null;
+  company_oib: string | null;
+  company_address: string | null;
+}
+
+/** Podaci o obrtu vlasnika, za provjeru u registru i za račun. */
+function CompanyLine({ c }: { c: Company | undefined }) {
+  if (!c?.company_oib) return <Body muted>Podaci o obrtu nisu upisani.</Body>;
+  return (
+    <Text style={s.company} selectable>
+      {c.company_name} · OIB {c.company_oib} · {c.company_address}
+    </Text>
+  );
 }
 
 const categoryLabel = (key: string) => CATEGORIES.find((c) => c.key === key)?.label ?? key;
@@ -63,6 +80,7 @@ export default function Admin() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paid, setPaid] = useState<Record<string, string>>({});
+  const [companies, setCompanies] = useState<Record<string, Company>>({});
 
   const load = useCallback(async () => {
     const { data: isAdmin } = await supabase.rpc("is_platform_admin");
@@ -71,12 +89,20 @@ export default function Admin() {
     const { data, error: e } = await supabase
       .from("businesses")
       .select(
-        "id, name, place, category, plan, is_published, approved_at, subscription_until, created_at",
+        "id, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id",
       )
       .eq("is_demo", false)
       .order("created_at", { ascending: false });
     if (e) setError(errorMessage(e));
-    if (data) setList(data as AdminBusiness[]);
+    if (!data) return;
+    setList(data as AdminBusiness[]);
+    const owners = [...new Set(data.map((b) => b.owner_id))];
+    if (owners.length === 0) return;
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, company_name, company_oib, company_address")
+      .in("id", owners);
+    setCompanies(Object.fromEntries((profiles ?? []).map((p) => [p.id, p])));
   }, []);
 
   useEffect(() => {
@@ -146,6 +172,7 @@ export default function Admin() {
               {[b.place, categoryLabel(b.category), planLabel(b.plan)].filter(Boolean).join(" · ")}
             </Body>
             <Body muted>Prijavljen {showDate(b.created_at)}</Body>
+            <CompanyLine c={companies[b.owner_id]} />
             <Row gap={space.s}>
               <Button
                 title="Odobri"
@@ -170,6 +197,10 @@ export default function Admin() {
           </Card>
         ))}
         <Body muted>
+          Prije odobrenja provjeri obrt na pretrazivac-obrta.gov.hr ili tvrtku na
+          sudreg.pravosudje.hr.
+        </Body>
+        <Body muted>
           Odbijeni objekt nestaje s popisa zahtjeva. Vlasnik može ispraviti podatke i ponovno
           poslati zahtjev u Postavkama.
         </Body>
@@ -192,6 +223,7 @@ export default function Admin() {
                 .filter(Boolean)
                 .join(" · ")}
             </Body>
+            <CompanyLine c={companies[b.owner_id]} />
             {b.plan !== "map" ? (
               <>
                 <Body muted>
@@ -229,4 +261,5 @@ const s = StyleSheet.create({
   block: { gap: space.m },
   card: { gap: 6 },
   name: { fontFamily: fonts.bodyStrong, fontSize: 16, color: color.text },
+  company: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: color.text },
 });

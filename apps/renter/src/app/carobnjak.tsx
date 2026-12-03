@@ -1,6 +1,6 @@
 import type { BusinessCategory, BusinessPlan } from "@obala/db";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { ItemForm } from "@/components/ItemForm";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
@@ -18,6 +18,7 @@ import {
   space,
   Title,
 } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { CATEGORIES } from "@/lib/categories";
 import { createItemType } from "@/lib/items";
@@ -27,6 +28,17 @@ import { errorMessage, supabase } from "@/lib/supabase";
 /** Plaža i najam po komadu idu u bilježnicu, ulaznice i usluge u brojanje. */
 function planFor(category: BusinessCategory): BusinessPlan {
   return category === "beach" || category === "watersports" ? "notebook" : "counter";
+}
+
+/** Nedovršen prvi objekt, spremljen uz korisnički račun (vrijedi i na drugom uređaju). */
+interface WizardDraft {
+  step: 1 | 2;
+  name: string;
+  category: BusinessCategory;
+  plan: BusinessPlan;
+  planTouched: boolean;
+  place: string;
+  coords: PickedLocation | null;
 }
 
 /**
@@ -48,6 +60,47 @@ export default function Carobnjak() {
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { session } = useAuth();
+  const restored = useRef(false);
+
+  // Prvi objekt: vrati ono što je korisnik zadnje upisao, i nakon odjave ili na drugom uređaju.
+  useEffect(() => {
+    if (restored.current || isNewBranch || !session) return;
+    restored.current = true;
+    const d = session.user.user_metadata?.wizard_draft as WizardDraft | undefined;
+    if (!d) return;
+    setStep(d.step === 2 ? 2 : 1);
+    setName(d.name ?? "");
+    setCategory(d.category ?? "beach");
+    setPlan(d.plan ?? "notebook");
+    setPlanTouched(!!d.planTouched);
+    setPlace(d.place ?? "");
+    setCoords(d.coords ?? null);
+  }, [isNewBranch, session]);
+
+  const draft: WizardDraft | null =
+    !isNewBranch && step < 3
+      ? { step: step === 2 ? 2 : 1, name, category, plan, planTouched, place, coords }
+      : null;
+  const draftJson = draft ? JSON.stringify(draft) : null;
+
+  // Sprema se sam, sekundu nakon zadnje promjene.
+  useEffect(() => {
+    if (!draftJson || !restored.current || session?.user.is_anonymous) return;
+    const t = setTimeout(() => {
+      void supabase.auth.updateUser({ data: { wizard_draft: JSON.parse(draftJson) } });
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [draftJson, session?.user.is_anonymous]);
+
+  async function signOut() {
+    setBusy(true);
+    if (draftJson && !session?.user.is_anonymous) {
+      await supabase.auth.updateUser({ data: { wizard_draft: JSON.parse(draftJson) } });
+    }
+    await supabase.auth.signOut();
+    setBusy(false);
+  }
 
   async function finish() {
     await refresh();
@@ -76,6 +129,7 @@ export default function Carobnjak() {
     }
     setBusinessId(data.id);
     setActive(data.id);
+    if (!isNewBranch) void supabase.auth.updateUser({ data: { wizard_draft: null } });
     if (plan === "map") {
       await finish();
       return;
@@ -104,7 +158,15 @@ export default function Carobnjak() {
       {isNewBranch && step < 3 ? (
         <Button title="‹ Odustani" kind="text" onPress={() => router.replace("/")} />
       ) : null}
-      <Body muted>Korak {step} od 3</Body>
+      {!isNewBranch ? (
+        <View style={{ alignItems: "flex-end" }}>
+          <Button title="Odjava" kind="text" onPress={() => void signOut()} />
+        </View>
+      ) : null}
+      <Body muted>
+        Korak {step} od 3
+        {!isNewBranch && step < 3 ? ". Sve se sprema samo, možeš nastaviti kasnije." : ""}
+      </Body>
       {step === 1 ? (
         <>
           <Title>{isNewBranch ? "Nova poslovnica" : "Tvoj objekt"}</Title>
