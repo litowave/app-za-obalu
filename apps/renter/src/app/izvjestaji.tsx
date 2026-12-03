@@ -18,21 +18,8 @@ import {
   Title,
 } from "@/components/ui";
 import { useBusiness } from "@/lib/business";
+import { type DayRow, exportPdf, exportXlsx, type MonthRow } from "@/lib/reportExport";
 import { errorMessage, isNetworkError, supabase } from "@/lib/supabase";
-
-interface MonthRow {
-  year: number;
-  month: number;
-  recorded_cents: number;
-  past_cents: number;
-  days: number;
-}
-
-interface DayRow {
-  day: string;
-  recorded_cents: number;
-  past_cents: number;
-}
 
 const SHORT = ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"];
 
@@ -142,6 +129,22 @@ export default function Izvjestaji() {
 
   const shown = [...compare].sort((a, b) => a - b);
 
+  function runExport(kind: "xlsx" | "pdf") {
+    if (!rows || !active) return;
+    const input = {
+      businessName: active.business.name,
+      rows,
+      month,
+      days: month != null ? days : [],
+    };
+    try {
+      if (kind === "xlsx") exportXlsx(input);
+      else exportPdf(input);
+    } catch (e) {
+      setError(`Izvoz nije uspio. ${errorMessage(e)}`);
+    }
+  }
+
   return (
     <Screen>
       <Button title="‹ Natrag" kind="text" onPress={() => router.back()} />
@@ -155,6 +158,20 @@ export default function Izvjestaji() {
         kind="glass"
         onPress={() => router.push("/prosle-sezone")}
       />
+
+      {rows && rows.length > 0 ? (
+        <View style={{ gap: space.xs }}>
+          <Row gap={space.s}>
+            <Button title="Izvezi u Excel" kind="glass" onPress={() => runExport("xlsx")} />
+            <Button title="Izvezi u PDF" kind="glass" onPress={() => runExport("pdf")} />
+          </Row>
+          <Body muted>
+            {month == null
+              ? "Izvoz sadrži godine i mjesece. Odaberi mjesec za i tablicu dan po dan."
+              : `Izvoz sadrži godine, mjesece i ${MONTH_NAMES[month - 1]?.toLowerCase()} dan po dan.`}
+          </Body>
+        </View>
+      ) : null}
 
       {rows && rows.length === 0 ? (
         <Body muted>
@@ -183,7 +200,9 @@ export default function Izvjestaji() {
       {years.length > 0 ? (
         <View style={{ gap: space.s }}>
           <SectionHeading>
-            {month == null ? "Po godinama" : `${MONTH_NAMES[month - 1]} kroz godine`}
+            {month == null
+              ? "Po godinama"
+              : `${(MONTH_NAMES[month - 1] ?? "").replace(/^./, (c) => c.toUpperCase())} kroz godine`}
           </SectionHeading>
           {years.map((y, i) => {
             const prev = years[i + 1];

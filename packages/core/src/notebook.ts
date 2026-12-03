@@ -82,7 +82,9 @@ export interface UnitStatus {
 
 /**
  * Stanje svake jedinice u zadanom rasponu. Prodano ima prednost pred rezerviranim.
- * Za današnji dan raspon počinje sada, pa vraćena ležaljka opet izgleda slobodno.
+ * Vraćena jedinica (released_at) gleda se od sada, pa vraćena ležaljka opet izgleda slobodno.
+ * Prodaja kojoj je samo isteklo vrijeme (npr. cabana do zalaska) ostaje prodana u svom rasponu,
+ * da se navečer ne čini kao da prodaje nema.
  */
 export function unitStates(
   unitIds: readonly string[],
@@ -96,7 +98,7 @@ export function unitStates(
   for (const id of unitIds) out.set(id, { state: "free", booking: null });
   for (const b of bookings) {
     const current = out.get(b.unit_id);
-    if (!current || !isActive(b, now) || !overlaps(b, effective)) continue;
+    if (!current || !isActive(b, now) || !overlaps(b, b.released_at ? effective : range)) continue;
     if (b.status === "sold" && current.state !== "sold") {
       out.set(b.unit_id, { state: "sold", booking: b });
     } else if (b.status === "reserved" && current.state === "free") {
