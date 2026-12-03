@@ -4,6 +4,7 @@ import {
   PRICE_UNIT_LABEL,
   type PriceUnit,
   parseEurToCents,
+  priceUnitText,
   shortClock,
 } from "@obala/core";
 import type { AssignmentMode, ItemType, Unit } from "@obala/db";
@@ -45,6 +46,7 @@ export default function UrediPredmet() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [priceUnit, setPriceUnit] = useState<PriceUnit>("day");
+  const [priceLabel, setPriceLabel] = useState("");
   const [count, setCount] = useState(0);
   const [capacity, setCapacity] = useState("");
   const [stay, setStay] = useState<number | null>(null);
@@ -74,6 +76,7 @@ export default function UrediPredmet() {
       setName(t.data.name);
       setPrice(centsToInput(t.data.price_cents));
       setPriceUnit(t.data.price_unit);
+      setPriceLabel(t.data.price_label ?? "");
       setCapacity(t.data.capacity != null ? String(t.data.capacity) : "");
       setStay(t.data.default_duration_min);
       setReservable(t.data.reservable);
@@ -124,6 +127,7 @@ export default function UrediPredmet() {
         name: name.trim(),
         price_cents: cents,
         price_unit: priceUnit,
+        price_label: priceLabel.trim() || null,
         ...(counting ? { capacity: cap, default_duration_min: stay } : {}),
       })
       .eq("id", type.id);
@@ -214,7 +218,7 @@ export default function UrediPredmet() {
       ) : null}
       <Field label="Naziv" value={name} onChangeText={setName} editable={canManage} />
       <Field
-        label={`Cijena za ${PRICE_UNIT_LABEL[priceUnit]} (€)`}
+        label={`Cijena za ${priceUnitText({ price_unit: priceUnit, price_label: priceLabel })} (€)`}
         value={price}
         onChangeText={setPrice}
         keyboardType="decimal-pad"
@@ -233,6 +237,15 @@ export default function UrediPredmet() {
           ))}
         </Row>
       </View>
+      <Field
+        label="Za što vrijedi cijena (neobavezno)"
+        value={priceLabel}
+        onChangeText={setPriceLabel}
+        placeholder="npr. do zalaska sunca, 3 sata"
+        maxLength={40}
+        editable={canManage}
+        hint={`Ako ostaviš prazno, piše „${PRICE_UNIT_LABEL[priceUnit]}”.`}
+      />
       {type.tracking === "count" ? (
         <>
           <Body muted>Samo brojanje: bez oznaka i mjesta, bilježi se koliko je prodano.</Body>

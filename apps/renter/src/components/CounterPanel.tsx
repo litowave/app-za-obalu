@@ -3,8 +3,8 @@ import {
   counterTotals,
   formatEur,
   type PaymentMethod,
-  PRICE_UNIT_LABEL,
   presentNow,
+  priceUnitText,
   zagrebClock,
 } from "@obala/core";
 import type { ItemType } from "@obala/db";
@@ -75,7 +75,7 @@ export function CounterPanel({
               ) : (
                 <Body muted>Bez cijene u cjeniku</Body>
               )}
-              <Text style={s.small}>po {PRICE_UNIT_LABEL[type.price_unit]}</Text>
+              <Text style={s.small}>po {priceUnitText(type)}</Text>
             </View>
           </Row>
           <Row gap={space.s}>

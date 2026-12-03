@@ -514,6 +514,7 @@ export type Database = {
           name: string;
           price_cents: number | null;
           price_unit: Database["public"]["Enums"]["price_unit"];
+          price_label: string | null;
           reservable: boolean;
           reservation_hold_until: string | null;
           sort_order: number;
@@ -539,6 +540,7 @@ export type Database = {
           name: string;
           price_cents?: number | null;
           price_unit?: Database["public"]["Enums"]["price_unit"];
+          price_label?: string | null;
           reservable?: boolean;
           reservation_hold_until?: string | null;
           sort_order?: number;
@@ -563,6 +565,7 @@ export type Database = {
           name?: string;
           price_cents?: number | null;
           price_unit?: Database["public"]["Enums"]["price_unit"];
+          price_label?: string | null;
           reservable?: boolean;
           reservation_hold_until?: string | null;
           sort_order?: number;
@@ -1331,6 +1334,7 @@ export type Database = {
           p_payment_method: Database["public"]["Enums"]["payment_method"];
           p_price_cents?: number;
           p_slot_id?: string;
+          p_total_cents?: number;
           p_unit_ids: string[];
         };
         Returns: {
@@ -1412,6 +1416,10 @@ export type Database = {
           place: string;
           redirect_to: string;
         }[];
+      };
+      set_group_price: {
+        Args: { p_booking_id: string; p_total_cents: number };
+        Returns: undefined;
       };
       set_booking_price: {
         Args: { p_booking_id: string; p_price_cents: number };

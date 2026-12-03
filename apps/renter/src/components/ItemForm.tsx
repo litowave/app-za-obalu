@@ -5,6 +5,7 @@ import {
   PRICE_UNIT_LABEL,
   type PriceUnit,
   parseEurToCents,
+  priceUnitText,
   unitLabel,
 } from "@obala/core";
 import { useState } from "react";
@@ -106,6 +107,7 @@ export function ItemForm({
             count: form?.count ?? 4,
             priceCents: null,
             priceUnit: "day",
+            priceLabel: "",
             durationMin: null,
             tracking: form?.tracking ?? "units",
             capacity: null,
@@ -214,7 +216,7 @@ export function ItemForm({
           <Row gap={space.l}>
             <View style={{ flex: 1, minWidth: 120 }}>
               <Field
-                label={`Cijena za ${PRICE_UNIT_LABEL[form.priceUnit]} (€)`}
+                label={`Cijena za ${priceUnitText({ price_unit: form.priceUnit, price_label: form.priceLabel })} (€)`}
                 value={price}
                 onChangeText={setPrice}
                 keyboardType="decimal-pad"
@@ -244,6 +246,14 @@ export function ItemForm({
               ))}
             </Row>
           </View>
+          <Field
+            label="Za što vrijedi cijena (neobavezno)"
+            value={form.priceLabel}
+            onChangeText={(priceLabel) => set({ priceLabel })}
+            placeholder={`npr. do zalaska sunca, 3 sata`}
+            maxLength={40}
+            hint={`Ako ostaviš prazno, piše „${PRICE_UNIT_LABEL[form.priceUnit]}”.`}
+          />
           {form.priceUnit !== "day" && form.tracking === "units" ? (
             <Stepper
               label="Trajanje jednog izdavanja (min)"

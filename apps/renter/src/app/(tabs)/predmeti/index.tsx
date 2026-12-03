@@ -1,4 +1,4 @@
-import { formatEur, PRICE_UNIT_LABEL } from "@obala/core";
+import { formatEur, priceUnitText } from "@obala/core";
 import type { ItemType, Unit } from "@obala/db";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -83,7 +83,7 @@ export default function Predmeti() {
                     ? `samo brojanje${t.capacity ? ` · stane ${t.capacity}` : ""}`
                     : `${list.length} kom${first ? ` · ${first} do ${last}` : ""}`}
                   {t.price_cents != null
-                    ? ` · ${formatEur(t.price_cents)} / ${PRICE_UNIT_LABEL[t.price_unit]}`
+                    ? ` · ${formatEur(t.price_cents)} / ${priceUnitText(t)}`
                     : ""}
                 </Text>
               </View>
