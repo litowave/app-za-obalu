@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router";
 import { type ColorValue, StyleSheet, Text, View } from "react-native";
 import { color, fonts } from "@/components/ui";
+import { useAdmin } from "@/lib/admin";
 import { usePushNotifications } from "@/lib/push";
 import { ReservationsProvider, useReservations } from "@/lib/reservations";
 
@@ -19,6 +20,7 @@ function TabLabel({ title, tint, count }: { title: string; tint: ColorValue; cou
       <Text style={[s.text, { color: tint }]} numberOfLines={1}>
         {title}
       </Text>
+      {/* Broj lebdi iznad naziva, da ne uzima širinu kad je kartica pet. */}
       {count ? (
         <View style={s.badge} accessibilityLabel={`${count} novih`}>
           <Text style={s.badgeText}>{count}</Text>
@@ -30,6 +32,7 @@ function TabLabel({ title, tint, count }: { title: string; tint: ColorValue; cou
 
 function TabsInner() {
   const { newCount } = useReservations();
+  const { isAdmin, pendingCount } = useAdmin();
   usePushNotifications();
   return (
     <Tabs
@@ -38,10 +41,10 @@ function TabsInner() {
         tabBarActiveTintColor: color.buttonText,
         tabBarInactiveTintColor: color.textMuted,
         tabBarActiveBackgroundColor: color.surfaceSea,
-        tabBarLabelStyle: { fontFamily: fonts.bodyStrong, fontSize: 13 },
+        tabBarLabelStyle: { fontFamily: fonts.bodyStrong, fontSize: isAdmin ? 12 : 13 },
         tabBarIconStyle: { display: "none" },
         tabBarStyle: { backgroundColor: color.surface, borderTopColor: color.border, height: 64 },
-        tabBarItemStyle: { borderRadius: 16, margin: 6 },
+        tabBarItemStyle: { borderRadius: 16, margin: isAdmin ? 3 : 6 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Danas" }} />
@@ -56,14 +59,28 @@ function TabsInner() {
       />
       <Tabs.Screen name="predmeti" options={{ title: "Predmeti" }} />
       <Tabs.Screen name="postavke" options={{ title: "Postavke" }} />
+      <Tabs.Screen
+        name="administracija"
+        options={{
+          // Kartica postoji samo za administratora.
+          href: isAdmin ? undefined : null,
+          title: pendingCount > 0 ? `Admin, ${pendingCount} čeka` : "Admin",
+          tabBarLabel: ({ color: tint }) => (
+            <TabLabel title="Admin" tint={tint} count={pendingCount} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
 
 const s = StyleSheet.create({
-  label: { flexDirection: "row", alignItems: "center", gap: 4 },
-  text: { fontFamily: fonts.bodyStrong, fontSize: 13 },
+  label: { flexDirection: "row", alignItems: "center" },
+  text: { fontFamily: fonts.bodyStrong, fontSize: 12 },
   badge: {
+    position: "absolute",
+    top: -12,
+    right: -12,
     minWidth: 18,
     height: 18,
     borderRadius: 9,

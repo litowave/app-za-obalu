@@ -27,6 +27,7 @@ import {
   space,
   Title,
 } from "@/components/ui";
+import { useAdmin } from "@/lib/admin";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { CATEGORIES } from "@/lib/categories";
@@ -125,12 +126,11 @@ export default function Postavke() {
   const [handover, setHandover] = useState<Invite | null>(null);
   const [handoverEmail, setHandoverEmail] = useState("");
   const [handoverConfirm, setHandoverConfirm] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { isAdmin } = useAdmin();
   const [company, setCompany] = useState({ name: "", oib: "", address: "" });
   const [hasCompany, setHasCompany] = useState(false);
   const [companySaved, setCompanySaved] = useState(false);
   const [companyPending, setCompanyPending] = useState(false);
-  const [pendingCount, setPendingCount] = useState(0);
   // Promjene odobrenog objekta koje čekaju potvrdu administratora.
   const [pending, setPending] = useState<PendingChanges | null>(null);
   const [resEnabled, setResEnabled] = useState(false);
@@ -223,29 +223,6 @@ export default function Postavke() {
       setHasCompany(!!(data.company_name && data.company_oib && data.company_address));
     })();
   }, [userId]);
-
-  // Administratoru se u Postavkama pokazuje ulaz u administraciju s brojem zahtjeva.
-  // Ponovno se broji kad se promijeni poslovnica.
-  const activeId = b?.id;
-  useEffect(() => {
-    if (!activeId) return;
-    void (async () => {
-      const { data } = await supabase.rpc("is_platform_admin");
-      setIsAdmin(!!data);
-      if (!data) return;
-      const { count } = await supabase
-        .from("businesses")
-        .select("id", { count: "exact", head: true })
-        .eq("is_published", true)
-        .is("approved_at", null)
-        .eq("is_demo", false);
-      const [{ count: bc }, { count: pc }] = await Promise.all([
-        supabase.from("business_changes").select("business_id", { count: "exact", head: true }),
-        supabase.from("profile_changes").select("user_id", { count: "exact", head: true }),
-      ]);
-      setPendingCount((count ?? 0) + (bc ?? 0) + (pc ?? 0));
-    })();
-  }, [activeId]);
 
   if (!b) return null;
   const hasLocation = b.lat != null && b.lng != null;
@@ -438,17 +415,6 @@ export default function Postavke() {
   return (
     <Screen>
       <Title>Postavke</Title>
-
-      {isAdmin ? (
-        <Button
-          title={
-            pendingCount > 0 ? `Administracija, ${pendingCount} čeka odobrenje` : "Administracija"
-          }
-          kind={pendingCount > 0 ? "primary" : "glass"}
-          onPress={() => router.push("/admin")}
-          block
-        />
-      ) : null}
 
       {memberships.length > 1 ? (
         <View style={s.block}>
