@@ -31,13 +31,12 @@ export const PLANS: PlanInfo[] = [
   {
     key: "notebook",
     label: "Bilježnica",
-    price: "od 49 € / sezona",
-    priceDetail:
-      "Sezona 2027.: uvodna cijena 49 € do 50 predmeta, 75 € iznad (inače 99 € i 149 €).",
-    text: "Za plaže i najam po komadu: prodaja, rezervacije i pregled blagajne. Karta uključena.",
+    price: "49 € / sezona",
+    priceDetail: "Sezona 2027.: uvodna cijena 49 € (inače 99 €), bez obzira na broj predmeta.",
+    text: "Za plaže i najam po komadu (ležaljke, cabane, pedaline): prodaja, rezervacije i pregled blagajne. Karta uključena.",
   },
 ];
 
 /** Dok naplata nije uključena, sve radi besplatno. */
 export const PRICING_NOTE =
-  "Naplata kreće sa sezonom 2027. Do tada svi paketi rade besplatno. Svaka dodatna poslovnica plaća pola cijene.";
+  "Naplata kreće sa sezonom 2027. Do tada svi paketi rade besplatno. Svaka dodatna lokacija (poslovnica) plaća pola cijene.";
