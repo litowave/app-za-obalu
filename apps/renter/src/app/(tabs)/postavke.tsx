@@ -30,6 +30,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { CATEGORIES } from "@/lib/categories";
+import { oibValid } from "@/lib/oib";
 import { PRICING_NOTE } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, supabase } from "@/lib/supabase";
@@ -91,6 +92,9 @@ export default function Postavke() {
   const [handoverEmail, setHandoverEmail] = useState("");
   const [handoverConfirm, setHandoverConfirm] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [company, setCompany] = useState({ name: "", oib: "", address: "" });
+  const [hasCompany, setHasCompany] = useState(false);
+  const [companySaved, setCompanySaved] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [resEnabled, setResEnabled] = useState(false);
   const [resNote, setResNote] = useState("");
@@ -143,6 +147,26 @@ export default function Postavke() {
   useEffect(() => {
     void loadTeam();
   }, [loadTeam]);
+
+  // Podaci o obrtu su vlasnikovi (vrijede za sve njegove poslovnice).
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    void (async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("company_name, company_oib, company_address")
+        .eq("id", userId)
+        .maybeSingle();
+      if (!data) return;
+      setCompany({
+        name: data.company_name ?? "",
+        oib: data.company_oib ?? "",
+        address: data.company_address ?? "",
+      });
+      setHasCompany(!!(data.company_name && data.company_oib && data.company_address));
+    })();
+  }, [userId]);
 
   // Administratoru se u Postavkama pokazuje ulaz u administraciju s brojem zahtjeva.
   // Ponovno se broji kad se promijeni poslovnica.
@@ -261,6 +285,37 @@ export default function Postavke() {
     setErrorFor(null);
     if (e) setError(errorMessage(e));
     await loadTeam();
+  }
+
+  async function saveCompany() {
+    if (!userId) return;
+    const name = company.name.trim();
+    const oib = company.oib.replace(/\s/g, "");
+    const address = company.address.trim();
+    setErrorFor("company");
+    if (name.length < 2 || address.length < 5) {
+      setError("Upiši naziv obrta ili tvrtke i adresu sjedišta.");
+      return;
+    }
+    if (!oibValid(oib)) {
+      setError("OIB nije ispravan. Provjeri 11 znamenki.");
+      return;
+    }
+    setBusy("company");
+    setError(null);
+    const { error: e } = await supabase
+      .from("profiles")
+      .update({ company_name: name, company_oib: oib, company_address: address })
+      .eq("id", userId);
+    setBusy(null);
+    if (e) {
+      setError(errorMessage(e));
+      return;
+    }
+    setCompany({ name, oib, address });
+    setHasCompany(true);
+    setCompanySaved(true);
+    setTimeout(() => setCompanySaved(false), 2000);
   }
 
   async function handOver() {
@@ -438,18 +493,62 @@ export default function Postavke() {
             {errorFor === "location" ? <ErrorText>{error}</ErrorText> : null}
           </View>
 
+          {!b.is_demo ? (
+            <View style={s.block}>
+              <SectionHeading>Podaci o obrtu ili tvrtki</SectionHeading>
+              <Body muted>
+                Potrebni za objavu na karti i za račun. Provjeravamo ih prije odobrenja, a turisti
+                ih ne vide. Vrijede za sve tvoje poslovnice.
+              </Body>
+              <Field
+                label="Naziv obrta ili tvrtke"
+                value={company.name}
+                onChangeText={(v) => setCompany((c) => ({ ...c, name: v }))}
+                placeholder="npr. LITO, obrt za usluge"
+              />
+              <Field
+                label="OIB"
+                value={company.oib}
+                onChangeText={(v) => setCompany((c) => ({ ...c, oib: v }))}
+                keyboardType="number-pad"
+                maxLength={11}
+              />
+              <Field
+                label="Adresa sjedišta"
+                value={company.address}
+                onChangeText={(v) => setCompany((c) => ({ ...c, address: v }))}
+                placeholder="ulica i broj, mjesto"
+              />
+              <Button
+                title={companySaved ? "Spremljeno" : "Spremi podatke"}
+                kind="glass"
+                onPress={saveCompany}
+                loading={busy === "company"}
+                block
+              />
+              {errorFor === "company" ? <ErrorText>{error}</ErrorText> : null}
+            </View>
+          ) : null}
+
           <View style={s.block}>
             <SectionHeading>Karta za turiste</SectionHeading>
             <Body>{publicationStatus(b)}</Body>
+            {!b.is_demo && !b.is_published && !hasCompany ? (
+              <Body muted>
+                Za zahtjev za objavu prvo upiši i spremi podatke o obrtu ili tvrtki.
+              </Body>
+            ) : null}
             {!b.is_demo ? (
               <Button
                 title={b.is_published ? "Makni s karte" : "Pošalji zahtjev za objavu"}
                 kind={b.is_published ? "glass" : "primary"}
+                disabled={!b.is_published && !hasCompany}
                 onPress={() => void update("publish", { is_published: !b.is_published })}
                 loading={busy === "publish"}
                 block
               />
             ) : null}
+            {errorFor === "publish" ? <ErrorText>{error}</ErrorText> : null}
           </View>
 
           <View style={s.block}>
@@ -574,7 +673,10 @@ export default function Postavke() {
         <Body muted>Ti si djelatnik u objektu {b.name}. Postavke mijenja vlasnik.</Body>
       )}
 
-      {!errorFor || !["reservations", "profile", "location", "handover"].includes(errorFor) ? (
+      {!errorFor ||
+      !["reservations", "profile", "location", "handover", "company", "publish"].includes(
+        errorFor,
+      ) ? (
         <ErrorText>{error}</ErrorText>
       ) : null}
 

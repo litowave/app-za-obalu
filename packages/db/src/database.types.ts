@@ -608,6 +608,9 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
+          company_address: string | null;
+          company_name: string | null;
+          company_oib: string | null;
           full_name: string | null;
           id: string;
           locale: string;
@@ -616,6 +619,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          company_address?: string | null;
+          company_name?: string | null;
+          company_oib?: string | null;
           full_name?: string | null;
           id: string;
           locale?: string;
@@ -623,6 +629,9 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          company_address?: string | null;
+          company_name?: string | null;
+          company_oib?: string | null;
           full_name?: string | null;
           id?: string;
           locale?: string;
@@ -1126,6 +1135,7 @@ export type Database = {
           opens_days_before: number;
         }[];
       };
+      has_company_details: { Args: { p_user: string }; Returns: boolean };
       hand_over_business: {
         Args: { p_business_id: string; p_email: string };
         Returns: string;
@@ -1217,6 +1227,7 @@ export type Database = {
         };
       };
       purge_guest_data: { Args: Record<PropertyKey, never>; Returns: number };
+      oib_valid: { Args: { p_oib: string }; Returns: boolean };
       queue_reservation_push: { Args: { p_group_id: string }; Returns: number };
       record_count_sale: {
         Args: {
