@@ -34,11 +34,11 @@ import {
 import { useBusiness } from "@/lib/business";
 import { errorMessage, supabase } from "@/lib/supabase";
 
-/** Uređivanje vrste predmeta: naziv, cijena, broj komada i vlastite oznake (samo vlasnik). */
+/** Uređivanje vrste predmeta: naziv, cijena, broj komada i vlastite oznake (vlasnik ili voditelj). */
 export default function UrediPredmet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { isOwner, active } = useBusiness();
+  const { canManage, active } = useBusiness();
   const biz = active?.business;
   const [type, setType] = useState<ItemType | null>(null);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -209,14 +209,16 @@ export default function UrediPredmet() {
     <Screen>
       <Button title="‹ Predmeti" kind="text" onPress={() => router.back()} />
       <Title>{type.name}</Title>
-      {!isOwner ? <Body muted>Predmete i cijene mijenja vlasnik objekta.</Body> : null}
-      <Field label="Naziv" value={name} onChangeText={setName} editable={isOwner} />
+      {!canManage ? (
+        <Body muted>Predmete i cijene mijenja vlasnik ili voditelj objekta.</Body>
+      ) : null}
+      <Field label="Naziv" value={name} onChangeText={setName} editable={canManage} />
       <Field
         label={`Cijena za ${PRICE_UNIT_LABEL[priceUnit]} (€)`}
         value={price}
         onChangeText={setPrice}
         keyboardType="decimal-pad"
-        editable={isOwner}
+        editable={canManage}
       />
       <View>
         <Label>Cijena se računa po</Label>
@@ -226,7 +228,7 @@ export default function UrediPredmet() {
               key={u}
               label={PRICE_UNIT_LABEL[u]}
               selected={priceUnit === u}
-              onPress={() => isOwner && setPriceUnit(u)}
+              onPress={() => canManage && setPriceUnit(u)}
             />
           ))}
         </Row>
@@ -239,7 +241,7 @@ export default function UrediPredmet() {
             value={capacity}
             onChangeText={setCapacity}
             keyboardType="number-pad"
-            editable={isOwner}
+            editable={canManage}
             hint="Iz broja prodanih i kapaciteta turisti na karti vide kolika je gužva."
           />
           <View>
@@ -250,7 +252,7 @@ export default function UrediPredmet() {
                   key={String(m)}
                   label={m == null ? "cijeli dan" : `${m / 60} h`}
                   selected={stay === m}
-                  onPress={() => isOwner && setStay(m)}
+                  onPress={() => canManage && setStay(m)}
                 />
               ))}
             </Row>
@@ -262,7 +264,7 @@ export default function UrediPredmet() {
           value={count}
           min={0}
           max={1000}
-          onChange={(n) => isOwner && setCount(n)}
+          onChange={(n) => canManage && setCount(n)}
         />
       )}
       {type.tracking === "count" ? null : count < units.length ? (
@@ -274,7 +276,7 @@ export default function UrediPredmet() {
         <Body muted>Nova mjesta nastavljaju numeraciju.</Body>
       ) : null}
       <ErrorText>{error}</ErrorText>
-      {isOwner ? (
+      {canManage ? (
         <Button
           title={saved ? "Spremljeno" : "Spremi promjene"}
           onPress={save}
@@ -286,7 +288,7 @@ export default function UrediPredmet() {
       {priceUnit === "day" && type.tracking === "units" ? (
         <>
           <SectionHeading>Dijelovi dana</SectionHeading>
-          <SlotsEditor itemTypeId={type.id} businessId={type.business_id} editable={isOwner} />
+          <SlotsEditor itemTypeId={type.id} businessId={type.business_id} editable={canManage} />
         </>
       ) : null}
 
@@ -303,12 +305,12 @@ export default function UrediPredmet() {
             <Chip
               label="Može se rezervirati"
               selected={reservable}
-              onPress={() => isOwner && setReservable(true)}
+              onPress={() => canManage && setReservable(true)}
             />
             <Chip
               label="Bez rezervacija"
               selected={!reservable}
-              onPress={() => isOwner && setReservable(false)}
+              onPress={() => canManage && setReservable(false)}
             />
           </Row>
           {reservable ? (
@@ -319,12 +321,12 @@ export default function UrediPredmet() {
                   <Chip
                     label="Gost bira sam"
                     selected={assignment === "guest_choice"}
-                    onPress={() => isOwner && setAssignment("guest_choice")}
+                    onPress={() => canManage && setAssignment("guest_choice")}
                   />
                   <Chip
                     label="Automatski, prvo slobodno"
                     selected={assignment === "auto"}
-                    onPress={() => isOwner && setAssignment("auto")}
+                    onPress={() => canManage && setAssignment("auto")}
                   />
                 </Row>
               </View>
@@ -334,12 +336,12 @@ export default function UrediPredmet() {
                   <Chip
                     label="Kao za cijeli objekt"
                     selected={!customRules}
-                    onPress={() => isOwner && setCustomRules(false)}
+                    onPress={() => canManage && setCustomRules(false)}
                   />
                   <Chip
                     label="Posebno za ovaj predmet"
                     selected={customRules}
-                    onPress={() => isOwner && setCustomRules(true)}
+                    onPress={() => canManage && setCustomRules(true)}
                   />
                 </Row>
               </View>
@@ -358,13 +360,13 @@ export default function UrediPredmet() {
                   value={rules}
                   onChange={setRules}
                   allowNoHold={false}
-                  disabled={!isOwner}
+                  disabled={!canManage}
                 />
               ) : null}
             </>
           ) : null}
           <ErrorText>{resError}</ErrorText>
-          {isOwner ? (
+          {canManage ? (
             <Button
               title={resSaved ? "Spremljeno" : "Spremi rezervacije"}
               onPress={saveReservations}
@@ -380,7 +382,7 @@ export default function UrediPredmet() {
               <LabelChip
                 key={u.id}
                 label={u.label}
-                disabled={!isOwner}
+                disabled={!canManage}
                 onCommit={(v) => void rename(u, v)}
               />
             ))}
@@ -388,7 +390,7 @@ export default function UrediPredmet() {
         </>
       ) : null}
 
-      {isOwner ? (
+      {canManage ? (
         <>
           <SectionHeading>Ukloni predmet</SectionHeading>
           <Body muted>

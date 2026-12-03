@@ -21,7 +21,7 @@ import { createItemType } from "@/lib/items";
 import { supabase } from "@/lib/supabase";
 
 export default function Predmeti() {
-  const { active, isOwner } = useBusiness();
+  const { active, canManage } = useBusiness();
   const router = useRouter();
   const [types, setTypes] = useState<ItemType[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -91,7 +91,7 @@ export default function Predmeti() {
             </Pressable>
           );
         })}
-        {isOwner ? (
+        {canManage ? (
           <>
             <SectionHeading>Dodaj novi predmet</SectionHeading>
             <ItemForm
@@ -105,7 +105,7 @@ export default function Predmeti() {
             />
           </>
         ) : (
-          <Body muted>Predmete i cijene mijenja vlasnik objekta.</Body>
+          <Body muted>Predmete i cijene mijenja vlasnik ili voditelj objekta.</Body>
         )}
       </Screen>
       <Toast message={toast} />

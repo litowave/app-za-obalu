@@ -23,6 +23,8 @@ interface BusinessValue {
   active: Membership | null;
   loading: boolean;
   isOwner: boolean;
+  /** Vlasnik ili voditelj: predmeti, cijene, rezervacije, izvještaji i djelatnici. */
+  canManage: boolean;
   setActive: (businessId: string) => void;
   refresh: () => Promise<void>;
 }
@@ -95,6 +97,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       active,
       loading: loading || loadedFor !== userId,
       isOwner: active?.role === "owner",
+      canManage: active?.role === "owner" || active?.role === "manager",
       setActive,
       refresh,
     };

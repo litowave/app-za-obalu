@@ -36,7 +36,7 @@ import { RESERVATION_DAYS, useReservations } from "@/lib/reservations";
 
 /** Rezervacije za danas i sljedeće dane, poredane po roku dolaska (specifikacija 4.1 I3). */
 export default function Rezervacije() {
-  const { active, isOwner } = useBusiness();
+  const { active, canManage } = useBusiness();
   const router = useRouter();
   const rz = useReservations();
   const today = zagrebToday();
@@ -102,11 +102,11 @@ export default function Rezervacije() {
               {!b.reservations_enabled
                 ? "Turisti zasad ne mogu rezervirati preko aplikacije."
                 : "Nijedan predmet nema uključene rezervacije."}{" "}
-              {isOwner
+              {canManage
                 ? "Rezervacije telefonom i dalje upisuješ dugim pritiskom na mjesto u ekranu Danas."
-                : "Uključuje ih vlasnik objekta."}
+                : "Uključuje ih vlasnik ili voditelj objekta."}
             </Body>
-            {isOwner ? (
+            {canManage ? (
               <Button
                 title={!b.reservations_enabled ? "Uključi u postavkama" : "Otvori predmete"}
                 kind="glass"
@@ -143,7 +143,7 @@ export default function Rezervacije() {
       <ReservationSheet
         r={open}
         today={today}
-        isOwner={isOwner}
+        canManage={canManage}
         onClose={() => setOpen(null)}
         onDone={(text) => {
           setOpen(null);
@@ -211,7 +211,7 @@ function ReservationCard(props: {
 function ReservationSheet(props: {
   r: Reservation | null;
   today: string;
-  isOwner: boolean;
+  canManage: boolean;
   onClose: () => void;
   onDone: (text: string) => void;
 }) {
@@ -316,7 +316,7 @@ function ReservationSheet(props: {
               onPress={() => setMode("cancel")}
               block
             />
-            {props.isOwner && r.phone ? (
+            {props.canManage && r.phone ? (
               <Button
                 title="Blokiraj broj koji ne dolazi"
                 kind="text"
