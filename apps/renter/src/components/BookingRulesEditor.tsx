@@ -6,7 +6,8 @@ import {
   shortClock,
 } from "@obala/core";
 import { View } from "react-native";
-import { Body, Chip, Field, Label, Row, Stepper, space } from "./ui";
+import { TimeSelect } from "./TimeSelect";
+import { Body, Chip, Label, Row, Stepper, space } from "./ui";
 
 /** Postavke kako ih vlasnik upisuje: vremena su tekst dok se ne spreme. */
 export interface RulesDraft {
@@ -92,13 +93,11 @@ export function BookingRulesEditor({
         ) : null}
       </View>
       {holdMode === "time" ? (
-        <Field
+        <TimeSelect
           label="Gost mora doći do (sat)"
           value={value.hold}
-          onChangeText={(hold) => set({ hold })}
-          keyboardType="numbers-and-punctuation"
-          placeholder="11:00"
-          editable={!disabled}
+          onChange={(hold) => set({ hold })}
+          disabled={disabled}
         />
       ) : null}
 
@@ -113,13 +112,11 @@ export function BookingRulesEditor({
             onChange={(days) => set({ days })}
           />
           <View style={{ flex: 1, minWidth: 110 }}>
-            <Field
+            <TimeSelect
               label="U (sat)"
               value={value.opensAt}
-              onChangeText={(opensAt) => set({ opensAt })}
-              keyboardType="numbers-and-punctuation"
-              placeholder="12:00"
-              editable={!disabled}
+              onChange={(opensAt) => set({ opensAt })}
+              disabled={disabled}
             />
           </View>
         </Row>
@@ -141,13 +138,11 @@ export function BookingRulesEditor({
         </Row>
       </View>
       {value.closeMode === "time" ? (
-        <Field
+        <TimeSelect
           label="Zatvaraju se u (sat)"
           value={value.closesAt}
-          onChangeText={(closesAt) => set({ closesAt })}
-          keyboardType="numbers-and-punctuation"
-          placeholder="08:00"
-          editable={!disabled}
+          onChange={(closesAt) => set({ closesAt })}
+          disabled={disabled}
         />
       ) : null}
 
