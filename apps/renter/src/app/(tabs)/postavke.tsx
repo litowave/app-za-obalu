@@ -81,6 +81,9 @@ export default function Postavke() {
   const [category, setCategory] = useState<BusinessCategory>("beach");
   const [picked, setPicked] = useState<PickedLocation | null>(null);
   const [locSaved, setLocSaved] = useState(false);
+  // Spremljena lokacija je zaključana; mijenja se samo nakon "Promijeni lokaciju".
+  const [locEditing, setLocEditing] = useState(false);
+  const [locVersion, setLocVersion] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorFor, setErrorFor] = useState<string | null>(null);
@@ -188,6 +191,7 @@ export default function Postavke() {
   }, [activeId]);
 
   if (!b) return null;
+  const hasLocation = b.lat != null && b.lng != null;
 
   async function update(key: string, patch: Partial<Business>) {
     if (!b) return;
@@ -253,6 +257,7 @@ export default function Postavke() {
     } as never);
     if (ok) {
       setPicked(null);
+      setLocEditing(false);
       setLocSaved(true);
       setTimeout(() => setLocSaved(false), 2000);
     }
@@ -472,8 +477,9 @@ export default function Postavke() {
           <View style={s.block}>
             <SectionHeading>Lokacija na karti</SectionHeading>
             <LocationPicker
-              key={b.id}
+              key={`${b.id}-${locVersion}`}
               initial={b.lat != null && b.lng != null ? { lat: b.lat, lng: b.lng } : null}
+              locked={hasLocation && !locEditing}
               onChange={(p) => {
                 const moved =
                   b.lat == null ||
@@ -483,13 +489,41 @@ export default function Postavke() {
                 setPicked(moved ? p : null);
               }}
             />
-            <Button
-              title={locSaved ? "Lokacija spremljena" : "Spremi lokaciju"}
-              onPress={saveLocation}
-              disabled={!picked || picked.zoom < PRECISE_ZOOM}
-              loading={busy === "location"}
-              block
-            />
+            {hasLocation && !locEditing ? (
+              <>
+                <Body muted>
+                  {locSaved
+                    ? "Lokacija spremljena."
+                    : "Pribadača pokazuje gdje te turisti vide na karti."}
+                </Body>
+                <Button
+                  title="Promijeni lokaciju"
+                  kind="glass"
+                  onPress={() => setLocEditing(true)}
+                  block
+                />
+              </>
+            ) : (
+              <Row gap={space.s}>
+                {hasLocation ? (
+                  <Button
+                    title="Odustani"
+                    kind="glass"
+                    onPress={() => {
+                      setPicked(null);
+                      setLocEditing(false);
+                      setLocVersion((v) => v + 1);
+                    }}
+                  />
+                ) : null}
+                <Button
+                  title="Spremi lokaciju"
+                  onPress={saveLocation}
+                  disabled={!picked || picked.zoom < PRECISE_ZOOM}
+                  loading={busy === "location"}
+                />
+              </Row>
+            )}
             {errorFor === "location" ? <ErrorText>{error}</ErrorText> : null}
           </View>
 

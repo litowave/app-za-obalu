@@ -12,6 +12,8 @@ export interface LocationPickerProps {
   initial: { lat: number; lng: number } | null;
   onChange: (p: PickedLocation) => void;
   height?: number;
+  /** Zaključana karta ne prima dodire: stranica se normalno pomiče preko nje, pribadača stoji. */
+  locked?: boolean;
 }
 
 /** Ista verzija kao u turističkoj aplikaciji (apps/web). */
