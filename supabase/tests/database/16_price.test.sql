@@ -56,7 +56,7 @@ select throws_ok(
   $$ select public.set_group_price((select booking_id from sale limit 1), 1) $$,
   '42501', 'Cijenu može promijeniti samo vlasnik ili voditelj', 'djelatnik ne mijenja cijenu prodaje');
 
--- Demo: cabane bez polovica dana.
+-- Demo: cabane imaju Cijeli dan, PD1 i PD2.
 reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"a1000000-0000-0000-0000-000000000011","role":"authenticated"}';
@@ -65,7 +65,7 @@ select is((select count(*)::int from public.item_type_slots s
            join public.item_types t on t.id = s.item_type_id
            join public.businesses b on b.id = t.business_id
            where b.is_demo and b.owner_id = auth.uid() and t.template_key = 'cabana' and s.archived_at is null),
-  0, 'demo cabane nemaju dijelove dana');
+  3, 'demo cabane imaju Cijeli dan, PD1 i PD2');
 
 select * from finish();
 rollback;

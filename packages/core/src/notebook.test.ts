@@ -91,6 +91,18 @@ describe("stanje mjesta", () => {
     expect(unitStates(units, [b], dayRange(DATE, pm), at("08:00")).get("L1")?.state).toBe("free");
   });
 
+  it("prodaja do zalaska ostaje prodana i nakon zalaska", () => {
+    const allDay = { starts_at: "08:00", ends_at: null };
+    const b = booking({
+      unit_id: "L1",
+      starts_at: at("10:00").toISOString(),
+      ends_at: at("20:15").toISOString(),
+    });
+    expect(unitStates(units, [b], dayRange(DATE, allDay), at("21:00")).get("L1")?.state).toBe(
+      "sold",
+    );
+  });
+
   it("satni najam kasni kad prođe vrijeme povratka", () => {
     const b = booking({
       unit_id: "J1",

@@ -433,6 +433,12 @@ export default function Danas() {
         canManage={canManage}
         isToday={date === today}
         isPast={isPast}
+        slots={typeSlots}
+        slotId={slot?.id ?? null}
+        slotEnded={(sl) =>
+          date === today && sl.ends_at != null && nb.rangeFor(date, sl.id).end <= now
+        }
+        onSlot={setSlotId}
         onClose={() => setSheetUnit(null)}
         onSell={(payment, days, totalCents) => {
           if (sheetUnit) sell([sheetUnit.id], payment, days, null, totalCents);
@@ -558,6 +564,12 @@ function UnitSheet(props: {
   canManage: boolean;
   isToday: boolean;
   isPast: boolean;
+  /** Dijelovi dana vrste (npr. Cijeli dan, PD1, PD2) i odabrani. */
+  slots: ItemTypeSlot[];
+  slotId: string | null;
+  /** Dio dana s fiksnim krajem koji je danas već završio. */
+  slotEnded: (slot: ItemTypeSlot) => boolean;
+  onSlot: (id: string) => void;
   onClose: () => void;
   onSell: (payment: PaymentMethod, days: number, totalCents: number | null) => void;
   onPriceChanged: (text: string) => void;
@@ -588,6 +600,8 @@ function UnitSheet(props: {
     setPriceError(null);
   }, [unit?.id]);
 
+  const currentSlot = props.slots.find((sl) => sl.id === props.slotId);
+  const slotOver = props.isToday && currentSlot != null && props.slotEnded(currentSlot);
   const listTotal = props.unitPrice != null ? props.unitPrice * days : null;
   const totalCents = total.trim() === "" ? null : parseEurToCents(total);
   const totalInvalid = total.trim() !== "" && totalCents == null;
@@ -638,6 +652,18 @@ function UnitSheet(props: {
           <Text style={s.pillText}>{pill}</Text>
         </View>
       </View>
+      {props.slots.length > 0 && !props.isPast ? (
+        <Row gap={space.s}>
+          {props.slots.map((sl) => (
+            <Chip
+              key={sl.id}
+              label={props.slotEnded(sl) ? `${sl.name} (završio)` : sl.name}
+              selected={sl.id === props.slotId}
+              onPress={() => props.onSlot(sl.id)}
+            />
+          ))}
+        </Row>
+      ) : null}
       {props.priceText ? <Body muted>{props.priceText}</Body> : null}
 
       <View style={s.actions}>
@@ -658,15 +684,20 @@ function UnitSheet(props: {
                 {totalInvalid ? (
                   <Body muted>Cijenu upiši kao broj, npr. 400 ili 380,50.</Body>
                 ) : null}
+                {slotOver ? (
+                  <Body muted>
+                    {currentSlot?.name} je za danas završio. Odaberi drugi dio dana.
+                  </Body>
+                ) : null}
                 <Button
                   title="Prodano · gotovina"
-                  disabled={totalInvalid}
+                  disabled={totalInvalid || slotOver}
                   onPress={() => props.onSell("cash", days, totalCents)}
                   block
                 />
                 <Button
                   title="Prodano · kartica"
-                  disabled={totalInvalid}
+                  disabled={totalInvalid || slotOver}
                   onPress={() => props.onSell("card", days, totalCents)}
                   block
                 />

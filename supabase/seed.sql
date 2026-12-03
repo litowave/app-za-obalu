@@ -64,10 +64,12 @@ update public.item_types set reservation_hold_until = '12:00'
 where id = 'b0000000-0000-0000-0000-000000000001';
 
 -- Dijelovi dana za cabane (6.1.3). Cijene polovica su primjer, vlasnik ih mijenja.
+-- Zadane dijelove dana iz predloška zamjenjujemo ovima, sa stalnim id-jevima za testove.
+delete from public.item_type_slots where item_type_id = 'b0000000-0000-0000-0000-000000000001';
 insert into public.item_type_slots (id, item_type_id, name, starts_at, ends_at, price_cents, reservable, sort_order) values
   ('e0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Cijeli dan',  '09:00', null,    8000, true,  1),
-  ('e0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', '1. polovica', '09:00', '15:00', 5000, true,  2),
-  ('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', '2. polovica', '15:00', null,    4000, false, 3);
+  ('e0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'PD1',         '09:00', '15:00', 5000, true,  2),
+  ('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'PD2',         '15:00', null,    4000, false, 3);
 
 select public.add_units('b0000000-0000-0000-0000-000000000001', 8);
 select public.add_units('b0000000-0000-0000-0000-000000000002', 30);
