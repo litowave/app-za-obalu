@@ -1126,6 +1126,10 @@ export type Database = {
           opens_days_before: number;
         }[];
       };
+      hand_over_business: {
+        Args: { p_business_id: string; p_email: string };
+        Returns: string;
+      };
       is_active_booking: {
         Args: {
           at_time?: string;
@@ -1287,6 +1291,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      reject_business: { Args: { p_business_id: string }; Returns: undefined };
       release_booking: { Args: { p_booking_id: string }; Returns: undefined };
       release_expired_reservations: { Args: Record<PropertyKey, never>; Returns: number };
       request_reservation: {
@@ -1355,6 +1360,10 @@ export type Database = {
       slot_range: { Args: { p_date: string; p_slot_id: string }; Returns: unknown };
       slugify: { Args: { p_text: string }; Returns: string };
       sunset_at: { Args: { p_date: string; p_lat: number; p_lng: number }; Returns: string };
+      transfer_business: {
+        Args: { p_business_id: string; p_new_owner: string };
+        Returns: undefined;
+      };
       unit_label: {
         Args: {
           p_position: number;

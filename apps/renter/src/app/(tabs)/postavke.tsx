@@ -1,4 +1,4 @@
-import type { Business, BusinessCategory, BusinessPlan } from "@obala/db";
+import type { Business, BusinessCategory } from "@obala/db";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -10,6 +10,7 @@ import {
 } from "@/components/BookingRulesEditor";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
+import { PlanPicker } from "@/components/PlanPicker";
 import {
   Body,
   Button,
@@ -29,6 +30,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { CATEGORIES } from "@/lib/categories";
+import { PRICING_NOTE } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, supabase } from "@/lib/supabase";
 
@@ -42,6 +44,7 @@ interface Invite {
   id: string;
   email: string;
   accepted_at: string | null;
+  role: "owner" | "staff";
 }
 
 function publicationStatus(b: Business): string {
@@ -52,26 +55,9 @@ function publicationStatus(b: Business): string {
   return "Na karti i u QR vodiču za turiste.";
 }
 
-const PLANS: { key: BusinessPlan; label: string; text: string }[] = [
-  {
-    key: "map",
-    label: "Karta",
-    text: "Besplatno: lokacija, opis i QR kod u apartmanima. Bez bilježnice i gužve.",
-  },
-  {
-    key: "counter",
-    label: "Promet",
-    text: "Bilježiš samo broj prodanih ulaznica ili usluga. Blagajna, izvještaj za sezonu i gužva na karti.",
-  },
-  {
-    key: "notebook",
-    label: "Bilježnica",
-    text: "Prodaja, rezervacije i pregled blagajne.",
-  },
-];
-
 function paidText(b: Business): string {
-  if (!b.subscription_until) return "Plaćanje još nije uključeno. Do tada sve radi besplatno.";
+  if (b.plan === "map") return "Karta je besplatna.";
+  if (!b.subscription_until) return PRICING_NOTE;
   const until = b.subscription_until.split("-").reverse().join(". ");
   return b.subscription_until < new Date().toISOString().slice(0, 10)
     ? `Plaćeno do ${until}. Pretplata je istekla.`
@@ -101,6 +87,11 @@ export default function Postavke() {
   const [members, setMembers] = useState<Member[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [handover, setHandover] = useState<Invite | null>(null);
+  const [handoverEmail, setHandoverEmail] = useState("");
+  const [handoverConfirm, setHandoverConfirm] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
   const [resEnabled, setResEnabled] = useState(false);
   const [resNote, setResNote] = useState("");
   const [rules, setRules] = useState<RulesDraft | null>(null);
@@ -138,17 +129,39 @@ export default function Postavke() {
         .eq("business_id", b.id),
       supabase
         .from("business_invites")
-        .select("id, email, accepted_at")
+        .select("id, email, accepted_at, role")
         .eq("business_id", b.id)
         .is("accepted_at", null),
     ]);
     if (m.data) setMembers(m.data as unknown as Member[]);
-    if (i.data) setInvites(i.data);
+    if (i.data) {
+      setInvites(i.data.filter((x) => x.role === "staff"));
+      setHandover(i.data.find((x) => x.role === "owner") ?? null);
+    }
   }, [b, isOwner]);
 
   useEffect(() => {
     void loadTeam();
   }, [loadTeam]);
+
+  // Administratoru se u Postavkama pokazuje ulaz u administraciju s brojem zahtjeva.
+  // Ponovno se broji kad se promijeni poslovnica.
+  const activeId = b?.id;
+  useEffect(() => {
+    if (!activeId) return;
+    void (async () => {
+      const { data } = await supabase.rpc("is_platform_admin");
+      setIsAdmin(!!data);
+      if (!data) return;
+      const { count } = await supabase
+        .from("businesses")
+        .select("id", { count: "exact", head: true })
+        .eq("is_published", true)
+        .is("approved_at", null)
+        .eq("is_demo", false);
+      setPendingCount(count ?? 0);
+    })();
+  }, [activeId]);
 
   if (!b) return null;
 
@@ -250,9 +263,51 @@ export default function Postavke() {
     await loadTeam();
   }
 
+  async function handOver() {
+    if (!b) return;
+    if (!handoverConfirm) {
+      setHandoverConfirm(true);
+      return;
+    }
+    setBusy("handover");
+    setError(null);
+    setErrorFor("handover");
+    const { data, error: e } = await supabase.rpc("hand_over_business", {
+      p_business_id: b.id,
+      p_email: handoverEmail,
+    });
+    setBusy(null);
+    setHandoverConfirm(false);
+    if (e) {
+      setError(errorMessage(e));
+      return;
+    }
+    setHandoverEmail("");
+    // Odmah predan objekt nestaje s popisa; inače čeka prvu prijavu novog vlasnika.
+    if (data === "done") await refresh();
+    else await loadTeam();
+  }
+
+  async function cancelHandover() {
+    if (!handover) return;
+    await supabase.from("business_invites").delete().eq("id", handover.id);
+    await loadTeam();
+  }
+
   return (
     <Screen>
       <Title>Postavke</Title>
+
+      {isAdmin ? (
+        <Button
+          title={
+            pendingCount > 0 ? `Administracija, ${pendingCount} čeka odobrenje` : "Administracija"
+          }
+          kind={pendingCount > 0 ? "primary" : "glass"}
+          onPress={() => router.push("/admin")}
+          block
+        />
+      ) : null}
 
       {memberships.length > 1 ? (
         <View style={s.block}>
@@ -274,18 +329,7 @@ export default function Postavke() {
         <>
           <View style={s.block}>
             <SectionHeading>Paket</SectionHeading>
-            {PLANS.map((p) => (
-              <Card key={p.key} style={[s.plan, b.plan === p.key && s.planOn]}>
-                <Row>
-                  <Chip
-                    label={p.label}
-                    selected={b.plan === p.key}
-                    onPress={() => void update("plan", { plan: p.key })}
-                  />
-                </Row>
-                <Body muted>{p.text}</Body>
-              </Card>
-            ))}
+            <PlanPicker value={b.plan} onChange={(plan) => void update("plan", { plan })} />
             <Body muted>{paidText(b)}</Body>
             {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
           </View>
@@ -487,12 +531,50 @@ export default function Postavke() {
               </>
             ) : null}
           </View>
+
+          {!b.is_demo ? (
+            <View style={s.block}>
+              <SectionHeading>Predaja vlasniku</SectionHeading>
+              <Body muted>
+                Unio si objekt za nekog drugog? Upiši njegov e-mail. Kad se prijavi tim e-mailom
+                (Googleom ili lozinkom), objekt sa svim predmetima postaje njegov, a ti ga više ne
+                vidiš u svojoj bilježnici.
+              </Body>
+              {handover ? (
+                <Card style={s.member}>
+                  <Text style={s.memberName}>Čeka prijavu: {handover.email}</Text>
+                  <Button title="Odustani" kind="text" onPress={() => void cancelHandover()} />
+                </Card>
+              ) : (
+                <>
+                  <Field
+                    label="E-mail novog vlasnika"
+                    value={handoverEmail}
+                    onChangeText={(v) => {
+                      setHandoverEmail(v);
+                      setHandoverConfirm(false);
+                    }}
+                    autoCapitalize="none"
+                    keyboardType="email-address"
+                  />
+                  <Button
+                    title={handoverConfirm ? `Potvrdi: predaj objekt ${b.name}` : "Predaj objekt"}
+                    kind={handoverConfirm ? "primary" : "glass"}
+                    disabled={!handoverEmail.includes("@")}
+                    onPress={handOver}
+                    loading={busy === "handover"}
+                  />
+                </>
+              )}
+              {errorFor === "handover" ? <ErrorText>{error}</ErrorText> : null}
+            </View>
+          ) : null}
         </>
       ) : (
         <Body muted>Ti si djelatnik u objektu {b.name}. Postavke mijenja vlasnik.</Body>
       )}
 
-      {!errorFor || !["reservations", "profile", "location"].includes(errorFor) ? (
+      {!errorFor || !["reservations", "profile", "location", "handover"].includes(errorFor) ? (
         <ErrorText>{error}</ErrorText>
       ) : null}
 
@@ -543,8 +625,6 @@ const s = StyleSheet.create({
   block: { gap: space.m },
   member: { flexDirection: "row", alignItems: "center", gap: space.m },
   memberName: { flex: 1, fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
-  plan: { gap: 6 },
   branch: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
-  planOn: { borderColor: color.buttonText, borderWidth: 1 },
   memberRole: { fontFamily: fonts.body, fontSize: 13, color: color.textMuted },
 });

@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { ItemForm } from "@/components/ItemForm";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
+import { PlanPicker } from "@/components/PlanPicker";
 import {
   Body,
   Button,
@@ -20,21 +21,8 @@ import {
 import { useBusiness } from "@/lib/business";
 import { CATEGORIES } from "@/lib/categories";
 import { createItemType } from "@/lib/items";
+import { PRICING_NOTE } from "@/lib/plans";
 import { errorMessage, supabase } from "@/lib/supabase";
-
-const PLAN_CHOICES: { key: BusinessPlan; label: string; text: string }[] = [
-  {
-    key: "notebook",
-    label: "Bilježnica",
-    text: "Prodaja, rezervacije i pregled blagajne.",
-  },
-  {
-    key: "counter",
-    label: "Promet",
-    text: "Samo brojiš prodane ulaznice ili usluge, npr. aquapark ili masaža.",
-  },
-  { key: "map", label: "Samo karta", text: "Besplatno: lokacija, opis i QR kod, bez bilježnice." },
-];
 
 /** Plaža i najam po komadu idu u bilježnicu, ulaznice i usluge u brojanje. */
 function planFor(category: BusinessCategory): BusinessPlan {
@@ -149,22 +137,16 @@ export default function Carobnjak() {
               ))}
             </Row>
           </View>
-          <View>
-            <Label>Kako ćeš bilježiti</Label>
-            <Row>
-              {PLAN_CHOICES.map((p) => (
-                <Chip
-                  key={p.key}
-                  label={p.label}
-                  selected={plan === p.key}
-                  onPress={() => {
-                    setPlan(p.key);
-                    setPlanTouched(true);
-                  }}
-                />
-              ))}
-            </Row>
-            <Body muted>{PLAN_CHOICES.find((p) => p.key === plan)?.text}</Body>
+          <View style={{ gap: space.s }}>
+            <Label>Paket</Label>
+            <PlanPicker
+              value={plan}
+              onChange={(p) => {
+                setPlan(p);
+                setPlanTouched(true);
+              }}
+            />
+            <Body muted>{PRICING_NOTE}</Body>
           </View>
           <Field
             label="Mjesto"
