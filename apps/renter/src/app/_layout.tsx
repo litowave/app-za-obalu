@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { color } from "@/components/ui";
+import { AdminProvider } from "@/lib/admin";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { BusinessProvider, useBusiness } from "@/lib/business";
 import { SunProvider } from "@/lib/sun";
@@ -67,9 +68,11 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <AuthProvider>
         <BusinessProvider>
-          <SunProvider>
-            <Gate />
-          </SunProvider>
+          <AdminProvider>
+            <SunProvider>
+              <Gate />
+            </SunProvider>
+          </AdminProvider>
         </BusinessProvider>
       </AuthProvider>
     </SafeAreaProvider>

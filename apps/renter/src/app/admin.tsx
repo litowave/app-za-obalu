@@ -1,5 +1,5 @@
 import type { BusinessPlan } from "@obala/db";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
@@ -16,6 +16,7 @@ import {
   space,
   Title,
 } from "@/components/ui";
+import { useAdmin } from "@/lib/admin";
 import { useBusiness } from "@/lib/business";
 import { CATEGORIES } from "@/lib/categories";
 import { PLANS } from "@/lib/plans";
@@ -120,9 +121,16 @@ function parseDate(text: string): string | null | undefined {
 }
 
 /** Administracija Lita: odobravanje objekata za kartu i upis plaćenih sezona. */
+/** Samostalni ekran, za administratora bez vlastitog objekta. */
 export default function Admin() {
+  return <AdminView />;
+}
+
+/** Administracija; u donjem izborniku (inTab) bez gumba Natrag. */
+export function AdminView({ inTab = false }: { inTab?: boolean }) {
   const router = useRouter();
   const { memberships } = useBusiness();
+  const { refresh: refreshCount } = useAdmin();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [list, setList] = useState<AdminBusiness[]>([]);
   const [query, setQuery] = useState("");
@@ -176,6 +184,13 @@ export default function Admin() {
     void load();
   }, [load]);
 
+  // U kartici se popis osvježi svaki put kad se otvori.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
   const pending = list.filter((b) => b.is_published && !b.approved_at);
   const others = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -193,6 +208,7 @@ export default function Admin() {
     setBusy(null);
     if (e) setError(errorMessage(e));
     await load();
+    await refreshCount();
   }
 
   function savePaid(b: AdminBusiness) {
@@ -223,9 +239,11 @@ export default function Admin() {
 
   return (
     <Screen>
-      <Row>
-        <Button title="Natrag" kind="text" onPress={back} />
-      </Row>
+      {!inTab ? (
+        <Row>
+          <Button title="Natrag" kind="text" onPress={back} />
+        </Row>
+      ) : null}
       <Title>Administracija</Title>
       <ErrorText>{error}</ErrorText>
 
