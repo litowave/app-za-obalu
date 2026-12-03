@@ -1,9 +1,9 @@
 import { centsToInput, parseClock, parseEurToCents, shortClock } from "@obala/core";
 import type { ItemTypeSlot } from "@obala/db";
-import { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { errorMessage, supabase } from "@/lib/supabase";
-import { Body, Button, Card, Chip, ErrorText, Field, Row, space } from "./ui";
+import { Body, Button, Card, Chip, color, ErrorText, Field, fonts, Row, space } from "./ui";
 
 interface SlotDraft {
   id: string | null;
@@ -13,6 +13,8 @@ interface SlotDraft {
   to: string;
   price: string;
   reservable: boolean;
+  /** Otvoren obrazac; spremljeni dio dana prikazuje se kao sažeta stavka. */
+  editing: boolean;
 }
 
 function toDraft(s: ItemTypeSlot): SlotDraft {
@@ -24,6 +26,7 @@ function toDraft(s: ItemTypeSlot): SlotDraft {
     to: shortClock(s.ends_at) || "15:00",
     price: centsToInput(s.price_cents),
     reservable: s.reservable,
+    editing: false,
   };
 }
 
@@ -45,6 +48,9 @@ export function SlotsEditor({
   const [drafts, setDrafts] = useState<SlotDraft[]>([]);
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [savedName, setSavedName] = useState<string | null>(null);
+  // Zadnje spremljeno stanje, za Odustani.
+  const saved = useRef<SlotDraft[]>([]);
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -53,7 +59,8 @@ export function SlotsEditor({
       .eq("item_type_id", itemTypeId)
       .is("archived_at", null)
       .order("sort_order");
-    setDrafts((data ?? []).map(toDraft));
+    saved.current = (data ?? []).map(toDraft);
+    setDrafts(saved.current);
   }, [itemTypeId]);
 
   useEffect(() => {
@@ -93,7 +100,12 @@ export function SlotsEditor({
         });
     setBusy(null);
     if (e) return setError(errorMessage(e));
+    // Spremljeni obrazac se zatvori, ostali otvoreni ostaju kakvi jesu.
+    const open = drafts.filter((x, j) => j !== i && x.editing);
     await load();
+    if (open.some((x) => !x.id)) setDrafts((list) => [...list, ...open.filter((x) => !x.id)]);
+    setSavedName(row.name);
+    setTimeout(() => setSavedName(null), 3000);
     onChanged?.();
   }
 
@@ -118,79 +130,108 @@ export function SlotsEditor({
       {drafts.length === 0 ? (
         <Body muted>Prodaje se samo cijeli dan. Dodaj dijelove dana ako ih prodaješ odvojeno.</Body>
       ) : null}
-      {drafts.map((d, i) => (
-        <Card key={d.id ?? `novi-${i}`} style={{ gap: space.m }}>
-          <Field
-            label="Naziv"
-            value={d.name}
-            onChangeText={(name) => patch(i, { name })}
-            placeholder="npr. 1. polovica"
-            editable={editable}
-          />
-          <Row gap={space.m}>
-            <View style={{ flex: 1, minWidth: 90 }}>
-              <Field
-                label="Od (sat)"
-                value={d.from}
-                onChangeText={(from) => patch(i, { from })}
-                keyboardType="numbers-and-punctuation"
-                editable={editable}
-              />
-            </View>
-            {!d.toSunset ? (
+      {savedName ? <Body>Spremljeno: {savedName}</Body> : null}
+      {drafts.map((d, i) =>
+        !d.editing ? (
+          <Card key={d.id ?? `novi-${i}`} style={{ gap: space.s }}>
+            <Text style={st.name}>{d.name}</Text>
+            <Body muted>
+              {[
+                `${d.from} do ${d.toSunset ? "zalaska sunca" : d.to}`,
+                d.price.trim() ? `${d.price} €` : "cijena kao predmet",
+                d.reservable ? "može se rezervirati" : "samo na licu mjesta",
+              ].join(" · ")}
+            </Body>
+            {editable ? (
+              <Row>
+                <Button title="Uredi" kind="text" onPress={() => patch(i, { editing: true })} />
+              </Row>
+            ) : null}
+          </Card>
+        ) : (
+          <Card key={d.id ?? `novi-${i}`} style={{ gap: space.m }}>
+            <Field
+              label="Naziv"
+              value={d.name}
+              onChangeText={(name) => patch(i, { name })}
+              placeholder="npr. 1. polovica"
+              editable={editable}
+            />
+            <Row gap={space.m}>
               <View style={{ flex: 1, minWidth: 90 }}>
                 <Field
-                  label="Do (sat)"
-                  value={d.to}
-                  onChangeText={(to) => patch(i, { to })}
+                  label="Od (sat)"
+                  value={d.from}
+                  onChangeText={(from) => patch(i, { from })}
                   keyboardType="numbers-and-punctuation"
                   editable={editable}
                 />
               </View>
-            ) : null}
-            <View style={{ flex: 1, minWidth: 90 }}>
-              <Field
-                label="Cijena (€)"
-                value={d.price}
-                onChangeText={(price) => patch(i, { price })}
-                keyboardType="decimal-pad"
-                placeholder="kao predmet"
-                editable={editable}
-              />
-            </View>
-          </Row>
-          <Row>
-            <Chip
-              label="Do sata"
-              selected={!d.toSunset}
-              onPress={() => editable && patch(i, { toSunset: false })}
-            />
-            <Chip
-              label="Do zalaska sunca"
-              selected={d.toSunset}
-              onPress={() => editable && patch(i, { toSunset: true })}
-            />
-          </Row>
-          <Row>
-            <Chip
-              label="Može se rezervirati"
-              selected={d.reservable}
-              onPress={() => editable && patch(i, { reservable: true })}
-            />
-            <Chip
-              label="Samo na licu mjesta"
-              selected={!d.reservable}
-              onPress={() => editable && patch(i, { reservable: false })}
-            />
-          </Row>
-          {editable ? (
-            <Row>
-              <Button title="Spremi" onPress={() => void save(i)} loading={busy === i} />
-              <Button title="Ukloni" kind="text" onPress={() => void remove(i)} />
+              {!d.toSunset ? (
+                <View style={{ flex: 1, minWidth: 90 }}>
+                  <Field
+                    label="Do (sat)"
+                    value={d.to}
+                    onChangeText={(to) => patch(i, { to })}
+                    keyboardType="numbers-and-punctuation"
+                    editable={editable}
+                  />
+                </View>
+              ) : null}
+              <View style={{ flex: 1, minWidth: 90 }}>
+                <Field
+                  label="Cijena (€)"
+                  value={d.price}
+                  onChangeText={(price) => patch(i, { price })}
+                  keyboardType="decimal-pad"
+                  placeholder="kao predmet"
+                  editable={editable}
+                />
+              </View>
             </Row>
-          ) : null}
-        </Card>
-      ))}
+            <Row>
+              <Chip
+                label="Do sata"
+                selected={!d.toSunset}
+                onPress={() => editable && patch(i, { toSunset: false })}
+              />
+              <Chip
+                label="Do zalaska sunca"
+                selected={d.toSunset}
+                onPress={() => editable && patch(i, { toSunset: true })}
+              />
+            </Row>
+            <Row>
+              <Chip
+                label="Može se rezervirati"
+                selected={d.reservable}
+                onPress={() => editable && patch(i, { reservable: true })}
+              />
+              <Chip
+                label="Samo na licu mjesta"
+                selected={!d.reservable}
+                onPress={() => editable && patch(i, { reservable: false })}
+              />
+            </Row>
+            {editable ? (
+              <Row>
+                <Button title="Spremi" onPress={() => void save(i)} loading={busy === i} />
+                {d.id ? (
+                  <Button
+                    title="Odustani"
+                    kind="text"
+                    onPress={() => {
+                      const orig = saved.current.find((x) => x.id === d.id);
+                      if (orig) setDrafts((list) => list.map((x, j) => (j === i ? orig : x)));
+                    }}
+                  />
+                ) : null}
+                <Button title="Ukloni" kind="text" onPress={() => void remove(i)} />
+              </Row>
+            ) : null}
+          </Card>
+        ),
+      )}
       <ErrorText>{error}</ErrorText>
       {editable ? (
         <Button
@@ -207,6 +248,7 @@ export function SlotsEditor({
                 to: "15:00",
                 price: "",
                 reservable: true,
+                editing: true,
               },
             ])
           }
@@ -219,3 +261,7 @@ export function SlotsEditor({
     </View>
   );
 }
+
+const st = StyleSheet.create({
+  name: { fontFamily: fonts.bodyStrong, fontSize: 16, color: color.text },
+});
