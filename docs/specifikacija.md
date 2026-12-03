@@ -360,20 +360,22 @@ Predlažem da PR #1 ostane kostur kakav jest, a ove promjene idu u prvi sljedeć
 | Ožujak 2027. | Faza 3: rezervacije, push obavijesti, automatsko poništavanje. | |
 | Travanj 2027. | Faza 4: turistički dio (QR ulaz, karta, stranica objekta, rezervacija). Tisak prvih QR pločica. | |
 | Travanj i svibanj 2027. | Faza 5: izvještaji u aplikaciji i web panel, sažetak sezone, izvoz. | |
-| Od lipnja 2027. | Pilot s Primošten Cabanom i prvim plaćenim korisnicima. Administracija (odobravanje, QR kodovi) za početak ide ručno kroz Supabase. | |
+| Od lipnja 2027. | Pilot s Primošten Cabanom i prvim plaćenim korisnicima. Odobravanje objekata i upis plaćenih sezona su u aplikaciji (Postavke > Administracija); QR kodovi za početak ručno. | |
 
 Datumi su okvirni i ovise o tome koliko vremena imaš za pregled i testiranje.
 
 ### 9.2 Poslovni model
 
 - Zima 2026./2027.: besplatno testiranje kroz demo i s nekoliko poznatih iznajmljivača.
-- Prva sezona, tri paketa po poslovnici (odluka 28. 11. 2026., cijene još nisu određene):
+- Tri paketa po poslovnici (odluka 28. 11. 2026., cijene 3. 12. 2026.). Prva sezona (2027.) je upola cijene, a objekti u Primoštenu i Žaboriću imaju je besplatno (administrator upisuje "plaćeno do").
 
-| Paket | Što dobiva | Cijena |
-|---|---|---|
-| Samo karta | Lokacija, opis i QR kod na karti za turiste | besplatno |
-| Promet | Brojanje prodanih ulaznica i usluga, blagajna, gužva iz prodaje, izvještaj sezone (prihod, najveća gužva) | jeftiniji, po sezoni |
-| Bilježnica | Mreža predmeta, rezervacije, obavijesti, sve iz paketa Promet | puni, po sezoni |
+| Paket | Što dobiva | Cijena po sezoni | Sezona 2027. |
+|---|---|---|---|
+| Karta | Lokacija, opis i QR kod na karti za turiste | besplatno | besplatno |
+| Promet | Brojanje prodanih ulaznica i usluga, blagajna, gužva iz prodaje, izvještaj sezone (prihod, najveća gužva) | 49 € | 25 € |
+| Bilježnica | Mreža predmeta, rezervacije, obavijesti, sve iz paketa Promet | 99 € do 50 predmeta, 149 € iznad | 49 € / 75 € |
+
+- Svaka dodatna poslovnica plaća pola cijene. Cijene su u aplikaciji na jednom mjestu (`apps/renter/src/lib/plans.ts`).
 
 - Naplata ide izvan aplikacije (račun obrta Lito), a u bazi se bilježi samo paket i do kada vrijedi. Plaćanje u aplikaciji se ne gradi. Dok naplata nije uključena, sve radi besplatno. Kad pretplata istekne, objekt ostaje na karti, a vlasnik i dalje vidi svoje podatke.
 - Kasnije: dodatno isticanje na karti za turiste uz doplatu po sezoni.
@@ -413,6 +415,7 @@ Datumi su okvirni i ovise o tome koliko vremena imaš za pregled i testiranje.
 | Domena | `litowave.hr` i `litowave.com` već postoje; QR kodovi vode na `litowave.hr/q/{kod}`. |
 | Aplikacija za iznajmljivače | Web aplikacija na `app.litowave.hr` koja se dodaje na početni zaslon, bez App Storea i Google Playa. Obavijesti preko web pusha, rad bez signala ostaje (odluka 28. 11. 2026.). |
 | Poslovni model | Zimsko testiranje, zatim paketi po sezoni (vidi 9.2), dugoročno integracija s POS-om. |
+| Unos objekta | Iznajmljivač se registrira i unese objekt sam, ili ga unese Lito i u Postavkama > Predaja vlasniku preda na e-mail iznajmljivača. Prvom prijavom tim e-mailom objekt postaje njegov (odluka 3. 12. 2026.). |
 | Poslovnice i paketi | Više poslovnica po računu. Karta i QR besplatni, brojanje prometa jeftiniji paket, bilježnica puni paket, isticanje na karti kasnije uz doplatu. Plaćanje se ne gradi (odluka 28. 11. 2026.). |
 
 ### 10.2 Ime i domena

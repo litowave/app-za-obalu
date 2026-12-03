@@ -24,7 +24,8 @@ function Gate() {
     if (!session) {
       if (first !== "prijava") router.replace("/prijava");
     } else if (memberships.length === 0) {
-      if (first !== "carobnjak") router.replace("/carobnjak");
+      // Administrator bez vlastitog objekta (sve je predao) i dalje otvara administraciju.
+      if (first !== "carobnjak" && first !== "admin") router.replace("/carobnjak");
     } else if (first === "prijava") {
       // Čarobnjak ostaje otvoren i kad objekt već postoji: tako se dodaje nova poslovnica.
       router.replace("/");
@@ -42,6 +43,7 @@ function Gate() {
         <Stack.Screen name="prijava" />
         <Stack.Screen name="carobnjak" />
         <Stack.Screen name="radni-dan" />
+        <Stack.Screen name="admin" />
       </Stack>
       {busy ? (
         <View
