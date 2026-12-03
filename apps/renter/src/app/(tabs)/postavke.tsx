@@ -1,4 +1,4 @@
-import type { Business, BusinessCategory } from "@obala/db";
+import type { Business, BusinessCategory, MemberRole } from "@obala/db";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -37,9 +37,16 @@ import { errorMessage, supabase } from "@/lib/supabase";
 
 interface Member {
   user_id: string;
-  role: "owner" | "staff";
-  profile: { full_name: string | null } | null;
+  role: MemberRole;
+  full_name: string | null;
+  email: string | null;
 }
+
+const ROLE_LABELS: Record<MemberRole, string> = {
+  owner: "vlasnik",
+  manager: "voditelj",
+  staff: "djelatnik",
+};
 
 const FIELD_LABELS: Record<string, string> = {
   name: "naziv",
@@ -68,7 +75,7 @@ interface Invite {
   id: string;
   email: string;
   accepted_at: string | null;
-  role: "owner" | "staff";
+  role: MemberRole;
 }
 
 function publicationStatus(b: Business): string {
@@ -90,7 +97,7 @@ function paidText(b: Business): string {
 
 export default function Postavke() {
   const { session, isAnonymous } = useAuth();
-  const { active, memberships, setActive, isOwner, refresh } = useBusiness();
+  const { active, memberships, setActive, isOwner, canManage, refresh } = useBusiness();
   const router = useRouter();
   const b = active?.business;
   const [form, setForm] = useState({
@@ -114,6 +121,7 @@ export default function Postavke() {
   const [members, setMembers] = useState<Member[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"staff" | "manager">("staff");
   const [handover, setHandover] = useState<Invite | null>(null);
   const [handoverEmail, setHandoverEmail] = useState("");
   const [handoverConfirm, setHandoverConfirm] = useState(false);
@@ -170,24 +178,21 @@ export default function Postavke() {
   }, [b, pending]);
 
   const loadTeam = useCallback(async () => {
-    if (!b || !isOwner) return;
+    if (!b || !canManage) return;
     const [m, i] = await Promise.all([
-      supabase
-        .from("business_members")
-        .select("user_id, role, profile:profiles(full_name)")
-        .eq("business_id", b.id),
+      supabase.rpc("team_members", { p_business_id: b.id }),
       supabase
         .from("business_invites")
         .select("id, email, accepted_at, role")
         .eq("business_id", b.id)
         .is("accepted_at", null),
     ]);
-    if (m.data) setMembers(m.data as unknown as Member[]);
+    if (m.data) setMembers(m.data);
     if (i.data) {
-      setInvites(i.data.filter((x) => x.role === "staff"));
+      setInvites(i.data.filter((x) => x.role !== "owner"));
       setHandover(i.data.find((x) => x.role === "owner") ?? null);
     }
-  }, [b, isOwner]);
+  }, [b, canManage]);
 
   useEffect(() => {
     void loadTeam();
@@ -323,15 +328,30 @@ export default function Postavke() {
     setBusy("invite");
     setError(null);
     setErrorFor(null);
-    const { error: e } = await supabase
-      .from("business_invites")
-      .insert({ business_id: b.id, email: inviteEmail.trim().toLowerCase() });
+    const { error: e } = await supabase.from("business_invites").insert({
+      business_id: b.id,
+      email: inviteEmail.trim().toLowerCase(),
+      role: isOwner ? inviteRole : "staff",
+    });
     setBusy(null);
     if (e) {
       setError(e.code === "23505" ? "Taj e-mail je već pozvan." : errorMessage(e));
       return;
     }
     setInviteEmail("");
+    setInviteRole("staff");
+    await loadTeam();
+  }
+
+  async function setMemberRole(userId: string, role: "staff" | "manager") {
+    if (!b) return;
+    const { error: e } = await supabase
+      .from("business_members")
+      .update({ role })
+      .eq("business_id", b.id)
+      .eq("user_id", userId);
+    setErrorFor(null);
+    if (e) setError(errorMessage(e));
     await loadTeam();
   }
 
@@ -687,7 +707,11 @@ export default function Postavke() {
             ) : null}
             {errorFor === "publish" ? <ErrorText>{error}</ErrorText> : null}
           </View>
+        </>
+      ) : null}
 
+      {canManage ? (
+        <>
           <View style={s.block}>
             <SectionHeading>Rezervacije</SectionHeading>
             <Body muted>
@@ -731,31 +755,74 @@ export default function Postavke() {
               Djelatnik bilježi prodaju i rezervacije i vidi današnji promet za blagajnu. Ne vidi
               prošle dane ni izvještaje i ne mijenja cijene.
             </Body>
-            {members.map((m) => (
-              <Card key={m.user_id} style={s.member}>
-                <Text style={s.memberName}>
-                  {m.profile?.full_name || (m.user_id === session?.user.id ? "Ti" : "Djelatnik")}
-                </Text>
-                <Text style={s.memberRole}>{m.role === "owner" ? "vlasnik" : "djelatnik"}</Text>
-                {m.role === "staff" ? (
-                  <Button title="Makni" kind="text" onPress={() => void removeMember(m.user_id)} />
-                ) : null}
-              </Card>
-            ))}
+            <Body muted>
+              Voditelj uz to vidi sve izvještaje, uređuje predmete, cijene i rezervacije te dodaje
+              djelatnike. Ne mijenja profil objekta, podatke o obrtu ni paket.
+            </Body>
+            {members.map((m) => {
+              const self = m.user_id === session?.user.id;
+              const canRemove = !self && m.role !== "owner" && (isOwner || m.role === "staff");
+              return (
+                <Card key={m.user_id} style={s.teamCard}>
+                  <View style={s.member}>
+                    <Text style={s.memberName}>
+                      {self ? "Ti" : m.full_name || m.email || "Bez imena"}
+                    </Text>
+                    <Text style={s.memberRole}>{ROLE_LABELS[m.role]}</Text>
+                  </View>
+                  {(isOwner && m.role !== "owner") || canRemove ? (
+                    <Row gap={space.m}>
+                      {isOwner && m.role !== "owner" ? (
+                        <Button
+                          title={m.role === "staff" ? "Postavi za voditelja" : "Vrati u djelatnike"}
+                          kind="text"
+                          onPress={() =>
+                            void setMemberRole(m.user_id, m.role === "staff" ? "manager" : "staff")
+                          }
+                        />
+                      ) : null}
+                      {canRemove ? (
+                        <Button
+                          title="Makni"
+                          kind="text"
+                          onPress={() => void removeMember(m.user_id)}
+                        />
+                      ) : null}
+                    </Row>
+                  ) : null}
+                </Card>
+              );
+            })}
             {invites.map((i) => (
               <Body key={i.id} muted>
-                Pozvan: {i.email} (čeka prvu prijavu)
+                Pozvan{i.role === "manager" ? " voditelj" : ""}: {i.email} (čeka prvu prijavu)
               </Body>
             ))}
             {!b.is_demo ? (
               <>
+                {isOwner ? (
+                  <Row>
+                    <Chip
+                      label="Djelatnik"
+                      selected={inviteRole === "staff"}
+                      onPress={() => setInviteRole("staff")}
+                    />
+                    <Chip
+                      label="Voditelj"
+                      selected={inviteRole === "manager"}
+                      onPress={() => setInviteRole("manager")}
+                    />
+                  </Row>
+                ) : null}
                 <Field
-                  label="E-mail djelatnika"
+                  label={
+                    inviteRole === "manager" && isOwner ? "E-mail voditelja" : "E-mail djelatnika"
+                  }
                   value={inviteEmail}
                   onChangeText={setInviteEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  hint="Djelatnik otvori app.litowave.hr i registrira se s tim e-mailom. Odmah vidi ovaj objekt."
+                  hint="Otvori app.litowave.hr i registrira se s tim e-mailom. Odmah vidi ovaj objekt."
                 />
                 <Button
                   title="Pozovi"
@@ -806,9 +873,17 @@ export default function Postavke() {
             </View>
           ) : null}
         </>
-      ) : (
+      ) : null}
+
+      {canManage && !isOwner ? (
+        <Body muted>
+          Ti si voditelj u objektu {b.name}. Profil objekta, lokaciju, podatke o obrtu i paket
+          mijenja vlasnik.
+        </Body>
+      ) : null}
+      {!canManage ? (
         <Body muted>Ti si djelatnik u objektu {b.name}. Postavke mijenja vlasnik.</Body>
-      )}
+      ) : null}
 
       {!errorFor ||
       !["reservations", "profile", "location", "handover", "company", "publish"].includes(
@@ -864,6 +939,7 @@ const s = StyleSheet.create({
   block: { gap: space.m },
   pending: { gap: 6, borderColor: color.buttonText, borderWidth: 1 },
   member: { flexDirection: "row", alignItems: "center", gap: space.m },
+  teamCard: { gap: space.xs },
   memberName: { flex: 1, fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
   branch: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
   memberRole: { fontFamily: fonts.body, fontSize: 13, color: color.textMuted },

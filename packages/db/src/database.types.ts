@@ -1192,7 +1192,17 @@ export type Database = {
       is_business_listed: { Args: { p_business_id: string }; Returns: boolean };
       is_business_member: { Args: { p_business_id: string }; Returns: boolean };
       is_business_owner: { Args: { p_business_id: string }; Returns: boolean };
+      is_business_manager: { Args: { p_business_id: string }; Returns: boolean };
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      team_members: {
+        Args: { p_business_id: string };
+        Returns: {
+          user_id: string;
+          role: Database["public"]["Enums"]["member_role"];
+          full_name: string | null;
+          email: string | null;
+        }[];
+      };
       local_midnight: { Args: { d: string }; Returns: string };
       map_businesses: {
         Args: {
@@ -1455,7 +1465,7 @@ export type Database = {
       crowd_level: "no_data" | "empty" | "few" | "moderate" | "busy" | "full";
       item_tracking: "units" | "count";
       label_style: "number" | "letter";
-      member_role: "owner" | "staff";
+      member_role: "owner" | "manager" | "staff";
       payment_method: "cash" | "card";
       price_unit: "day" | "half_day" | "hour" | "session";
       qr_kind: "accommodation" | "public_place";
@@ -1591,7 +1601,7 @@ export const Constants = {
       crowd_level: ["no_data", "empty", "few", "moderate", "busy", "full"],
       item_tracking: ["units", "count"],
       label_style: ["number", "letter"],
-      member_role: ["owner", "staff"],
+      member_role: ["owner", "manager", "staff"],
       payment_method: ["cash", "card"],
       price_unit: ["day", "half_day", "hour", "session"],
       qr_kind: ["accommodation", "public_place"],

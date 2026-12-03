@@ -24,7 +24,8 @@ Plaćanja u aplikaciji nema. Gost plaća na licu mjesta, a aplikacija bilježi c
 | Uloga | Tko je to | Što radi |
 |---|---|---|
 | Turist | Gost na odmoru | Gleda kartu i objekte, rezervira gdje je moguće. Nema račun. |
-| Vlasnik objekta | Iznajmljivač | Uređuje objekt i ponudu, bilježi prodaju, poziva djelatnike, uključuje rezervacije. **Jedini vidi prihode i financijske izvještaje.** |
+| Vlasnik objekta | Iznajmljivač | Uređuje objekt i ponudu, bilježi prodaju, poziva djelatnike, uključuje rezervacije. Jedini mijenja profil objekta, lokaciju, podatke o obrtu, paket i objavu na karti, dodjeljuje ulogu voditelja i predaje objekt. |
+| Voditelj | Poslovođa kojeg postavi vlasnik | Vidi sve izvještaje i prihode, uređuje predmete, cijene, rezervacije i pravila rezervacija, poziva i miče djelatnike. Ne mijenja profil objekta, lokaciju, podatke o obrtu ni paket, ne briše ni ne predaje objekt i ne miče vlasnika ni drugog voditelja. (Odluka 3. 12. 2026.) |
 | Djelatnik | Osoba na plaži ili na pultu | Bilježi prodaju, plaćanje i rezervacije. Vidi cjenik, ali ne vidi prihode, zbrojeve ni izvještaje. |
 | Partner smještaj | Vlasnik apartmana ili hotel | Dobiva QR pločicu ili naljepnicu za svoj smještaj. U prvoj verziji nema svoj pristup aplikaciji. |
 | Administrator | Ti (Lito) | Odobrava objekte prije objave na karti, izdaje i bilježi QR kodove, vodi pretplate, vidi ukupnu statistiku. |
@@ -167,10 +168,10 @@ Nova verzija stiže sama: pri sljedećem otvaranju s vezom aplikacija učita nov
 
 **I5. Izvještaji** (samo vlasnik, vidi poglavlje 5)
 
-**I6. Postavke objekta** (samo vlasnik)
+**I6. Postavke objekta** (vlasnik; voditelj samo rezervacije i tim)
 - Profil: opis, fotografije, adresa, telefon, web, radno vrijeme, datumi sezone.
 - Rezervacije: uključi ili isključi, zadani rok dolaska, zadano razdoblje za rezervacije (kada se otvaraju i kada zatvaraju), napomena za gosta. Rok, razdoblje i dodjela mjesta mogu se zatim promijeniti po vrsti predmeta.
-- Tim: pozivnica djelatniku na e-mail.
+- Tim: pozivnica djelatniku ili voditelju na e-mail. Vlasnik člana može postaviti za voditelja ili vratiti u djelatnike.
 - Objava na karti: zahtjev za objavu. Objekt se pojavljuje turistima nakon odobrenja administratora.
 - Pretplata: do kada vrijedi.
 
@@ -242,10 +243,10 @@ U aplikaciji (prilagođeno tabletu) i u **web panelu za vlasnike**, već u prvoj
 9. Turist može otkazati sam preko poveznice do roka dolaska. Iznajmljivač može otkazati uvijek.
 
 ### 6.3 Prava pristupa
-1. Izvještaje (prošli dani, mjeseci, sezona), cijene u cjeniku, postavke i tim vidi i mijenja samo vlasnik.
+1. Izvještaje (prošli dani, mjeseci, sezona), cijene u cjeniku, pravila rezervacija i djelatnike vide i mijenjaju vlasnik i voditelj. Ostale postavke objekta, podatke o obrtu, paket i voditelje mijenja samo vlasnik.
 2. Djelatnik bilježi prodaju, plaćanje i rezervacije. Cijena iz cjenika upisuje se sama, a djelatnik je ne mijenja.
 3. Djelatnik vidi promet današnjeg radnog dana i zatvara dan s brojanjem gotovine, da provjeri blagajnu. Prošle dane ne vidi. (Odluka 28. 11. 2026.)
-4. Ovo se provodi u bazi (pravila pristupa i izvještajni pogledi samo za vlasnika), ne samo skrivanjem u aplikaciji.
+4. Ovo se provodi u bazi (pravila pristupa i izvještajni pogledi samo za vlasnika i voditelja), ne samo skrivanjem u aplikaciji.
 
 ### 6.4 Objava i privatnost
 1. Objekt se na karti pojavljuje tek kad ga administrator odobri. Tako sprječavamo lažne i duplicirane objekte. Mjesto na karti je besplatno i ne ovisi o pretplati (odluka 28. 11. 2026.).
@@ -269,7 +270,7 @@ U aplikaciji (prilagođeno tabletu) i u **web panelu za vlasnike**, već u prvoj
 | Tablica | Sadržaj |
 |---|---|
 | `businesses` | Objekt: naziv, kategorija, lokacija, objavljen ili ne, postavke rezervacija (uključeno, rok dolaska, napomena). |
-| `business_members` | Tko radi u objektu i s kojom ulogom (vlasnik, djelatnik). |
+| `business_members` | Tko radi u objektu i s kojom ulogom (vlasnik, voditelj, djelatnik). |
 | `item_types` | Vrsta predmeta: naziv, način numeriranja, prefiks, cijena, jedinica cijene, može li se rezervirati. |
 | `units` | Pojedinačna jedinica s pozicijom i oznakom koja se može preimenovati. |
 | `bookings` | Rezervacija ili prodaja jedne jedinice za dan ili vremenski raspon, sa statusom (rezervirano, prodano, otkazano, isteklo) i izvorom. |
