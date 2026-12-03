@@ -9,8 +9,8 @@
  * Tajne: ANTHROPIC_API_KEY. SUPABASE_URL, SUPABASE_ANON_KEY i SUPABASE_SERVICE_ROLE_KEY daje Supabase.
  */
 
-import Anthropic from "npm:@anthropic-ai/sdk@1.10.0";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk@1.10.0";
 
 const MODEL = "claude-opus-5-5";
 const LOCALES = ["en", "de", "it"] as const;
@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json(405, { error: "POST" });
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return json(503, { error: "Prijevod još nije uključen (nedostaje ključ za Claude API)." });
+  if (!apiKey)
+    return json(503, { error: "Prijevod još nije uključen (nedostaje ključ za Claude API)." });
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
   const asUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
@@ -92,8 +93,16 @@ Deno.serve(async (req) => {
   // Javni tekstovi objekta.
   const [biz, types, slots] = await Promise.all([
     admin.from("businesses").select("description, reservation_note").eq("id", businessId).single(),
-    admin.from("item_types").select("name, description").eq("business_id", businessId).is("archived_at", null),
-    admin.from("item_type_slots").select("name").eq("business_id", businessId).is("archived_at", null),
+    admin
+      .from("item_types")
+      .select("name, description")
+      .eq("business_id", businessId)
+      .is("archived_at", null),
+    admin
+      .from("item_type_slots")
+      .select("name")
+      .eq("business_id", businessId)
+      .is("archived_at", null),
   ]);
   const texts = new Set<string>();
   const add = (s: string | null | undefined) => {
@@ -110,7 +119,10 @@ Deno.serve(async (req) => {
   if (texts.size === 0) return json(200, { translated: 0 });
 
   const all = [...texts];
-  const { data: have } = await admin.from("text_translations").select("source, locale").in("source", all);
+  const { data: have } = await admin
+    .from("text_translations")
+    .select("source, locale")
+    .in("source", all);
   const done = new Map<string, number>();
   for (const r of have ?? []) done.set(r.source, (done.get(r.source) ?? 0) + 1);
   const missing = all.filter((s) => (done.get(s) ?? 0) < LOCALES.length).slice(0, MAX_TEXTS);

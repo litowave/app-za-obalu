@@ -12,8 +12,8 @@
  * SUPABASE_URL, SUPABASE_ANON_KEY i SUPABASE_SERVICE_ROLE_KEY Supabase daje sam.
  */
 
-import Anthropic from "npm:@anthropic-ai/sdk@1.10.0";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import Anthropic from "npm:@anthropic-ai/sdk@1.10.0";
 
 const MODEL = "claude-opus-5-5";
 const PAGES_PER_DAY = 300;
@@ -80,7 +80,9 @@ Deno.serve(async (req) => {
 
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) {
-    return json(503, { error: "Čitanje slika još nije uključeno (nedostaje ključ za Claude API)." });
+    return json(503, {
+      error: "Čitanje slika još nije uključeno (nedostaje ključ za Claude API).",
+    });
   }
 
   const auth = req.headers.get("Authorization") ?? "";
@@ -178,7 +180,7 @@ Deno.serve(async (req) => {
     return json(422, { error: "Ova se slika ne može pročitati." });
   }
   const text = response.content.find((b) => b.type === "text");
-  if (!text || text.type !== "text") return json(502, { error: "Prazan odgovor" });
+  if (text?.type !== "text") return json(502, { error: "Prazan odgovor" });
   try {
     const parsed = JSON.parse(text.text);
     return json(200, {
