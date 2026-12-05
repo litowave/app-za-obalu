@@ -4,9 +4,9 @@ import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { color } from "@/components/ui";
+import { Button, color, fonts } from "@/components/ui";
 import { AdminProvider } from "@/lib/admin";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { BusinessProvider, useBusiness } from "@/lib/business";
@@ -15,13 +15,13 @@ import { SunProvider } from "@/lib/sun";
 /** Bez prijave → prijava; prijavljen bez objekta → čarobnjak; inače bilježnica (ili nova poslovnica). */
 function Gate() {
   const { session, loading: authLoading } = useAuth();
-  const { memberships, loading } = useBusiness();
+  const { memberships, loading, failed, refresh } = useBusiness();
   const segments = useSegments();
   const router = useRouter();
   const first = segments[0] as string | undefined;
 
   useEffect(() => {
-    if (authLoading || (session && loading)) return;
+    if (authLoading || (session && (loading || failed))) return;
     if (!session) {
       if (first !== "prijava" && first !== "uvjeti" && first !== "privatnost")
         router.replace("/prijava");
@@ -32,7 +32,7 @@ function Gate() {
       // Čarobnjak ostaje otvoren i kad objekt već postoji: tako se dodaje nova poslovnica.
       router.replace("/");
     }
-  }, [authLoading, loading, session, memberships.length, first, router]);
+  }, [authLoading, loading, failed, session, memberships.length, first, router]);
 
   // Navigacija mora ostati montirana i dok se učitava, inače se aplikacija ispočetka montira.
   const busy = authLoading || (session && loading);
@@ -51,6 +51,27 @@ function Gate() {
         <Stack.Screen name="uvjeti" />
         <Stack.Screen name="privatnost" />
       </Stack>
+      {session && !busy && failed && memberships.length === 0 ? (
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 16,
+              padding: 24,
+              backgroundColor: color.background,
+            },
+          ]}
+        >
+          <Text
+            style={{ fontFamily: fonts.body, fontSize: 16, color: color.text, textAlign: "center" }}
+          >
+            Tvoji objekti se nisu učitali. Provjeri vezu i pokušaj ponovno.
+          </Text>
+          <Button title="Pokušaj ponovno" onPress={() => void refresh()} />
+        </View>
+      ) : null}
       {busy ? (
         <View
           style={[
