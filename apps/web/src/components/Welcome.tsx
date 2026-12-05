@@ -102,6 +102,10 @@ export async function Welcome({ placeName, center, path }: Props) {
         {t("home.openMap")}
       </Link>
       <p className="footnote">{t("home.footnote")}</p>
+      <p className="footnote legal-links">
+        <Link href="/uvjeti">{t("legal.terms")}</Link> ·{" "}
+        <Link href="/privatnost">{t("legal.privacy")}</Link>
+      </p>
     </main>
   );
 }

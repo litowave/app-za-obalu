@@ -862,3 +862,22 @@ a.lito-btn {
 .save {
   margin-top: 16px;
 }
+
+/* ---------- Uvjeti i privatnost ---------- */
+
+.legal h2 {
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+}
+.legal p {
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.legal-links a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.small {
+  font-size: 0.8rem;
+}

@@ -168,9 +168,7 @@ export default function Carobnjak() {
             label="Naziv"
             value={name}
             onChangeText={setName}
-            placeholder={
-              isNewBranch ? "npr. Primošten Cabana, plaža Raduča" : "npr. Primošten Cabana"
-            }
+            placeholder={isNewBranch ? "npr. Primošten Cabana, Raduča" : "npr. Primošten Cabana"}
           />
           <CategoryPicker
             value={category}

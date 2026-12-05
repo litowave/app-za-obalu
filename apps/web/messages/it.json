@@ -144,5 +144,12 @@
     "calendar": "Aggiungi al calendario",
     "notFound": "Prenotazione non trovata. Controllate il link.",
     "cancelFailed": "Questa prenotazione non può più essere annullata."
+  },
+  "legal": {
+    "terms": "Condizioni d'uso",
+    "privacy": "Privacy",
+    "accept": "Inviando la prenotazione accettate le {terms} e l'{privacy}.",
+    "termsLink": "condizioni d'uso",
+    "privacyLink": "informativa sulla privacy"
   }
 }

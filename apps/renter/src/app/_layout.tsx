@@ -23,7 +23,8 @@ function Gate() {
   useEffect(() => {
     if (authLoading || (session && loading)) return;
     if (!session) {
-      if (first !== "prijava") router.replace("/prijava");
+      if (first !== "prijava" && first !== "uvjeti" && first !== "privatnost")
+        router.replace("/prijava");
     } else if (memberships.length === 0) {
       // Administrator bez vlastitog objekta (sve je predao) i dalje otvara administraciju.
       if (first !== "carobnjak" && first !== "admin") router.replace("/carobnjak");
@@ -47,6 +48,8 @@ function Gate() {
         <Stack.Screen name="admin" />
         <Stack.Screen name="izvjestaji" />
         <Stack.Screen name="prosle-sezone" />
+        <Stack.Screen name="uvjeti" />
+        <Stack.Screen name="privatnost" />
       </Stack>
       {busy ? (
         <View

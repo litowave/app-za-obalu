@@ -144,5 +144,12 @@
     "calendar": "Dodaj u kalendar",
     "notFound": "Rezervacija nije pronađena. Provjerite poveznicu.",
     "cancelFailed": "Rezervaciju više nije moguće otkazati."
+  },
+  "legal": {
+    "terms": "Uvjeti korištenja",
+    "privacy": "Privatnost",
+    "accept": "Slanjem rezervacije prihvaćate {terms} i {privacy}.",
+    "termsLink": "uvjete korištenja",
+    "privacyLink": "izjavu o privatnosti"
   }
 }

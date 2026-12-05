@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
+import { LegalLinks } from "@/components/LegalLinks";
 import { SocialSignIn } from "@/components/SocialSignIn";
 import {
   Body,
@@ -82,7 +83,7 @@ export default function Prijava() {
     <Screen>
       <View style={s.head}>
         <Image source={logo} style={s.logo} resizeMode="contain" accessibilityLabel="Lito" />
-        <Subtitle>Bilježnica za plažu</Subtitle>
+        <Subtitle>Bilježnica za najam uz more</Subtitle>
         <Body muted>Što je slobodno, rezervirano i prodano, i koliko je ušlo u kasu.</Body>
       </View>
       {!isConfigured ? (
@@ -137,7 +138,7 @@ export default function Prijava() {
         />
       ) : null}
       <View style={s.demo}>
-        <Body muted>Samo gledaš? Otvori izmišljenu plažu s podacima cijele sezone.</Body>
+        <Body muted>Samo gledaš? Otvori izmišljeni objekt s podacima cijele sezone.</Body>
         <Button
           title="Isprobaj bez registracije"
           kind="glass"
@@ -146,6 +147,7 @@ export default function Prijava() {
           block
         />
       </View>
+      <LegalLinks prefix="Prijavom prihvaćaš" />
     </Screen>
   );
 }

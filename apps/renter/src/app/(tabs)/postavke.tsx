@@ -9,6 +9,7 @@ import {
   rulesFromDraft,
 } from "@/components/BookingRulesEditor";
 import { CategoryPicker } from "@/components/CategoryPicker";
+import { LegalLinks } from "@/components/LegalLinks";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -878,6 +879,7 @@ export default function Postavke() {
           Aplikacija nije fiskalna blagajna: račune i dalje izdaješ kroz svoju blagajnu.
         </Body>
         <Button title="Odjava" kind="glass" onPress={() => void supabase.auth.signOut()} />
+        <LegalLinks />
       </View>
     </Screen>
   );
