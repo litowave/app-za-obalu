@@ -57,10 +57,11 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       setLoadedFor(null);
       return;
     }
-    // Zadnji poznati popis odmah, da se bez signala ne čeka mreža.
+    // Zadnji poznati popis odmah, da se bez signala ne čeka mreža. Prazan popis s uređaja
+    // ne vrijedi: možda je spremljen prije nego što je objekt unesen, a otvorio bi čarobnjak.
     const cached = await loadJson<Membership[]>(`${CACHE_KEY}.${userId}`);
     setFailed(false);
-    if (cached && userRef.current === userId) {
+    if (cached?.length && userRef.current === userId) {
       setMemberships(cached);
       setLoading(false);
       setLoadedFor(userId);

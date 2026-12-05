@@ -82,15 +82,6 @@ export default function Carobnjak() {
     return () => clearTimeout(t);
   }, [draftJson, session?.user.is_anonymous]);
 
-  async function signOut() {
-    setBusy(true);
-    if (draftJson && !session?.user.is_anonymous) {
-      await supabase.auth.updateUser({ data: { wizard_draft: JSON.parse(draftJson) } });
-    }
-    await supabase.auth.signOut();
-    setBusy(false);
-  }
-
   async function finish() {
     await refresh();
     router.replace("/");
@@ -146,11 +137,6 @@ export default function Carobnjak() {
     <Screen>
       {isNewBranch && step < 3 ? (
         <Button title="‹ Odustani" kind="text" onPress={() => router.replace("/")} />
-      ) : null}
-      {!isNewBranch ? (
-        <View style={{ alignItems: "flex-end" }}>
-          <Button title="Odjava" kind="text" onPress={() => void signOut()} />
-        </View>
       ) : null}
       <Body muted>
         Korak {step} od 3

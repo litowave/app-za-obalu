@@ -43,6 +43,8 @@ function TabsInner() {
         tabBarActiveBackgroundColor: color.surfaceSea,
         tabBarLabelStyle: { fontFamily: fonts.bodyStrong, fontSize: isAdmin ? 12 : 13 },
         tabBarIconStyle: { display: "none" },
+        // Naziv u sredini kartice (ikone su skrivene).
+        tabBarLabelPosition: "beside-icon",
         tabBarStyle: { backgroundColor: color.surface, borderTopColor: color.border, height: 64 },
         tabBarItemStyle: { borderRadius: 16, margin: isAdmin ? 3 : 6 },
       }}
