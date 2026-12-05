@@ -144,5 +144,12 @@
     "calendar": "Add to calendar",
     "notFound": "Reservation not found. Please check the link.",
     "cancelFailed": "This reservation can no longer be cancelled."
+  },
+  "legal": {
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "accept": "By sending a reservation you accept the {terms} and the {privacy}.",
+    "termsLink": "terms of use",
+    "privacyLink": "privacy notice"
   }
 }

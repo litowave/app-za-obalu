@@ -4,7 +4,7 @@ import { addDays, formatEur, zagrebToday } from "@obala/core";
 import type { PublicBusiness, PublicOffer } from "@obala/db";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { supabase } from "@/lib/supabase";
 
 interface Availability {
@@ -44,6 +44,7 @@ function zagrebTime(iso: string, locale: string) {
 /** Rezervacija (T4): vrsta, datum, dio dana, mjesto ili količina, ime, broj i potvrda roka. */
 export function ReserveForm({ business }: { business: PublicBusiness }) {
   const t = useTranslations("reserve");
+  const tl = useTranslations("legal");
   const locale = useLocale();
   const router = useRouter();
   const offers = useMemo(() => business.offers.filter((o) => o.reservable), [business]);
@@ -356,6 +357,21 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
               {error}
             </p>
           ) : null}
+
+          <p className="muted small">
+            {tl.rich("accept", {
+              terms: () => (
+                <Link href="/uvjeti" target="_blank">
+                  {tl("termsLink")}
+                </Link>
+              ),
+              privacy: () => (
+                <Link href="/privatnost" target="_blank">
+                  {tl("privacyLink")}
+                </Link>
+              ),
+            })}
+          </p>
 
           <button type="submit" className="lito-btn submit" disabled={!canSend || sending}>
             {sending ? t("sending") : t("submit")}

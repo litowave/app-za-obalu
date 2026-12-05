@@ -22,6 +22,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSun } from "@/lib/sun";
 
+/** Najveća širina aplikacije: na računalu je stupac u sredini, kao na tabletu. */
+export const APP_WIDTH = 760;
+
 export const fonts = {
   heading: "Poppins_600SemiBold",
   body: "Inter_400Regular",
@@ -409,6 +412,9 @@ export const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(31, 79, 75, 0.25)" },
   sheet: {
     maxHeight: "85%",
+    width: "100%",
+    maxWidth: APP_WIDTH,
+    alignSelf: "center",
     backgroundColor: color.surface,
     borderTopLeftRadius: radius.l,
     borderTopRightRadius: radius.l,

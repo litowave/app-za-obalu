@@ -22,6 +22,8 @@ interface BusinessValue {
   memberships: Membership[];
   active: Membership | null;
   loading: boolean;
+  /** Popis objekata nije se mogao učitati (mreža ili poslužitelj), a na uređaju ga nema. */
+  failed: boolean;
   isOwner: boolean;
   /** Vlasnik ili voditelj: predmeti, cijene, rezervacije, izvještaji i djelatnici. */
   canManage: boolean;
@@ -39,6 +41,7 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   // Za kojeg je korisnika popis učitan. Dok se ne poklopi s prijavljenim, popis se još
   // učitava (inače bi se odmah nakon prijave ili bez veze otvorio čarobnjak za novi objekt).
   const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
@@ -54,9 +57,11 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       setLoadedFor(null);
       return;
     }
-    // Zadnji poznati popis odmah, da se bez signala ne čeka mreža.
+    // Zadnji poznati popis odmah, da se bez signala ne čeka mreža. Prazan popis s uređaja
+    // ne vrijedi: možda je spremljen prije nego što je objekt unesen, a otvorio bi čarobnjak.
     const cached = await loadJson<Membership[]>(`${CACHE_KEY}.${userId}`);
-    if (cached && userRef.current === userId) {
+    setFailed(false);
+    if (cached?.length && userRef.current === userId) {
       setMemberships(cached);
       setLoading(false);
       setLoadedFor(userId);
@@ -73,6 +78,9 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
         .sort((a, b) => a.business.name.localeCompare(b.business.name, "hr"));
       setMemberships(list);
       void saveJson(`${CACHE_KEY}.${userId}`, list);
+    } else if (!cached?.length) {
+      // Bez popisa ne smijemo zaključiti da korisnik nema objekt (inače se otvara čarobnjak).
+      setFailed(true);
     }
     setLoading(false);
     setLoadedFor(userId);
@@ -96,12 +104,13 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
       memberships,
       active,
       loading: loading || loadedFor !== userId,
+      failed,
       isOwner: active?.role === "owner",
       canManage: active?.role === "owner" || active?.role === "manager",
       setActive,
       refresh,
     };
-  }, [memberships, activeId, loading, loadedFor, userId, setActive, refresh]);
+  }, [memberships, activeId, loading, loadedFor, userId, failed, setActive, refresh]);
 
   return <BusinessContext.Provider value={value}>{children}</BusinessContext.Provider>;
 }

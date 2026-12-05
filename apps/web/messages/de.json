@@ -144,5 +144,12 @@
     "calendar": "Zum Kalender hinzufügen",
     "notFound": "Reservierung nicht gefunden. Bitte den Link prüfen.",
     "cancelFailed": "Diese Reservierung kann nicht mehr storniert werden."
+  },
+  "legal": {
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz",
+    "accept": "Mit dem Absenden akzeptieren Sie die {terms} und die {privacy}.",
+    "termsLink": "Nutzungsbedingungen",
+    "privacyLink": "Datenschutzerklärung"
   }
 }

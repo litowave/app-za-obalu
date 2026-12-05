@@ -1,5 +1,6 @@
 export * from "./counter";
 export * from "./crowd";
+export * from "./legal";
 export * from "./money";
 export * from "./notebook";
 export * from "./outbox";
