@@ -46,27 +46,31 @@ export const color = {
 
 /** Staklo: prozirna bijela, zamućenje onoga ispod i svijetli rub (web). */
 export const glass = {
-  button: "rgba(255, 255, 255, 0.62)",
-  buttonGradient: "linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.34))",
-  buttonBlur: "blur(16px) saturate(180%)",
-  card: "rgba(255, 255, 255, 0.5)",
+  button: "rgba(210, 232, 234, 0.18)",
+  /** Svjetlo uz donji rub iznutra + blaga bijela ploha (kao debela staklena pločica). */
+  buttonGradient:
+    "radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(150, 195, 200, 0.22))",
+  primaryGradient:
+    "radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%), linear-gradient(180deg, rgba(60, 100, 105, 0.35), rgba(30, 58, 62, 0))",
+  buttonBlur: "blur(12px) saturate(200%)",
+  card: "rgba(255, 255, 255, 0.38)",
   cardBlur: "blur(22px) saturate(160%)",
-  edge: "rgba(255, 255, 255, 0.85)",
-  primary: "rgba(30, 58, 62, 0.88)",
-  primaryEdge: "rgba(255, 255, 255, 0.18)",
+  edge: "rgba(255, 255, 255, 0.92)",
+  primary: "rgba(30, 58, 62, 0.78)",
+  primaryEdge: "rgba(255, 255, 255, 0.55)",
   sold: "rgba(110, 118, 114, 0.14)",
   bar: "rgba(255, 255, 255, 0.6)",
   /** Nježno morsko svjetlo ispod cijele aplikacije. */
   seaGlow:
-    "radial-gradient(420px 380px at 88% 4%, rgba(110, 195, 200, 0.45), transparent 70%), radial-gradient(460px 420px at 0% 50%, rgba(140, 190, 232, 0.38), transparent 70%), radial-gradient(460px 420px at 100% 100%, rgba(160, 215, 195, 0.5), transparent 70%)",
+    "radial-gradient(460px 420px at 92% 2%, rgba(95, 190, 198, 0.6), transparent 70%), radial-gradient(520px 460px at -5% 48%, rgba(125, 180, 230, 0.5), transparent 70%), radial-gradient(520px 460px at 105% 102%, rgba(140, 210, 185, 0.62), transparent 70%)",
 } as const;
 
 /** Sjene stakla (CSS box-shadow, radi i u React Nativeu 0.76+). */
 export const shadow = {
   raised:
-    "inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -6px 12px -6px rgba(30, 58, 62, 0.12), 0 1px 2px rgba(30, 40, 40, 0.08), 0 10px 24px -10px rgba(30, 50, 55, 0.3)",
+    "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(255, 255, 255, 0.55), 18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06)",
   primary:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.15), 0 12px 26px -10px rgba(20, 40, 45, 0.55), 0 0 34px -10px rgba(90, 170, 180, 0.55)",
+    "inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 10px rgba(170, 225, 228, 0.45), 18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12)",
   pressed: "inset 0 2px 6px rgba(30, 40, 40, 0.12)",
   card: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px -18px rgba(30, 40, 40, 0.25)",
 } as const;
@@ -137,7 +141,7 @@ export const fontSize = {
   number: 30,
 } as const;
 
-export const radius = { s: 12, button: 20, m: 22, l: 28, pill: 999 } as const;
+export const radius = { s: 12, button: 14, m: 20, l: 28, pill: 999 } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
 

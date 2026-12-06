@@ -24,7 +24,7 @@ export const raisedSurface = {
   backgroundColor: glass.button,
   backgroundImage: glass.buttonGradient,
   backdropFilter: glass.buttonBlur,
-  borderWidth: 1,
+  borderWidth: 1.5,
   borderColor: glass.edge,
   boxShadow: shadow.raised,
 } as const;
@@ -57,8 +57,9 @@ const soldBase = {
 export const button = {
   primary: {
     backgroundColor: glass.primary,
+    backgroundImage: glass.primaryGradient,
     backdropFilter: glass.buttonBlur,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: glass.primaryEdge,
     boxShadow: shadow.primary,
     minHeight: touch.button + 6,
@@ -86,7 +87,7 @@ export function unitStyle(state: UnitState, opts: { sunMode?: boolean } = {}) {
   const base = {
     minWidth: touch.unit,
     minHeight: touch.unit,
-    borderRadius: 16,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   } as const;
