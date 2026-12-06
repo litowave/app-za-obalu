@@ -1,59 +1,58 @@
-/* Lito tema za web (staklo i more) (turistička stranica i web panel). Vrijednosti su iste kao u tokens.ts. */
+/* Lito tema za web (rozo staklo) (turistička stranica i web panel). Vrijednosti su iste kao u tokens.ts. */
 :root {
   color-scheme: light;
-  --lito-bg: #f6f5f3;
+  --lito-bg: #f1ddd5;
   --lito-surface: #ffffff;
-  --lito-border: #e3ecec;
-  --lito-surface-sea: #eef6f6;
-  --lito-sea-light: #d7eceb;
-  --lito-text: #262b28;
-  --lito-text-muted: #646b67;
-  --lito-link: #1e3a3e;
-  --lito-btn-top: #fbfcfc;
-  --lito-btn-bottom: #e4f0f0;
-  --lito-btn-edge: #cfe3e3;
-  --lito-btn-text: #262b28;
-  --lito-pressed: #e9ebea;
-  --lito-pressed-text: #646b67;
-  --lito-primary: #1e3a3e;
+  --lito-border: #f0dcd4;
+  --lito-surface-sea: #fbefea;
+  --lito-sea-light: #f3dcd3;
+  --lito-text: #4a3a35;
+  --lito-text-muted: #6e5650;
+  --lito-link: #7a4a30;
+  --lito-btn-top: #fff8f5;
+  --lito-btn-bottom: #fae4db;
+  --lito-btn-edge: #ebcfc3;
+  --lito-btn-text: #4a3a35;
+  --lito-pressed: #ebddd8;
+  --lito-pressed-text: #6e5650;
+  --lito-primary: #965f45;
   --lito-primary-text: #ffffff;
-  --lito-focus: #5fafb1;
+  --lito-focus: #c9906f;
 
-  --lito-crowd-no_data: #d3dcdc;
-  --lito-crowd-empty: #cfe7e6;
-  --lito-crowd-few: #9dd0cf;
-  --lito-crowd-moderate: #5fafb1;
-  --lito-crowd-busy: #2f7f86;
-  --lito-crowd-full: #1e3a3e;
+  --lito-crowd-no_data: #e6dad6;
+  --lito-crowd-empty: #f3d5c8;
+  --lito-crowd-few: #e6b39e;
+  --lito-crowd-moderate: #c98a6e;
+  --lito-crowd-busy: #a86e52;
+  --lito-crowd-full: #6e4330;
 
   --lito-font-heading: "Poppins", ui-rounded, "Segoe UI", system-ui, sans-serif;
   --lito-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --lito-radius-s: 12px;
-  --lito-radius-m: 20px;
+  --lito-radius-m: 24px;
   --lito-radius-l: 28px;
-  --lito-radius-btn: 14px;
+  --lito-radius-btn: 999px;
   --lito-card-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px -18px rgba(30, 40, 40, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 22px 40px -22px rgba(120, 70, 55, 0.45);
   --lito-shadow-raised:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(255, 255, 255, 0.55),
-    18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 14px -8px rgba(120, 70, 55, 0.45),
+    0 2px 3px rgba(120, 70, 55, 0.08);
   --lito-shadow-primary:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 10px rgba(170, 225, 228, 0.45),
-    18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12);
-  --lito-shadow-pressed: inset 0 2px 6px rgba(30, 40, 40, 0.12);
-  --lito-glass:
-    radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(150, 195, 200, 0.22));
-  --lito-glass-edge: rgba(255, 255, 255, 0.95);
-  --lito-glass-blur: blur(12px) saturate(200%);
+    inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 24px -12px rgba(120, 60, 40, 0.6),
+    0 2px 4px rgba(120, 60, 40, 0.12);
+  --lito-shadow-pressed: inset 0 2px 5px rgba(120, 70, 55, 0.2);
+  --lito-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 228, 219, 0.8));
+  --lito-glass-edge: rgba(255, 255, 255, 0.8);
+  --lito-glass-blur: blur(14px) saturate(140%);
   --lito-sea-glow:
-    radial-gradient(460px 420px at 92% 2%, rgba(95, 190, 198, 0.6), transparent 70%),
-    radial-gradient(520px 460px at -5% 48%, rgba(125, 180, 230, 0.5), transparent 70%),
-    radial-gradient(520px 460px at 105% 102%, rgba(140, 210, 185, 0.62), transparent 70%);
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 38%, transparent 46%),
+    linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.22) 63%, transparent 68%),
+    radial-gradient(320px 240px at 15% 0%, rgba(225, 235, 245, 0.7), transparent 70%),
+    linear-gradient(160deg, #f3e1da 0%, #e8c9bf 55%, #e2bcb1 100%);
 }
 
-/* Glavni gumb: tamni petrolej, staklasti rub i meko morsko svjetlo. Pritisnut se malo smanji. */
+/* Glavni gumb: bakar, zaobljen, meka topla sjena. Pritisnut se malo smanji. */
 .lito-btn {
   position: relative;
   min-height: 52px;
@@ -61,10 +60,8 @@
   border-radius: var(--lito-radius-btn);
   font: 600 16px var(--lito-font-heading);
   color: var(--lito-primary-text);
-  background:
-    radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%),
-    rgba(30, 58, 62, 0.78);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(180deg, #b57b5e, #965f45);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
   box-shadow: var(--lito-shadow-primary);

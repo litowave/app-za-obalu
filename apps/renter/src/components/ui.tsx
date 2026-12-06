@@ -89,7 +89,7 @@ export function SectionHeading({ children }: { children: ReactNode }) {
 
 type ButtonKind = "primary" | "glass" | "text";
 
-/** Gumb: tamni petrolej je glavna radnja, "glass" stakleni sporedni, "text" tihi. */
+/** Gumb: bakar je glavna radnja, "glass" stakleni sporedni, "text" tihi. */
 export function Button({
   title,
   onPress,

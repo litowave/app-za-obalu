@@ -1,78 +1,73 @@
 /**
- * Lito tema "staklo i more": prozirni stakleni gumbi i kartice, ispod njih nježno morsko
- * svjetlo (tirkiz, plavo nebo, morska pjena) na toploj bijeloj. Glavna radnja je tamni petrolej.
- * Roza i narančasta ostaju samo u logotipu. Odabrano 6.12.2026.
- * (usporedba: https://claude.ai/artifact/XHxXMBC5jxnTVKqxQo4X7v, smjer B).
- * Ključevi surfaceSea/seaLight i button* zadržani su zbog postojećeg koda; button* su
- * neprozirne zamjene stakla (za kontrast i mjesta bez zamućenja).
+ * Lito tema "rozo staklo": topla rozo-breskva pozadina s odsjajem, staklene ploče,
+ * svijetli zaobljeni gumbi i bakar za glavnu radnju. Odabrano 6.12.2026.
+ * (usporedba: https://claude.ai/artifact/1ya7m784YbbtcRKfeRcXqB).
+ * Ključevi surfaceSea/seaLight/seaGlow i button* zadržani su zbog postojećeg koda.
  */
 
 import type { CrowdLevel } from "./crowd-level";
 
 export const color = {
-  /** Pozadina ispod morskog svjetla. */
-  background: "#F6F5F3",
+  /** Pozadina ispod odsjaja. */
+  background: "#F1DDD5",
   /** Neprozirne plohe (donji list, polja za unos). */
   surface: "#FFFFFF",
   /** Tanki rub neprozirnih ploha. */
-  border: "#E3ECEC",
-  /** Blaga morska ploha (pločice, sekcije). */
-  surfaceSea: "#EEF6F6",
-  seaLight: "#D7ECEB",
+  border: "#F0DCD4",
+  /** Blaga topla ploha (pločice, sekcije). */
+  surfaceSea: "#FBEFEA",
+  seaLight: "#F3DCD3",
 
   /** Glavni tekst. */
-  text: "#262B28",
+  text: "#4A3A35",
   /** Opisi, oznake, sporedni tekst. */
-  textMuted: "#646B67",
+  textMuted: "#6E5650",
   /** Poveznice i naglašen tekst. */
-  link: "#1E3A3E",
+  link: "#7A4A30",
 
-  /** Glavni gumb (Spremi, Prodaj): tamni petrolej, bijeli tekst. */
-  primary: "#1E3A3E",
+  /** Glavni gumb (Spremi, Prodaj): bakar, bijeli tekst. */
+  primary: "#965F45",
   primaryText: "#FFFFFF",
 
-  /** Stakleni gumb i slobodno mjesto (neprozirna zamjena), rub i tekst. */
-  buttonTop: "#FBFCFC",
-  buttonBottom: "#E4F0F0",
-  buttonEdge: "#CFE3E3",
-  buttonText: "#262B28",
+  /** Svijetli stakleni gumb i slobodno mjesto (neprozirna zamjena), rub i tekst. */
+  buttonTop: "#FFF8F5",
+  buttonBottom: "#FAE4DB",
+  buttonEdge: "#EBCFC3",
+  buttonText: "#4A3A35",
 
   /** Utisnuto i zasivljeno (prodano mjesto). */
-  pressed: "#E9EBEA",
-  pressedText: "#646B67",
+  pressed: "#EBDDD8",
+  pressedText: "#6E5650",
 
-  focus: "#5FAFB1",
+  focus: "#C9906F",
 } as const;
 
-/** Staklo: prozirna bijela, zamućenje onoga ispod i svijetli rub (web). */
+/** Staklo: prozirna bijela s toplim prijelazom, zamućenje onoga ispod, svijetli rub (web). */
 export const glass = {
-  button: "rgba(210, 232, 234, 0.18)",
-  /** Svjetlo uz donji rub iznutra + blaga bijela ploha (kao debela staklena pločica). */
-  buttonGradient:
-    "radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(150, 195, 200, 0.22))",
-  primaryGradient:
-    "radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%), linear-gradient(180deg, rgba(60, 100, 105, 0.35), rgba(30, 58, 62, 0))",
-  buttonBlur: "blur(12px) saturate(200%)",
-  card: "rgba(255, 255, 255, 0.38)",
-  cardBlur: "blur(22px) saturate(160%)",
-  edge: "rgba(255, 255, 255, 0.92)",
-  primary: "rgba(30, 58, 62, 0.78)",
-  primaryEdge: "rgba(255, 255, 255, 0.55)",
-  sold: "rgba(110, 118, 114, 0.14)",
-  bar: "rgba(255, 255, 255, 0.6)",
-  /** Nježno morsko svjetlo ispod cijele aplikacije. */
+  button: "rgba(255, 255, 255, 0.6)",
+  buttonGradient: "linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 228, 219, 0.8))",
+  buttonBlur: "blur(14px) saturate(140%)",
+  card: "rgba(255, 245, 240, 0.45)",
+  cardBlur: "blur(18px) saturate(140%)",
+  edge: "rgba(255, 255, 255, 0.8)",
+  primary: "#965F45",
+  primaryGradient: "linear-gradient(180deg, #B57B5E, #965F45)",
+  primaryEdge: "rgba(255, 255, 255, 0.3)",
+  sold: "rgba(160, 120, 105, 0.16)",
+  bar: "rgba(255, 240, 234, 0.6)",
+  /** Topla rozo-breskva pozadina s dijagonalnim odsjajem i daškom hladnog svjetla gore. */
   seaGlow:
-    "radial-gradient(460px 420px at 92% 2%, rgba(95, 190, 198, 0.6), transparent 70%), radial-gradient(520px 460px at -5% 48%, rgba(125, 180, 230, 0.5), transparent 70%), radial-gradient(520px 460px at 105% 102%, rgba(140, 210, 185, 0.62), transparent 70%)",
+    "linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.35) 38%, rgba(255, 255, 255, 0) 46%), linear-gradient(115deg, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.22) 63%, rgba(255, 255, 255, 0) 68%), radial-gradient(320px 240px at 15% 0%, rgba(225, 235, 245, 0.7), rgba(225, 235, 245, 0) 70%), linear-gradient(160deg, #F3E1DA 0%, #E8C9BF 55%, #E2BCB1 100%)",
 } as const;
 
-/** Sjene stakla (CSS box-shadow, radi i u React Nativeu 0.76+). */
+/** Sjene (CSS box-shadow, radi i u React Nativeu 0.76+). */
 export const shadow = {
   raised:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(255, 255, 255, 0.55), 18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06)",
+    "inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 14px -8px rgba(120, 70, 55, 0.45), 0 2px 3px rgba(120, 70, 55, 0.08)",
   primary:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 10px rgba(170, 225, 228, 0.45), 18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12)",
-  pressed: "inset 0 2px 6px rgba(30, 40, 40, 0.12)",
-  card: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px -18px rgba(30, 40, 40, 0.25)",
+    "inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 24px -12px rgba(120, 60, 40, 0.6), 0 2px 4px rgba(120, 60, 40, 0.12)",
+  pressed: "inset 0 2px 5px rgba(120, 70, 55, 0.2)",
+  card: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 22px 40px -22px rgba(120, 70, 55, 0.45)",
 } as const;
 
 /** Logotip ima svoje boje i one se ne koriste drugdje u sučelju. */
@@ -99,28 +94,28 @@ export const unitState: Record<
 
 /** Gužva za turiste: ista boja, sve tamnija. Uz boju uvijek ide i tekst razine. */
 export const crowd: Record<CrowdLevel, string> = {
-  no_data: "#D3DCDC",
-  empty: "#CFE7E6",
-  few: "#9DD0CF",
-  moderate: "#5FAFB1",
-  busy: "#2F7F86",
-  full: "#1E3A3E",
+  no_data: "#E6DAD6",
+  empty: "#F3D5C8",
+  few: "#E6B39E",
+  moderate: "#C98A6E",
+  busy: "#A86E52",
+  full: "#6E4330",
 };
 
 /** Grafovi u izvještaju: ljestvica iste boje. Uz grafove uvijek legenda i prikaz kao tablica. */
-export const chart = ["#1E3A3E", "#2F7F86", "#5FAFB1", "#A9D8D7"] as const;
+export const chart = ["#6E4330", "#A86E52", "#D9A58C", "#F0CFC1"] as const;
 
 /** Toplinska karta po satima (manje → više). */
-export const heat = ["#EEF6F6", "#CFE7E6", "#9DD0CF", "#5FAFB1", "#2F7F86"] as const;
+export const heat = ["#FBEFEA", "#F3D5C8", "#E6B39E", "#C98A6E", "#A86E52"] as const;
 
 /** Način za jako sunce: obrubi i malo jače iste boje. */
 export const sun = {
-  border: "#1E3A3E",
-  free: "#DDEFEE",
-  freeText: "#10282B",
-  sold: "#D6DADA",
-  soldBorder: "#3E4A4B",
-  soldText: "#263032",
+  border: "#6E4330",
+  free: "#FBE3D8",
+  freeText: "#2E1E18",
+  sold: "#E2D8D4",
+  soldBorder: "#5A4A45",
+  soldText: "#332824",
 } as const;
 
 export const font = {
@@ -141,7 +136,7 @@ export const fontSize = {
   number: 30,
 } as const;
 
-export const radius = { s: 12, button: 14, m: 20, l: 28, pill: 999 } as const;
+export const radius = { s: 12, button: 999, m: 24, l: 28, pill: 999 } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
 
