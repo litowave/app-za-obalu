@@ -9,6 +9,7 @@ describe("kontrast teksta", () => {
     ["poveznica na pozadini", color.link, color.background],
     ["tekst gumba (gore)", color.buttonText, color.buttonTop],
     ["tekst gumba (dolje)", color.buttonText, color.buttonBottom],
+    ["glavni gumb", color.primaryText, color.primary],
     ["prodano", color.pressedText, color.pressed],
     ["tekst na morskoj plohi", color.text, color.seaLight],
     ["sunce: slobodno", sun.freeText, sun.free],

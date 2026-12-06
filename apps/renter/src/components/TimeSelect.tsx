@@ -1,4 +1,4 @@
-import { radius, touch } from "@obala/theme";
+import { radius, sun, touch } from "@obala/theme";
 import { View } from "react-native";
 import { useSun } from "@/lib/sun";
 import { color, fonts, Label } from "./ui";
@@ -38,7 +38,7 @@ export function TimeSelect({
         style={{
           minHeight: touch.button,
           borderRadius: radius.s,
-          border: sunMode ? "2px solid #1F5A55" : `1px solid ${color.seaLight}`,
+          border: sunMode ? `2px solid ${sun.border}` : `1px solid ${color.seaLight}`,
           backgroundColor: color.surface,
           padding: "0 12px",
           fontFamily: fonts.body,

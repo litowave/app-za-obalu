@@ -39,9 +39,9 @@ export function mapHtml(initial: { lat: number; lng: number } | null): string {
   html, body, #map { margin: 0; height: 100%; background: ${color.seaLight}; }
   .pin { position: absolute; left: 50%; top: 50%; width: 34px; height: 44px;
     transform: translate(-50%, -100%); pointer-events: none;
-    filter: drop-shadow(0 3px 4px rgba(31, 79, 75, 0.35)); }
+    filter: drop-shadow(0 3px 4px rgba(47, 58, 51, 0.35)); }
   .dot { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 50%;
-    transform: translate(-50%, -50%); background: rgba(31, 79, 75, 0.35); pointer-events: none; }
+    transform: translate(-50%, -50%); background: rgba(47, 58, 51, 0.35); pointer-events: none; }
   .maplibregl-ctrl-attrib { font-size: 10px; }
 </style>
 </head><body>

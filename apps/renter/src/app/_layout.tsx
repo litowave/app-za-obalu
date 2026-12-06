@@ -1,5 +1,6 @@
 import { Inter_400Regular, Inter_600SemiBold } from "@expo-google-fonts/inter";
 import { Poppins_600SemiBold } from "@expo-google-fonts/poppins";
+import { glass, glassBlur } from "@obala/theme";
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -126,7 +127,7 @@ function Gate() {
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F3F8F7" },
+  page: { flex: 1, backgroundColor: "#ECEFEE" },
   column: {
     flex: 1,
     width: "100%",
@@ -144,8 +145,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 12,
     minHeight: 44,
     borderBottomWidth: 1,
-    borderBottomColor: color.border,
-    backgroundColor: color.surface,
+    borderBottomColor: "rgba(255, 255, 255, 0.7)",
+    backgroundColor: glass.bar,
+    ...glassBlur,
   },
   brand: { fontFamily: fonts.heading, fontSize: 15, color: color.buttonText, paddingLeft: 4 },
   logout: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, minHeight: 36 },

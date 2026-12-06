@@ -1,74 +1,81 @@
-/* Lito tema za web (turistička stranica i web panel). Vrijednosti su iste kao u tokens.ts. */
+/* Lito tema za web (staklo i more) (turistička stranica i web panel). Vrijednosti su iste kao u tokens.ts. */
 :root {
   color-scheme: light;
-  --lito-bg: #ffffff;
+  --lito-bg: #f6f5f3;
   --lito-surface: #ffffff;
-  --lito-border: #e6f1ef;
-  --lito-surface-sea: #eef7f5;
-  --lito-sea-light: #d3eeea;
-  --lito-text: #2f4644;
-  --lito-text-muted: #5c7270;
-  --lito-link: #2f6e6a;
-  --lito-btn-top: #e3f5f2;
-  --lito-btn-bottom: #b5ddd7;
-  --lito-btn-edge: #86bfb7;
-  --lito-btn-text: #1f5a55;
-  --lito-pressed: #dde6e4;
-  --lito-pressed-text: #4f6563;
-  --lito-focus: #6fb3ae;
+  --lito-border: #e3ecec;
+  --lito-surface-sea: #eef6f6;
+  --lito-sea-light: #d7eceb;
+  --lito-text: #262b28;
+  --lito-text-muted: #646b67;
+  --lito-link: #1e3a3e;
+  --lito-btn-top: #fbfcfc;
+  --lito-btn-bottom: #e4f0f0;
+  --lito-btn-edge: #cfe3e3;
+  --lito-btn-text: #262b28;
+  --lito-pressed: #e9ebea;
+  --lito-pressed-text: #646b67;
+  --lito-primary: #1e3a3e;
+  --lito-primary-text: #ffffff;
+  --lito-focus: #5fafb1;
 
-  --lito-crowd-no_data: #c9d6d4;
-  --lito-crowd-empty: #b5ddd7;
-  --lito-crowd-few: #8cc5bf;
-  --lito-crowd-moderate: #5fa8a3;
-  --lito-crowd-busy: #2f6e6a;
-  --lito-crowd-full: #1f4f4b;
+  --lito-crowd-no_data: #d3dcdc;
+  --lito-crowd-empty: #cfe7e6;
+  --lito-crowd-few: #9dd0cf;
+  --lito-crowd-moderate: #5fafb1;
+  --lito-crowd-busy: #2f7f86;
+  --lito-crowd-full: #1e3a3e;
 
   --lito-font-heading: "Poppins", ui-rounded, "Segoe UI", system-ui, sans-serif;
   --lito-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --lito-radius-s: 12px;
-  --lito-radius-m: 18px;
+  --lito-radius-m: 20px;
   --lito-radius-l: 28px;
-  --lito-card-shadow: 8px 10px 24px -14px rgba(70, 130, 125, 0.35);
+  --lito-radius-btn: 14px;
+  --lito-card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px -18px rgba(30, 40, 40, 0.25);
+  --lito-shadow-raised:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(255, 255, 255, 0.55),
+    18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06);
+  --lito-shadow-primary:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 10px rgba(170, 225, 228, 0.45),
+    18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12);
+  --lito-shadow-pressed: inset 0 2px 6px rgba(30, 40, 40, 0.12);
+  --lito-glass:
+    radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(150, 195, 200, 0.22));
+  --lito-glass-edge: rgba(255, 255, 255, 0.95);
+  --lito-glass-blur: blur(12px) saturate(200%);
+  --lito-sea-glow:
+    radial-gradient(460px 420px at 92% 2%, rgba(95, 190, 198, 0.6), transparent 70%),
+    radial-gradient(520px 460px at -5% 48%, rgba(125, 180, 230, 0.5), transparent 70%),
+    radial-gradient(520px 460px at 105% 102%, rgba(140, 210, 185, 0.62), transparent 70%);
 }
 
-/* Meki 3D gumb: odsjaj gore, donji rub, spusti se kad se pritisne. */
+/* Glavni gumb: tamni petrolej, staklasti rub i meko morsko svjetlo. Pritisnut se malo smanji. */
 .lito-btn {
   position: relative;
-  overflow: hidden;
   min-height: 52px;
   padding: 0 22px;
-  border: 0;
-  border-radius: 999px;
+  border-radius: var(--lito-radius-btn);
   font: 600 16px var(--lito-font-heading);
-  color: var(--lito-btn-text);
-  background: linear-gradient(180deg, var(--lito-btn-top), var(--lito-btn-bottom));
-  box-shadow:
-    0 5px 0 var(--lito-btn-edge),
-    0 16px 24px -10px rgba(70, 140, 130, 0.5),
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -8px 12px -6px rgba(60, 130, 120, 0.25);
-  margin-bottom: 5px;
+  color: var(--lito-primary-text);
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%),
+    rgba(30, 58, 62, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: var(--lito-glass-blur);
+  backdrop-filter: var(--lito-glass-blur);
+  box-shadow: var(--lito-shadow-primary);
   cursor: pointer;
   transition:
     transform 0.1s ease,
     box-shadow 0.1s ease;
 }
-.lito-btn::before {
-  content: "";
-  position: absolute;
-  inset: 3px 10% 55% 10%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
 .lito-btn:active {
-  transform: translateY(4px);
-  box-shadow:
-    0 1px 0 var(--lito-btn-edge),
-    0 6px 12px -8px rgba(70, 140, 130, 0.5),
-    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  transform: scale(0.97);
+  box-shadow: var(--lito-shadow-pressed);
 }
 .lito-btn:focus-visible {
   outline: 3px solid var(--lito-focus);
@@ -79,15 +86,14 @@
 .lito-pressed {
   background: var(--lito-pressed);
   color: var(--lito-pressed-text);
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 3px 7px rgba(80, 110, 105, 0.35),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.7);
+  box-shadow: var(--lito-shadow-pressed);
 }
 
 .lito-card {
-  background: var(--lito-surface);
-  border: 1px solid var(--lito-border);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: var(--lito-radius-m);
   box-shadow: var(--lito-card-shadow);
 }

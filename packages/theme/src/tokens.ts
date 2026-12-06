@@ -1,40 +1,78 @@
 /**
- * Lito tema: jedna nježna plavkasto-zelena boja u nekoliko svjetlina, bijela pozadina.
- * Roza i narančasta postoje samo u logotipu (assets/lito-logo.png) i ne koriste se u sučelju.
- * Odobreno 27.11.2026. (prototip: https://claude.ai/artifact/TFu9EwXHUvNySni5dkRzN4).
+ * Lito tema "staklo i more": prozirni stakleni gumbi i kartice, ispod njih nježno morsko
+ * svjetlo (tirkiz, plavo nebo, morska pjena) na toploj bijeloj. Glavna radnja je tamni petrolej.
+ * Roza i narančasta ostaju samo u logotipu. Odabrano 6.12.2026.
+ * (usporedba: https://claude.ai/artifact/XHxXMBC5jxnTVKqxQo4X7v, smjer B).
+ * Ključevi surfaceSea/seaLight i button* zadržani su zbog postojećeg koda; button* su
+ * neprozirne zamjene stakla (za kontrast i mjesta bez zamućenja).
  */
 
 import type { CrowdLevel } from "./crowd-level";
 
 export const color = {
-  /** Pozadina ekrana. */
-  background: "#FFFFFF",
-  /** Kartice i liste. */
+  /** Pozadina ispod morskog svjetla. */
+  background: "#F6F5F3",
+  /** Neprozirne plohe (donji list, polja za unos). */
   surface: "#FFFFFF",
-  /** Tanki rub kartica, da se ne stope s bijelom pozadinom. */
-  border: "#E6F1EF",
-  /** Blaga morska ploha (pločice, odabrano, sekcije). */
-  surfaceSea: "#EEF7F5",
-  seaLight: "#D3EEEA",
+  /** Tanki rub neprozirnih ploha. */
+  border: "#E3ECEC",
+  /** Blaga morska ploha (pločice, sekcije). */
+  surfaceSea: "#EEF6F6",
+  seaLight: "#D7ECEB",
 
   /** Glavni tekst. */
-  text: "#2F4644",
+  text: "#262B28",
   /** Opisi, oznake, sporedni tekst. */
-  textMuted: "#5C7270",
+  textMuted: "#646B67",
   /** Poveznice i naglašen tekst. */
-  link: "#2F6E6A",
+  link: "#1E3A3E",
 
-  /** 3D gumb: gornji i donji dio prijelaza, donji rub i tekst. */
-  buttonTop: "#E3F5F2",
-  buttonBottom: "#B5DDD7",
-  buttonEdge: "#86BFB7",
-  buttonText: "#1F5A55",
+  /** Glavni gumb (Spremi, Prodaj): tamni petrolej, bijeli tekst. */
+  primary: "#1E3A3E",
+  primaryText: "#FFFFFF",
+
+  /** Stakleni gumb i slobodno mjesto (neprozirna zamjena), rub i tekst. */
+  buttonTop: "#FBFCFC",
+  buttonBottom: "#E4F0F0",
+  buttonEdge: "#CFE3E3",
+  buttonText: "#262B28",
 
   /** Utisnuto i zasivljeno (prodano mjesto). */
-  pressed: "#DDE6E4",
-  pressedText: "#4F6563",
+  pressed: "#E9EBEA",
+  pressedText: "#646B67",
 
-  focus: "#6FB3AE",
+  focus: "#5FAFB1",
+} as const;
+
+/** Staklo: prozirna bijela, zamućenje onoga ispod i svijetli rub (web). */
+export const glass = {
+  button: "rgba(210, 232, 234, 0.18)",
+  /** Svjetlo uz donji rub iznutra + blaga bijela ploha (kao debela staklena pločica). */
+  buttonGradient:
+    "radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(150, 195, 200, 0.22))",
+  primaryGradient:
+    "radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%), linear-gradient(180deg, rgba(60, 100, 105, 0.35), rgba(30, 58, 62, 0))",
+  buttonBlur: "blur(12px) saturate(200%)",
+  card: "rgba(255, 255, 255, 0.38)",
+  cardBlur: "blur(22px) saturate(160%)",
+  edge: "rgba(255, 255, 255, 0.92)",
+  primary: "rgba(30, 58, 62, 0.78)",
+  primaryEdge: "rgba(255, 255, 255, 0.55)",
+  sold: "rgba(110, 118, 114, 0.14)",
+  bar: "rgba(255, 255, 255, 0.6)",
+  /** Nježno morsko svjetlo ispod cijele aplikacije. */
+  seaGlow:
+    "radial-gradient(460px 420px at 92% 2%, rgba(95, 190, 198, 0.6), transparent 70%), radial-gradient(520px 460px at -5% 48%, rgba(125, 180, 230, 0.5), transparent 70%), radial-gradient(520px 460px at 105% 102%, rgba(140, 210, 185, 0.62), transparent 70%)",
+} as const;
+
+/** Sjene stakla (CSS box-shadow, radi i u React Nativeu 0.76+). */
+export const shadow = {
+  raised:
+    "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(255, 255, 255, 0.55), 18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06)",
+  primary:
+    "inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 10px rgba(170, 225, 228, 0.45), 18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12)",
+  pressed: "inset 0 2px 6px rgba(30, 40, 40, 0.12)",
+  card: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px -18px rgba(30, 40, 40, 0.25)",
 } as const;
 
 /** Logotip ima svoje boje i one se ne koriste drugdje u sučelju. */
@@ -61,28 +99,28 @@ export const unitState: Record<
 
 /** Gužva za turiste: ista boja, sve tamnija. Uz boju uvijek ide i tekst razine. */
 export const crowd: Record<CrowdLevel, string> = {
-  no_data: "#C9D6D4",
-  empty: "#B5DDD7",
-  few: "#8CC5BF",
-  moderate: "#5FA8A3",
-  busy: "#2F6E6A",
-  full: "#1F4F4B",
+  no_data: "#D3DCDC",
+  empty: "#CFE7E6",
+  few: "#9DD0CF",
+  moderate: "#5FAFB1",
+  busy: "#2F7F86",
+  full: "#1E3A3E",
 };
 
 /** Grafovi u izvještaju: ljestvica iste boje. Uz grafove uvijek legenda i prikaz kao tablica. */
-export const chart = ["#2F7A74", "#5FA8A3", "#93CAC4", "#C4E3DF"] as const;
+export const chart = ["#1E3A3E", "#2F7F86", "#5FAFB1", "#A9D8D7"] as const;
 
 /** Toplinska karta po satima (manje → više). */
-export const heat = ["#E6F3F1", "#C3E2DE", "#97CBC6", "#6FB3AE", "#4E9893"] as const;
+export const heat = ["#EEF6F6", "#CFE7E6", "#9DD0CF", "#5FAFB1", "#2F7F86"] as const;
 
 /** Način za jako sunce: obrubi i malo jače iste boje. */
 export const sun = {
-  border: "#1F5A55",
-  free: "#C9E8E3",
-  freeText: "#0F2F2C",
-  sold: "#CBD6D4",
-  soldBorder: "#3E5452",
-  soldText: "#2A3A39",
+  border: "#1E3A3E",
+  free: "#DDEFEE",
+  freeText: "#10282B",
+  sold: "#D6DADA",
+  soldBorder: "#3E4A4B",
+  soldText: "#263032",
 } as const;
 
 export const font = {
@@ -103,12 +141,12 @@ export const fontSize = {
   number: 30,
 } as const;
 
-export const radius = { s: 12, m: 18, l: 28, pill: 999 } as const;
+export const radius = { s: 12, button: 14, m: 20, l: 28, pill: 999 } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
 
 /** Najmanja visina gumba i mjesta u mreži, da se lako pogode prstom. */
 export const touch = { button: 48, unit: 56 } as const;
 
-/** Visina donjeg ruba 3D gumba i koliko se gumb spusti kad se pritisne. */
-export const depth = { raised: 4, pressedOffset: 3 } as const;
+/** Stakleni gumbi nemaju donji rub; pritisnut gumb se malo smanji. */
+export const depth = { raised: 0, pressedOffset: 1, pressedScale: 0.97 } as const;
