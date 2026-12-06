@@ -175,8 +175,8 @@ export default function Izvjestaji() {
 
       {rows && rows.length === 0 ? (
         <Body muted>
-          Još nema prometa. Bilježi prodaju na ekranu Danas ili unesi prošle sezone iz bilježnice,
-          Excela ili sa slike.
+          Još nema prometa. Bilježi prodaju na ekranu Danas ili unesi prošle godine (ručno,
+          učitavanjem slike, PDF-a ili Excel tablice).
         </Body>
       ) : null}
 

@@ -147,7 +147,11 @@ export default function ProsleSezone() {
           selected={mode === "file"}
           onPress={() => setMode("file")}
         />
-        <Chip label="Sa slike" selected={mode === "photo"} onPress={() => setMode("photo")} />
+        <Chip
+          label="Sa slike ili PDF-a"
+          selected={mode === "photo"}
+          onPress={() => setMode("photo")}
+        />
       </Row>
 
       <View>
@@ -684,10 +688,17 @@ function ReviewTable({
   );
 }
 
+const MAX_SIDE = 1600;
+
+function canvasJpeg(canvas: HTMLCanvasElement): string {
+  const url = canvas.toDataURL("image/jpeg", 0.85);
+  return url.slice(url.indexOf(",") + 1);
+}
+
 /** Smanjuje fotografiju na najviše 1600 px po duljoj strani i vraća JPEG u base64. */
 async function shrinkImage(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -695,9 +706,64 @@ async function shrinkImage(file: File): Promise<string> {
   if (!ctx) throw new Error("Slika se ne može obraditi.");
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const url = canvas.toDataURL("image/jpeg", 0.85);
-  return url.slice(url.indexOf(",") + 1);
+  return canvasJpeg(canvas);
 }
+
+interface PdfPage {
+  getViewport(o: { scale: number }): { width: number; height: number };
+  render(o: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): {
+    promise: Promise<void>;
+  };
+}
+interface PdfDoc {
+  numPages: number;
+  getPage(n: number): Promise<PdfPage>;
+}
+
+const MAX_PDF_PAGES = 100;
+
+/**
+ * Otvara PDF pomoću pdf.js (dist/pdfjs/, učitava se tek sada). Svaka stranica se čita kao
+ * slika, isto kao fotografija bilježnice.
+ */
+async function openPdf(file: File): Promise<PdfDoc> {
+  // Uvoz s adrese, mimo paketa aplikacije.
+  const load = new Function("u", "return import(u)") as (u: string) => Promise<{
+    GlobalWorkerOptions: { workerSrc: string };
+    getDocument(o: { data: Uint8Array }): { promise: Promise<PdfDoc> };
+  }>;
+  let lib: Awaited<ReturnType<typeof load>>;
+  try {
+    lib = await load(`${location.origin}/pdfjs/pdf.min.mjs`);
+  } catch {
+    throw new Error("PDF se ne može otvoriti bez interneta. Pokušaj ponovno kad imaš signal.");
+  }
+  lib.GlobalWorkerOptions.workerSrc = `${location.origin}/pdfjs/pdf.worker.min.mjs`;
+  try {
+    return await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  } catch {
+    throw new Error("PDF se ne može otvoriti. Možda je zaključan lozinkom ili oštećen.");
+  }
+}
+
+async function pdfPageJpeg(doc: PdfDoc, n: number): Promise<string> {
+  const page = await doc.getPage(n);
+  const base = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({
+    scale: Math.min(4, MAX_SIDE / Math.max(base.width, base.height)),
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Stranica se ne može obraditi.");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  return canvasJpeg(canvas);
+}
+
+const isPdf = (f: File) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 
 interface ReadResult {
   entries: { year: number; month: number; day: number; amount: number }[];
@@ -732,15 +798,40 @@ function PhotoImport({
 
   async function read(files: File[]) {
     onError(null);
+    // Svaka slika je jedna stranica, a PDF se rastavi na stranice.
+    const jobs: { name: string; data: () => Promise<string> }[] = [];
+    try {
+      for (const f of files) {
+        if (isPdf(f)) {
+          setProgress(`Otvaram ${f.name}…`);
+          const doc = await openPdf(f);
+          if (doc.numPages > MAX_PDF_PAGES) {
+            throw new Error(`${f.name} ima ${doc.numPages} stranica, najviše je ${MAX_PDF_PAGES}.`);
+          }
+          for (let n = 1; n <= doc.numPages; n++) {
+            jobs.push({
+              name: doc.numPages > 1 ? `${f.name}, str. ${n}` : f.name,
+              data: () => pdfPageJpeg(doc, n),
+            });
+          }
+        } else {
+          jobs.push({ name: f.name, data: () => shrinkImage(f) });
+        }
+      }
+    } catch (e) {
+      setProgress(null);
+      onError(e instanceof Error ? e.message : "PDF se ne može otvoriti.");
+      return;
+    }
     const done: { name: string; result: ReadResult }[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      if (!f) continue;
+    for (let i = 0; i < jobs.length; i++) {
+      const job = jobs[i];
+      if (!job) continue;
       setProgress(
-        `Čitam ${files.length > 1 ? `${i + 1}. od ${files.length} stranica` : "stranicu"}…`,
+        `Čitam ${jobs.length > 1 ? `${i + 1}. od ${jobs.length} stranica` : "stranicu"}…`,
       );
       try {
-        const data = await shrinkImage(f);
+        const data = await job.data();
         const { data: res, error } = await supabase.functions.invoke<ReadResult>("read-notebook", {
           body: {
             business_id: businessId,
@@ -757,9 +848,9 @@ function PhotoImport({
           } catch {}
           throw new Error(msg);
         }
-        if (res) done.push({ name: f.name, result: res });
+        if (res) done.push({ name: job.name, result: res });
       } catch (e) {
-        onError(`${f.name}: ${e instanceof Error ? e.message : "čitanje nije uspjelo"}`);
+        onError(`${job.name}: ${e instanceof Error ? e.message : "čitanje nije uspjelo"}`);
         break;
       }
     }
@@ -804,8 +895,9 @@ function PhotoImport({
   return (
     <View style={{ gap: space.m }}>
       <Body muted>
-        Slikaj ili odaberi stranice bilježnice ili ispisane tablice, može ih više odjednom. Oblik
-        zapisa nije bitan. Prije spremanja vidiš što je pročitano i možeš ispraviti.
+        Slikaj ili odaberi stranice bilježnice ili ispisane tablice, može ih više odjednom, ili
+        odaberi PDF (do 100 stranica). Oblik zapisa nije bitan. Prije spremanja vidiš što je
+        pročitano i možeš ispraviti.
       </Body>
       <Body muted>{PAST_IMPORT_ADDON} Do sezone 2027. besplatno.</Body>
       <View style={{ width: 200 }}>
@@ -820,7 +912,7 @@ function PhotoImport({
       <input
         ref={fileRef}
         type="file"
-        accept="image/*"
+        accept="image/*,application/pdf,.pdf"
         multiple
         style={{ display: "none" }}
         onChange={(e) => {
@@ -830,7 +922,7 @@ function PhotoImport({
         }}
       />
       <Button
-        title={pages.length ? "Dodaj još stranica" : "Slikaj ili odaberi stranice"}
+        title={pages.length ? "Dodaj još stranica" : "Slikaj ili odaberi stranice ili PDF"}
         kind="glass"
         loading={progress != null}
         onPress={() => fileRef.current?.click()}
