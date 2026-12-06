@@ -45,10 +45,12 @@ export const color = {
 
 /** Mekane sjene mat gumba i kartica (CSS box-shadow, radi i u React Nativeu 0.76+). */
 export const shadow = {
+  /** Svijetla mat pločica: svijetla linija gore, tanki rub dolje, mekana dvostruka sjena. */
   raised:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(40, 55, 40, 0.08), 0 6px 14px -6px rgba(80, 105, 78, 0.45)",
+    "inset 0 1px 1px rgba(255, 255, 255, 0.8), inset 0 -2px 0 rgba(61, 80, 64, 0.1), 0 1px 1px rgba(40, 55, 40, 0.1), 0 4px 6px -2px rgba(40, 55, 40, 0.12), 0 12px 20px -8px rgba(80, 105, 78, 0.35)",
+  /** Tamni glavni gumb, isti oblik sjene. */
   primary:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(40, 55, 40, 0.12), 0 8px 16px -8px rgba(80, 105, 78, 0.6)",
+    "inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(0, 0, 0, 0.12), 0 2px 2px rgba(40, 55, 40, 0.15), 0 6px 10px -3px rgba(40, 55, 40, 0.2), 0 14px 24px -10px rgba(61, 80, 64, 0.55)",
   pressed: "inset 0 1px 3px rgba(40, 55, 40, 0.14)",
   card: "0 1px 2px rgba(40, 55, 40, 0.05), 0 10px 22px -14px rgba(40, 55, 40, 0.2)",
 } as const;
@@ -119,7 +121,7 @@ export const fontSize = {
   number: 30,
 } as const;
 
-export const radius = { s: 12, button: 14, m: 18, l: 28, pill: 999 } as const;
+export const radius = { s: 12, button: 16, m: 18, l: 28, pill: 999 } as const;
 
 export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
 

@@ -1,3 +1,4 @@
+import { raisedSurface } from "@obala/theme";
 import { Tabs } from "expo-router";
 import { type ColorValue, StyleSheet, Text, View } from "react-native";
 import { color, fonts } from "@/components/ui";
@@ -13,10 +14,23 @@ export default function TabsLayout() {
   );
 }
 
-/** Naziv kartice s brojem novih stavki (ikone kartice su namjerno skrivene). */
-function TabLabel({ title, tint, count }: { title: string; tint: ColorValue; count?: number }) {
+/**
+ * Naziv kartice (ikone su namjerno skrivene). Odabrana kartica je izdignuta mat pločica,
+ * kao gumbi. Uz naziv može stajati broj novih stavki.
+ */
+function TabLabel({
+  title,
+  tint,
+  focused,
+  count,
+}: {
+  title: string;
+  tint: ColorValue;
+  focused: boolean;
+  count?: number;
+}) {
   return (
-    <View style={s.label}>
+    <View style={[s.label, focused && s.labelOn]}>
       <Text style={[s.text, { color: tint }]} numberOfLines={1}>
         {title}
       </Text>
@@ -40,35 +54,58 @@ function TabsInner() {
         headerShown: false,
         tabBarActiveTintColor: color.buttonText,
         tabBarInactiveTintColor: color.textMuted,
-        tabBarActiveBackgroundColor: color.buttonTop,
         tabBarLabelStyle: { fontFamily: fonts.bodyStrong, fontSize: isAdmin ? 12 : 13 },
         tabBarIconStyle: { display: "none" },
         // Naziv u sredini kartice (ikone su skrivene).
         tabBarLabelPosition: "beside-icon",
         tabBarStyle: { backgroundColor: color.surface, borderTopColor: color.border, height: 64 },
-        tabBarItemStyle: { borderRadius: 14, margin: isAdmin ? 3 : 6 },
+        tabBarItemStyle: { margin: isAdmin ? 2 : 4 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Danas" }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Danas",
+          tabBarLabel: ({ color: tint, focused }) => (
+            <TabLabel title="Danas" tint={tint} focused={focused} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="rezervacije"
         options={{
           title: newCount > 0 ? `Rezervacije, ${newCount} novih` : "Rezervacije",
-          tabBarLabel: ({ color: tint }) => (
-            <TabLabel title="Rezervacije" tint={tint} count={newCount} />
+          tabBarLabel: ({ color: tint, focused }) => (
+            <TabLabel title="Rezervacije" tint={tint} focused={focused} count={newCount} />
           ),
         }}
       />
-      <Tabs.Screen name="predmeti" options={{ title: "Predmeti" }} />
-      <Tabs.Screen name="postavke" options={{ title: "Postavke" }} />
+      <Tabs.Screen
+        name="predmeti"
+        options={{
+          title: "Predmeti",
+          tabBarLabel: ({ color: tint, focused }) => (
+            <TabLabel title="Predmeti" tint={tint} focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="postavke"
+        options={{
+          title: "Postavke",
+          tabBarLabel: ({ color: tint, focused }) => (
+            <TabLabel title="Postavke" tint={tint} focused={focused} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="administracija"
         options={{
           // Kartica postoji samo za administratora.
           href: isAdmin ? undefined : null,
           title: pendingCount > 0 ? `Admin, ${pendingCount} čeka` : "Admin",
-          tabBarLabel: ({ color: tint }) => (
-            <TabLabel title="Admin" tint={tint} count={pendingCount} />
+          tabBarLabel: ({ color: tint, focused }) => (
+            <TabLabel title="Admin" tint={tint} focused={focused} count={pendingCount} />
           ),
         }}
       />
@@ -77,7 +114,17 @@ function TabsInner() {
 }
 
 const s = StyleSheet.create({
-  label: { flexDirection: "row", alignItems: "center" },
+  label: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 42,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  labelOn: raisedSurface,
   text: { fontFamily: fonts.bodyStrong, fontSize: 12 },
   badge: {
     position: "absolute",

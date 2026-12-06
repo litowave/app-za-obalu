@@ -12,6 +12,8 @@ import { color, depth, radius, shadow, sun, touch, type UnitState, unitState } f
 /** Svijetla podignuta ploha: sporedni gumbi, slobodno mjesto, ikone. */
 export const raisedSurface = {
   backgroundColor: color.buttonTop,
+  borderWidth: 1,
+  borderColor: "rgba(61, 80, 64, 0.08)",
   boxShadow: shadow.raised,
 } as const;
 
@@ -30,7 +32,7 @@ export const button = {
   primary: {
     backgroundColor: color.primary,
     boxShadow: shadow.primary,
-    minHeight: touch.button + 4,
+    minHeight: touch.button + 6,
     borderRadius: radius.button,
     paddingHorizontal: 22,
     alignItems: "center",
