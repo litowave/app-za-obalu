@@ -60,11 +60,12 @@ a.lito-btn {
   text-decoration: none;
 }
 .lito-btn.ghost {
-  background: var(--lito-surface);
-  box-shadow:
-    0 4px 0 var(--lito-border),
-    0 10px 18px -12px rgba(70, 140, 130, 0.45),
-    inset 0 0 0 1px var(--lito-border);
+  background: var(--lito-btn-top);
+  color: var(--lito-btn-text);
+  box-shadow: var(--lito-shadow-raised);
+}
+.lito-btn.ghost:active {
+  box-shadow: var(--lito-shadow-pressed);
 }
 
 .tag {
@@ -130,7 +131,7 @@ a.lito-btn {
   width: 18px;
   height: 8px;
   border-radius: 4px;
-  background: #e1ecea;
+  background: var(--lito-sea-light);
 }
 .crowd-scale .steps i.on {
   background: var(--lito-crowd-busy);
@@ -185,7 +186,7 @@ a.lito-btn {
   flex-direction: column;
   background:
     radial-gradient(260px 260px at -40px 0, var(--lito-sea-light), transparent 70%),
-    radial-gradient(240px 240px at 110% 45%, #e9f6f3, transparent 70%);
+    radial-gradient(240px 240px at 110% 45%, var(--lito-surface-sea), transparent 70%);
 }
 .welcome-head {
   display: flex;
@@ -211,9 +212,9 @@ a.lito-btn {
   text-decoration: none;
 }
 .langs a.on {
-  background: linear-gradient(180deg, var(--lito-btn-top), var(--lito-btn-bottom));
+  background: var(--lito-surface);
   color: var(--lito-btn-text);
-  box-shadow: 0 2px 0 var(--lito-btn-edge);
+  box-shadow: 0 1px 2px rgba(40, 55, 40, 0.1);
 }
 .where {
   display: flex;
@@ -259,6 +260,9 @@ a.lito-btn {
   margin-bottom: 24px;
 }
 .tile.lito-btn {
+  color: var(--lito-btn-text);
+  background: var(--lito-btn-top);
+  box-shadow: var(--lito-shadow-raised);
   min-height: 78px;
   padding: 10px 6px;
   border-radius: var(--lito-radius-m);
@@ -379,10 +383,10 @@ a.lito-btn {
   cursor: pointer;
 }
 .chip[aria-pressed="true"] {
-  background: linear-gradient(180deg, var(--lito-btn-top), var(--lito-btn-bottom));
+  background: var(--lito-btn-top);
   border-color: transparent;
   color: var(--lito-btn-text);
-  box-shadow: 0 3px 0 var(--lito-btn-edge);
+  box-shadow: var(--lito-shadow-raised);
 }
 .chip-gap {
   flex: none;
@@ -427,7 +431,7 @@ a.lito-btn {
   border: 0;
   background: none;
   cursor: pointer;
-  filter: drop-shadow(0 3px 4px rgba(31, 79, 75, 0.35));
+  filter: drop-shadow(0 3px 4px rgba(47, 58, 51, 0.35));
 }
 /* Položaj oznake MapLibre piše u transform gumba, pa se povećava samo slika. */
 .pin svg {
@@ -463,7 +467,7 @@ a.lito-btn {
   border-radius: 50%;
   border: 3px solid #fff;
   background: var(--lito-link);
-  box-shadow: 0 0 0 6px rgba(47, 110, 106, 0.2);
+  box-shadow: 0 0 0 6px rgba(79, 106, 76, 0.2);
 }
 .me-home {
   border-radius: 6px;
@@ -718,23 +722,19 @@ a.lito-btn {
   border-radius: var(--lito-radius-s);
   font: 600 15px var(--lito-font-body);
   color: var(--lito-btn-text);
-  background: linear-gradient(180deg, var(--lito-btn-top), var(--lito-btn-bottom));
-  box-shadow:
-    0 4px 0 var(--lito-btn-edge),
-    inset 0 2px 0 rgba(255, 255, 255, 0.9);
-  margin-bottom: 4px;
+  background: var(--lito-btn-top);
+  box-shadow: var(--lito-shadow-raised);
   cursor: pointer;
 }
 .unit.on {
   background: var(--lito-crowd-busy);
   color: #fff;
-  box-shadow: 0 4px 0 var(--lito-crowd-full);
+  box-shadow: var(--lito-shadow-primary);
 }
 .unit:disabled {
   background: var(--lito-pressed);
   color: var(--lito-pressed-text);
-  box-shadow: inset 0 3px 7px rgba(80, 110, 105, 0.3);
-  transform: translateY(3px);
+  box-shadow: var(--lito-shadow-pressed);
   cursor: not-allowed;
   text-decoration: line-through;
 }

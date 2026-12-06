@@ -126,7 +126,7 @@ function Gate() {
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#F3F8F7" },
+  page: { flex: 1, backgroundColor: color.surfaceSea },
   column: {
     flex: 1,
     width: "100%",

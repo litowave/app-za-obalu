@@ -1,5 +1,6 @@
 import { formatEur, priceUnitText } from "@obala/core";
 import type { ItemType, Unit } from "@obala/db";
+import { raisedSurface } from "@obala/theme";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -128,9 +129,7 @@ const s = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: color.buttonTop,
-    borderBottomWidth: 3,
-    borderBottomColor: color.buttonEdge,
+    ...raisedSurface,
     alignItems: "center",
     justifyContent: "center",
   },

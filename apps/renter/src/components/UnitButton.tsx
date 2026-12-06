@@ -1,4 +1,11 @@
-import { color, type UnitState, unitState, unitStyle, unitTextStyle } from "@obala/theme";
+import {
+  color,
+  pressedSurface,
+  type UnitState,
+  unitState,
+  unitStyle,
+  unitTextStyle,
+} from "@obala/theme";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSun } from "@/lib/sun";
 import { CheckIcon, ClockIcon } from "./icons";
@@ -62,7 +69,7 @@ export function UnitButton({
 const styles = StyleSheet.create({
   unit: { paddingHorizontal: 8, flexGrow: 0 },
   inner: { flexDirection: "row", alignItems: "center", gap: 4 },
-  pressed: { borderBottomWidth: 1, marginTop: 3 },
+  pressed: pressedSurface,
   selected: { borderWidth: 3, borderColor: color.link },
   pendingDot: {
     position: "absolute",

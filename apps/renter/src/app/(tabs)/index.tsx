@@ -17,6 +17,7 @@ import {
   zagrebToday,
 } from "@obala/core";
 import type { ItemType, ItemTypeSlot, Unit } from "@obala/db";
+import { raisedSurface, sun } from "@obala/theme";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -809,11 +810,9 @@ const s = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.buttonTop,
-    borderBottomWidth: 4,
-    borderBottomColor: color.buttonEdge,
+    ...raisedSurface,
   },
-  sunButtonOn: { borderWidth: 2, borderColor: "#1F5A55", backgroundColor: color.seaLight },
+  sunButtonOn: { borderWidth: 2, borderColor: sun.border, backgroundColor: color.seaLight },
   dayNav: { width: 44, height: 40, alignItems: "center", justifyContent: "center" },
   revenue: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   small: { fontFamily: fonts.bodyStrong, fontSize: 12.5, color: color.textMuted },

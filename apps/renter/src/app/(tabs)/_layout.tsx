@@ -40,13 +40,13 @@ function TabsInner() {
         headerShown: false,
         tabBarActiveTintColor: color.buttonText,
         tabBarInactiveTintColor: color.textMuted,
-        tabBarActiveBackgroundColor: color.surfaceSea,
+        tabBarActiveBackgroundColor: color.buttonTop,
         tabBarLabelStyle: { fontFamily: fonts.bodyStrong, fontSize: isAdmin ? 12 : 13 },
         tabBarIconStyle: { display: "none" },
         // Naziv u sredini kartice (ikone su skrivene).
         tabBarLabelPosition: "beside-icon",
         tabBarStyle: { backgroundColor: color.surface, borderTopColor: color.border, height: 64 },
-        tabBarItemStyle: { borderRadius: 16, margin: isAdmin ? 3 : 6 },
+        tabBarItemStyle: { borderRadius: 14, margin: isAdmin ? 3 : 6 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Danas" }} />

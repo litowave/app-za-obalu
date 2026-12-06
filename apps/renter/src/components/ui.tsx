@@ -1,9 +1,21 @@
 /**
  * Osnovni dijelovi sučelja prema odobrenom izgledu (@obala/theme):
- * bijela pozadina, jedna nježna morska boja, meki 3D gumbi visoki najmanje 48 px.
+ * bijela pozadina, kadulja zelena, mat gumbi visoki najmanje 48 px.
  */
 
-import { button, card, color, depth, font, fontSize, radius, space, touch } from "@obala/theme";
+import {
+  button,
+  card,
+  color,
+  font,
+  fontSize,
+  radius,
+  raisedSurface,
+  shadow,
+  space,
+  sun,
+  touch,
+} from "@obala/theme";
 import { type ReactNode, useEffect, useRef } from "react";
 import {
   ActivityIndicator,
@@ -76,7 +88,7 @@ export function SectionHeading({ children }: { children: ReactNode }) {
 
 type ButtonKind = "primary" | "glass" | "text";
 
-/** 3D gumb: podignut, a kad se pritisne spusti se. "glass" je sporedna radnja, "text" tiha. */
+/** Mat gumb: tamni je glavna radnja, "glass" svijetla sporedna, "text" tiha. Pritisnut se spusti. */
 export function Button({
   title,
   onPress,
@@ -105,7 +117,8 @@ export function Button({
       style={({ pressed }) => [
         kind === "primary" && button.primary,
         kind === "primary" && pressed && button.primaryPressed,
-        kind === "glass" && [styles.glass, pressed && styles.glassPressed],
+        kind === "glass" && button.secondary,
+        kind === "glass" && pressed && button.secondaryPressed,
         kind === "text" && styles.textButton,
         sunMode && kind !== "text" && styles.sunBorder,
         block && styles.block,
@@ -113,11 +126,15 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={color.buttonText} />
+        <ActivityIndicator color={kind === "primary" ? color.primaryText : color.buttonText} />
       ) : (
         <Text
           style={[
-            kind === "primary" ? button.primaryText : styles.secondaryText,
+            kind === "primary"
+              ? button.primaryText
+              : kind === "glass"
+                ? button.secondaryText
+                : styles.secondaryText,
             { fontFamily: fonts.bodyStrong },
           ]}
         >
@@ -330,17 +347,6 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.6,
     marginTop: space.s,
   },
-  glass: {
-    minHeight: touch.button,
-    borderRadius: radius.pill,
-    paddingHorizontal: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceSea,
-    borderWidth: 1,
-    borderColor: color.seaLight,
-  },
-  glassPressed: { backgroundColor: color.seaLight },
   textButton: {
     minHeight: touch.button,
     alignItems: "center",
@@ -350,7 +356,7 @@ export const styles = StyleSheet.create({
   secondaryText: { color: color.link, fontSize: 16 },
   block: { alignSelf: "stretch" },
   disabled: { opacity: 0.5 },
-  sunBorder: { borderWidth: 2, borderColor: "#1F5A55" },
+  sunBorder: { borderWidth: 2, borderColor: sun.border },
   chip: {
     minHeight: 40,
     paddingHorizontal: 14,
@@ -360,11 +366,7 @@ export const styles = StyleSheet.create({
     borderColor: color.border,
     justifyContent: "center",
   },
-  chipOn: {
-    backgroundColor: color.buttonTop,
-    borderColor: color.buttonEdge,
-    borderBottomWidth: depth.raised - 1,
-  },
+  chipOn: { ...raisedSurface, borderColor: color.buttonEdge },
   chipText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: color.textMuted },
   chipTextOn: { color: color.buttonText },
   chipCount: { fontFamily: fonts.body, fontSize: 12 },
@@ -402,14 +404,8 @@ export const styles = StyleSheet.create({
     fontSize: 18,
     color: color.text,
   },
-  cardShadow: {
-    shadowColor: "#46827D",
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    shadowOffset: { width: 4, height: 8 },
-    elevation: 2,
-  },
-  backdrop: { flex: 1, backgroundColor: "rgba(31, 79, 75, 0.25)" },
+  cardShadow: { boxShadow: shadow.card },
+  backdrop: { flex: 1, backgroundColor: "rgba(47, 58, 51, 0.25)" },
   sheet: {
     maxHeight: "85%",
     width: "100%",
