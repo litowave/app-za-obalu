@@ -35,6 +35,9 @@ export const pressedSurface = {
   boxShadow: shadow.pressed,
 } as const;
 
+/** Zamućenje ispod trake (gornja i donja traka). */
+export const glassBlur = { backdropFilter: glass.cardBlur } as const;
+
 /** Staklena kartica. */
 export const glassCard = {
   backgroundColor: glass.card,

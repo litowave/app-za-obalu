@@ -1,4 +1,4 @@
-import { glass, raisedSurface } from "@obala/theme";
+import { glass, glassBlur, raisedSurface } from "@obala/theme";
 import { Tabs } from "expo-router";
 import { type ColorValue, StyleSheet, Text, View } from "react-native";
 import { color, fonts } from "@/components/ui";
@@ -60,7 +60,7 @@ function TabsInner() {
         tabBarLabelPosition: "beside-icon",
         tabBarStyle: {
           backgroundColor: glass.bar,
-          backdropFilter: glass.cardBlur,
+          ...glassBlur,
           borderTopColor: "rgba(255, 255, 255, 0.7)",
           height: 66,
         },

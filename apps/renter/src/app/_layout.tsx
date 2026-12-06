@@ -1,6 +1,6 @@
 import { Inter_400Regular, Inter_600SemiBold } from "@expo-google-fonts/inter";
 import { Poppins_600SemiBold } from "@expo-google-fonts/poppins";
-import { glass } from "@obala/theme";
+import { glass, glassBlur } from "@obala/theme";
 import { useFonts } from "expo-font";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -147,7 +147,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 255, 255, 0.7)",
     backgroundColor: glass.bar,
-    backdropFilter: glass.cardBlur,
+    ...glassBlur,
   },
   brand: { fontFamily: fonts.heading, fontSize: 15, color: color.buttonText, paddingLeft: 4 },
   logout: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, minHeight: 36 },
