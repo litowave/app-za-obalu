@@ -1,6 +1,6 @@
 /**
  * Osnovni dijelovi sučelja prema odobrenom izgledu (@obala/theme):
- * bijela pozadina, kadulja zelena, mat gumbi visoki najmanje 48 px.
+ * morsko svjetlo ispod, stakleni gumbi i kartice, gumbi visoki najmanje 48 px.
  */
 
 import {
@@ -9,6 +9,7 @@ import {
   color,
   font,
   fontSize,
+  glass,
   radius,
   raisedSurface,
   shadow,
@@ -88,7 +89,7 @@ export function SectionHeading({ children }: { children: ReactNode }) {
 
 type ButtonKind = "primary" | "glass" | "text";
 
-/** Mat gumb: tamni je glavna radnja, "glass" svijetla sporedna, "text" tiha. Pritisnut se spusti. */
+/** Gumb: tamni petrolej je glavna radnja, "glass" stakleni sporedni, "text" tihi. */
 export function Button({
   title,
   onPress,
@@ -318,7 +319,7 @@ export function Row({ children, gap = space.s }: { children: ReactNode; gap?: nu
 }
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.background },
+  screen: { flex: 1, backgroundColor: color.background, backgroundImage: glass.seaGlow },
   scroll: { paddingBottom: 48 },
   // Na računalu i tabletu obrasci ne idu preko cijelog ekrana (mreža na Danas ima svoj raspored).
   screenPad: {
@@ -361,9 +362,9 @@ export const styles = StyleSheet.create({
     minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
-    backgroundColor: color.surface,
+    backgroundColor: "rgba(255, 255, 255, 0.4)",
     borderWidth: 1,
-    borderColor: color.border,
+    borderColor: "rgba(255, 255, 255, 0.6)",
     justifyContent: "center",
   },
   chipOn: { ...raisedSurface, borderColor: color.buttonEdge },

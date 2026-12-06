@@ -1,36 +1,62 @@
 /**
- * Stilovi za React Native (aplikacija za iznajmljivače). Obični objekti, bez uvoza
- * react-native, pa se mogu ubaciti u StyleSheet.create ili koristiti izravno.
+ * Stilovi za React Native (aplikacija za iznajmljivače, radi kao web/PWA). Obični objekti,
+ * bez uvoza react-native, pa se mogu ubaciti u StyleSheet.create ili koristiti izravno.
  *
- * Mat gumbi: puna boja, tanka svijetla linija gore i mekana sjena dolje (boxShadow,
- * React Native 0.76+ i web). Bez gradijenta i bez debelog donjeg ruba.
- * Pritisnut gumb se spusti za 1 px i sjena mu se uvuče.
+ * Staklo: prozirna bijela s prijelazom, zamućenje onoga ispod (backdropFilter),
+ * svijetli rub i meka sjena. backgroundImage i backdropFilter rade na webu;
+ * gdje ne rade, ostaje prozirna boja i sjena.
  */
 
-import { color, depth, radius, shadow, sun, touch, type UnitState, unitState } from "./tokens";
+import {
+  color,
+  depth,
+  glass,
+  radius,
+  shadow,
+  sun,
+  touch,
+  type UnitState,
+  unitState,
+} from "./tokens";
 
-/** Svijetla podignuta ploha: sporedni gumbi, slobodno mjesto, ikone. */
+/** Stakleni gumb: sporedne radnje, slobodno mjesto, odabrana kartica i čip. */
 export const raisedSurface = {
-  backgroundColor: color.buttonTop,
+  backgroundColor: glass.button,
+  backgroundImage: glass.buttonGradient,
+  backdropFilter: glass.buttonBlur,
   borderWidth: 1,
-  borderColor: "rgba(61, 80, 64, 0.08)",
+  borderColor: glass.edge,
   boxShadow: shadow.raised,
 } as const;
 
-/** Pritisnuto stanje bilo kojeg mat gumba. */
+/** Pritisnuto stanje bilo kojeg gumba. */
 export const pressedSurface = {
-  transform: [{ translateY: depth.pressedOffset }],
+  transform: [{ scale: depth.pressedScale }],
   boxShadow: shadow.pressed,
 } as const;
 
+/** Staklena kartica. */
+export const glassCard = {
+  backgroundColor: glass.card,
+  backdropFilter: glass.cardBlur,
+  borderWidth: 1,
+  borderColor: "rgba(255, 255, 255, 0.7)",
+  boxShadow: shadow.card,
+} as const;
+
 const soldBase = {
-  backgroundColor: color.pressed,
+  backgroundColor: glass.sold,
+  borderWidth: 1,
+  borderColor: "rgba(255, 255, 255, 0.4)",
   boxShadow: shadow.pressed,
 } as const;
 
 export const button = {
   primary: {
-    backgroundColor: color.primary,
+    backgroundColor: glass.primary,
+    backdropFilter: glass.buttonBlur,
+    borderWidth: 1,
+    borderColor: glass.primaryEdge,
     boxShadow: shadow.primary,
     minHeight: touch.button + 6,
     borderRadius: radius.button,
@@ -42,7 +68,7 @@ export const button = {
   primaryText: { color: color.primaryText, fontSize: 16, fontWeight: "600" },
   secondary: {
     ...raisedSurface,
-    minHeight: touch.button,
+    minHeight: touch.button + 2,
     borderRadius: radius.button,
     paddingHorizontal: 20,
     alignItems: "center",
@@ -57,15 +83,23 @@ export function unitStyle(state: UnitState, opts: { sunMode?: boolean } = {}) {
   const base = {
     minWidth: touch.unit,
     minHeight: touch.unit,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
   } as const;
   const look = s.look === "raised" ? raisedSurface : soldBase;
   const style = { ...base, ...look };
   if (!opts.sunMode) return style;
+  // Na jakom suncu bez stakla: puna boja i debeli rub.
   return s.look === "raised"
-    ? { ...style, backgroundColor: sun.free, borderWidth: 2, borderColor: sun.border }
+    ? {
+        ...style,
+        backgroundColor: sun.free,
+        backgroundImage: "none",
+        backdropFilter: "none",
+        borderWidth: 2,
+        borderColor: sun.border,
+      }
     : { ...style, backgroundColor: sun.sold, borderWidth: 2, borderColor: sun.soldBorder };
 }
 
@@ -76,9 +110,7 @@ export function unitTextStyle(state: UnitState, opts: { sunMode?: boolean } = {}
 }
 
 export const card = {
-  backgroundColor: color.surface,
+  ...glassCard,
   borderRadius: radius.m,
-  borderWidth: 1,
-  borderColor: color.border,
   padding: 14,
 } as const;

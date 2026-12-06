@@ -1,4 +1,4 @@
-import { raisedSurface } from "@obala/theme";
+import { glass, raisedSurface } from "@obala/theme";
 import { Tabs } from "expo-router";
 import { type ColorValue, StyleSheet, Text, View } from "react-native";
 import { color, fonts } from "@/components/ui";
@@ -58,7 +58,12 @@ function TabsInner() {
         tabBarIconStyle: { display: "none" },
         // Naziv u sredini kartice (ikone su skrivene).
         tabBarLabelPosition: "beside-icon",
-        tabBarStyle: { backgroundColor: color.surface, borderTopColor: color.border, height: 64 },
+        tabBarStyle: {
+          backgroundColor: glass.bar,
+          backdropFilter: glass.cardBlur,
+          borderTopColor: "rgba(255, 255, 255, 0.7)",
+          height: 66,
+        },
         tabBarItemStyle: { margin: isAdmin ? 2 : 4 },
       }}
     >

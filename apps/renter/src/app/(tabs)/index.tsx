@@ -17,7 +17,7 @@ import {
   zagrebToday,
 } from "@obala/core";
 import type { ItemType, ItemTypeSlot, Unit } from "@obala/db";
-import { raisedSurface, sun } from "@obala/theme";
+import { glass, raisedSurface, sun } from "@obala/theme";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -799,7 +799,7 @@ function UnitSheet(props: {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.background },
+  screen: { flex: 1, backgroundColor: color.background, backgroundImage: glass.seaGlow },
   content: { padding: space.l, gap: space.m, paddingBottom: 120 },
   header: { flexDirection: "row", alignItems: "center", gap: space.m },
   date: { fontFamily: fonts.bodyStrong, fontSize: 13, color: color.textMuted },

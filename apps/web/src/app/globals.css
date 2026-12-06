@@ -16,7 +16,8 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--lito-sea-glow), var(--bg);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--lito-font-body);
   -webkit-text-size-adjust: 100%;
@@ -60,7 +61,10 @@ a.lito-btn {
   text-decoration: none;
 }
 .lito-btn.ghost {
-  background: var(--lito-btn-top);
+  background: var(--lito-glass);
+  -webkit-backdrop-filter: var(--lito-glass-blur);
+  backdrop-filter: var(--lito-glass-blur);
+  border: 1px solid var(--lito-glass-edge);
   color: var(--lito-btn-text);
   box-shadow: var(--lito-shadow-raised);
 }
@@ -261,7 +265,10 @@ a.lito-btn {
 }
 .tile.lito-btn {
   color: var(--lito-btn-text);
-  background: var(--lito-btn-top);
+  background: var(--lito-glass);
+  -webkit-backdrop-filter: var(--lito-glass-blur);
+  backdrop-filter: var(--lito-glass-blur);
+  border: 1px solid var(--lito-glass-edge);
   box-shadow: var(--lito-shadow-raised);
   min-height: 78px;
   padding: 10px 6px;
@@ -383,8 +390,10 @@ a.lito-btn {
   cursor: pointer;
 }
 .chip[aria-pressed="true"] {
-  background: var(--lito-btn-top);
-  border-color: transparent;
+  background: var(--lito-glass);
+  -webkit-backdrop-filter: var(--lito-glass-blur);
+  backdrop-filter: var(--lito-glass-blur);
+  border: 1px solid var(--lito-glass-edge);
   color: var(--lito-btn-text);
   box-shadow: var(--lito-shadow-raised);
 }
@@ -718,11 +727,13 @@ a.lito-btn {
 }
 .unit {
   min-height: 52px;
-  border: 0;
   border-radius: var(--lito-radius-s);
   font: 600 15px var(--lito-font-body);
   color: var(--lito-btn-text);
-  background: var(--lito-btn-top);
+  background: var(--lito-glass);
+  -webkit-backdrop-filter: var(--lito-glass-blur);
+  backdrop-filter: var(--lito-glass-blur);
+  border: 1px solid var(--lito-glass-edge);
   box-shadow: var(--lito-shadow-raised);
   cursor: pointer;
 }
