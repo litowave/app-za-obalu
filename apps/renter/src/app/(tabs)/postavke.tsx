@@ -680,8 +680,8 @@ export default function Postavke() {
           <View style={s.block}>
             <SectionHeading>Izvještaji</SectionHeading>
             <Body muted>
-              Prihod po godinama i mjesecima, usporedba dan po dan i unos prošlih sezona iz
-              bilježnice, Excela ili sa slike.
+              Prihod po godinama i mjesecima, usporedba dan po dan i unos prošlih godina (ručno,
+              učitavanjem slike, PDF-a ili Excel tablice).
             </Body>
             <Button
               title="Otvori izvještaje"
