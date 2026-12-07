@@ -4,7 +4,7 @@
 -- 1. Dio dana može imati vlastita pravila rezervacija (koliko dana unaprijed, otvaranje,
 --    zatvaranje, rok dolaska). Bez njih vrijede pravila predmeta, pa objekta.
 -- 2. Cabane (odluka 7. 12. 2026.): rezervacije 7 dana unaprijed; za današnji dan zatvaraju se
---    u 8:00. PD2 se rezervira samo za današnji dan, od 12:00 do 15:00, dolazak do 15:30.
+--    u 8:00. PD2 se rezervira samo za današnji dan, od 12:00 do kraja dana.
 -- 3. request_reservation: više dana odjednom (p_dates), obavezno ime i e-mail, broj mobitela
 --    nije obavezan, napomena gosta (p_note) sprema se uz rezervaciju.
 
@@ -28,13 +28,15 @@ alter table public.bookings
 grant select (customer_email) on public.bookings to authenticated;
 
 -- Pravila za predmet i (neobavezno) dio dana: dio dana, pa predmet, pa objekt.
+-- Rok dolaska 23:59:59 znači "vrijedi do kraja dana" (bez roka), i nadjačava rok predmeta.
 create function public.effective_booking_rules(p_item_type_id uuid, p_slot_id uuid)
 returns table (hold_until time, opens_days_before smallint, opens_at time, closes_at time)
 language sql stable security definer
 set search_path = ''
 as $$
   select
-    coalesce(s.reservation_hold_until, t.reservation_hold_until, b.reservation_hold_until),
+    nullif(coalesce(s.reservation_hold_until, t.reservation_hold_until, b.reservation_hold_until),
+           time '23:59:59'),
     coalesce(s.booking_opens_days_before, t.booking_opens_days_before, b.booking_opens_days_before),
     coalesce(s.booking_opens_at, t.booking_opens_at, b.booking_opens_at),
     coalesce(s.booking_closes_at, t.booking_closes_at, b.booking_closes_at,
@@ -185,7 +187,7 @@ as $$
   cross join (values
     ('Cijeli dan', time '09:00', null::time, 0, null::smallint, null::time, null::time, null::time),
     ('PD1', time '09:00', time '15:00', 1, null, null, null, null),
-    ('PD2', time '15:00', null::time, 2, 0::smallint, time '12:00', time '15:00', time '15:30')
+    ('PD2', time '15:00', null::time, 2, 0::smallint, time '12:00', time '23:59:59', time '23:59:59')
   ) as s(name, starts_at, ends_at, sort_order, days, opens, closes, hold)
   where t.id = p_item_type_id
     and not exists (
@@ -236,8 +238,8 @@ where t.id = s.item_type_id and t.template_key = 'cabana' and s.archived_at is n
   and s.name = 'PD2' and s.starts_at = '13:00' and s.ends_at is null;
 
 update public.item_type_slots s
-set booking_opens_days_before = 0, booking_opens_at = '12:00', booking_closes_at = '15:00',
-    reservation_hold_until = '15:30', reservable = t.reservable
+set booking_opens_days_before = 0, booking_opens_at = '12:00', booking_closes_at = '23:59:59',
+    reservation_hold_until = '23:59:59', reservable = t.reservable
 from public.item_types t
 where t.id = s.item_type_id and t.template_key = 'cabana' and s.archived_at is null
   and s.name = 'PD2' and s.starts_at = '15:00' and s.booking_opens_days_before is null;

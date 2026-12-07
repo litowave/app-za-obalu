@@ -32,13 +32,13 @@ select is(
                 to_char(closes_at at time zone 'Europe/Zagreb', 'YYYY-MM-DD HH24:MI')]
      from public.booking_window('d0000000-0000-0000-0000-000000000021', '2027-07-15',
        (select id from public.item_type_slots where item_type_id = 'd0000000-0000-0000-0000-000000000021' and name = 'PD2'))),
-  array['2027-07-15 12:00', '2027-07-15 15:00'],
-  'PD2: samo isti dan od 12:00 do 15:00');
+  array['2027-07-15 12:00', '2027-07-15 23:59'],
+  'PD2: samo isti dan od 12:00 do kraja dana');
 
 select is(
   (select hold_until from public.effective_booking_rules('d0000000-0000-0000-0000-000000000021',
      (select id from public.item_type_slots where item_type_id = 'd0000000-0000-0000-0000-000000000021' and name = 'PD2'))),
-  '15:30'::time, 'PD2: dolazak do 15:30');
+  null::time, 'PD2: bez roka dolaska, vrijedi do kraja dana');
 
 set local role anon;
 select is(

@@ -69,12 +69,12 @@ where id = 'b0000000-0000-0000-0000-000000000001';
 -- Dijelovi dana za cabane (6.1.3). Cijene polovica su primjer, vlasnik ih mijenja.
 -- Zadane dijelove dana iz predloška zamjenjujemo ovima, sa stalnim id-jevima za testove.
 delete from public.item_type_slots where item_type_id = 'b0000000-0000-0000-0000-000000000001';
--- PD2 se rezervira samo za isti dan, od 12:00 do 15:00, dolazak do 15:30.
+-- PD2 se rezervira samo za isti dan, od 12:00 do kraja dana.
 insert into public.item_type_slots (id, item_type_id, name, starts_at, ends_at, price_cents, reservable, sort_order,
                                     booking_opens_days_before, booking_opens_at, booking_closes_at, reservation_hold_until) values
   ('e0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'Cijeli dan',  '09:00', null,    8000, true, 1, null, null, null, null),
   ('e0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'PD1',         '09:00', '15:00', 5000, true, 2, null, null, null, null),
-  ('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'PD2',         '15:00', null,    4000, true, 3, 0, '12:00', '15:00', '15:30');
+  ('e0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'PD2',         '15:00', null,    4000, true, 3, 0, '12:00', '23:59:59', '23:59:59');
 
 select public.add_units('b0000000-0000-0000-0000-000000000001', 8);
 select public.add_units('b0000000-0000-0000-0000-000000000002', 30);
