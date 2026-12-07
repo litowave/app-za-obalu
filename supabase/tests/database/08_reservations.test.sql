@@ -28,7 +28,7 @@ insert into public.push_tokens (token, user_id, business_id, p256dh, auth) value
 -- Turist rezervira dva kompleta za sutra.
 set local role anon;
 select from public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1,
-  'Obitelj Horvat', '098 111 222', true, null, 2);
+  'Obitelj Horvat', '098 111 222', true, null, 2, p_email => 'horvat@test.hr');
 reset role;
 set constraints all immediate;
 

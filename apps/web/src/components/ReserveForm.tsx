@@ -29,7 +29,7 @@ function errorKey(message: string | undefined): string {
   if (/nije moguća/i.test(m)) return "blocked";
   if (/zatvorene|otvaraju se/i.test(m)) return "closed";
   if (/dovoljno slobodnih/i.test(m)) return "full";
-  if (/ime i broj/i.test(m)) return "input";
+  if (/ime i e-mail|mobitela nije/i.test(m)) return "input";
   return "generic";
 }
 
@@ -41,10 +41,11 @@ function zagrebTime(iso: string, locale: string) {
   });
 }
 
-/** Rezervacija (T4): vrsta, datum, dio dana, mjesto ili količina, ime, broj i potvrda roka. */
+/** Rezervacija (T4): vrsta, jedan ili više dana, dio dana, mjesto ili količina, ime, e-mail, napomena. */
 export function ReserveForm({ business }: { business: PublicBusiness }) {
   const t = useTranslations("reserve");
   const tl = useTranslations("legal");
+  const tb = useTranslations("business");
   const locale = useLocale();
   const router = useRouter();
   const offers = useMemo(() => business.offers.filter((o) => o.reservable), [business]);
@@ -58,15 +59,18 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
   const [offerId, setOfferId] = useState(offers[0]?.id ?? "");
   const offer: PublicOffer | undefined = offers.find((o) => o.id === offerId);
   const slots = offer?.slots.filter((s) => s.reservable) ?? [];
-  const [date, setDate] = useState(today);
+  const [picks, setPicks] = useState<string[]>([today]);
   const [slotId, setSlotId] = useState<string | null>(null);
-  const [avail, setAvail] = useState<Availability | null>(null);
+  // Stanje rezervacija za svaki odabrani dan, istim redom kao `picks`.
+  const [avail, setAvail] = useState<Availability[]>([]);
   const [units, setUnits] = useState<UnitState[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [note, setNote] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,29 +90,48 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
     setPicked([]);
     setError(null);
     const db = supabase();
-    void Promise.all([
-      db.rpc("reservation_availability", { p_item_type_id: offer.id, p_date: date }),
-      db.rpc("available_units", {
-        p_item_type_id: offer.id,
-        p_date: date,
-        ...(slotId ? { p_slot_id: slotId } : {}),
-      }),
-    ]).then(([a, u]) => {
+    const days = [...picks].sort();
+    void Promise.all(
+      days.map((d) =>
+        Promise.all([
+          db.rpc("reservation_availability", {
+            p_item_type_id: offer.id,
+            p_date: d,
+            ...(slotId ? { p_slot_id: slotId } : {}),
+          }),
+          db.rpc("available_units", {
+            p_item_type_id: offer.id,
+            p_date: d,
+            ...(slotId ? { p_slot_id: slotId } : {}),
+          }),
+        ]),
+      ),
+    ).then((res) => {
       if (stale) return;
       setLoading(false);
       setAvail(
-        (a.data?.[0] as Availability | undefined) ?? {
-          state: "unavailable",
-          opens_at: null,
-          hold_until: null,
-        },
+        res.map(
+          ([a]) =>
+            (a.data?.[0] as Availability | undefined) ?? {
+              state: "unavailable",
+              opens_at: null,
+              hold_until: null,
+            },
+        ),
       );
-      setUnits((u.data as UnitState[] | null) ?? []);
+      // Mjesto je slobodno samo ako je slobodno sve odabrane dane.
+      const lists = res.map(([, u]) => (u.data as UnitState[] | null) ?? []);
+      setUnits(
+        (lists[0] ?? []).map((u) => ({
+          ...u,
+          is_free: lists.every((l) => l.find((x) => x.unit_id === u.unit_id)?.is_free === true),
+        })),
+      );
     });
     return () => {
       stale = true;
     };
-  }, [offer, date, slotId]);
+  }, [offer, picks, slotId]);
 
   if (!offer) return <p className="lead">{t("unavailable")}</p>;
 
@@ -117,14 +140,21 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
   const count = guestChoice ? picked.length : quantity;
   const slot = slots.find((s) => s.id === slotId);
   const unitPrice = slot ? slot.price_cents : offer.price_cents;
+  const days = [...picks].sort();
   // Rok dolaska prošao je ako je danas i vrijeme je iza roka: baza takvu rezervaciju odbija.
-  const holdPassed = avail?.hold_until ? new Date(avail.hold_until) <= new Date() : false;
-  const open = avail?.state === "open" && !holdPassed;
+  const isOpen = (a: Availability) =>
+    a.state === "open" && !(a.hold_until && new Date(a.hold_until) <= new Date());
+  const blockedAt = avail.findIndex((a) => !isOpen(a));
+  const blocked = blockedAt >= 0 ? avail[blockedAt] : undefined;
+  const open = avail.length > 0 && blockedAt < 0;
+  const firstHold = avail[0]?.hold_until ?? null;
+  const phoneOk = phone.replace(/\D/g, "").length >= 8;
   const canSend =
     open &&
     count > 0 &&
     name.trim().length >= 2 &&
-    phone.replace(/\D/g, "").length >= 8 &&
+    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) &&
+    phoneOk &&
     accepted;
 
   async function submit() {
@@ -133,9 +163,12 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
     setError(null);
     const { data, error: e } = await supabase().rpc("request_reservation", {
       p_item_type_id: offer.id,
-      p_date: date,
+      p_date: days[0] ?? today,
+      p_dates: days,
       p_customer_name: name.trim(),
+      p_email: email.trim(),
       p_customer_phone: phone.trim(),
+      ...(note.trim() ? { p_note: note.trim() } : {}),
       p_accepted_terms: accepted,
       ...(guestChoice ? { p_unit_ids: picked } : { p_quantity: quantity }),
       ...(slotId ? { p_slot_id: slotId } : {}),
@@ -149,6 +182,12 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
     router.push(`/r/${token}`);
   }
 
+  const dayName = (d: string) =>
+    new Date(`${d}T12:00:00`).toLocaleDateString(locale, {
+      weekday: "long",
+      day: "numeric",
+      month: "numeric",
+    });
   const dayLabel = (d: string, i: number) =>
     i === 0
       ? t("today")
@@ -191,14 +230,23 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
 
       <fieldset>
         <legend>{t("date")}</legend>
+        <p className="muted">{t("dateHint")}</p>
         <div className="choice scroll">
           {dates.map((d, i) => (
             <button
               key={d}
               type="button"
               className="chip"
-              aria-pressed={d === date}
-              onClick={() => setDate(d)}
+              aria-pressed={picks.includes(d)}
+              onClick={() =>
+                setPicks(
+                  picks.includes(d)
+                    ? picks.length > 1
+                      ? picks.filter((x) => x !== d)
+                      : picks
+                    : [...picks, d],
+                )
+              }
             >
               {dayLabel(d, i)}
             </button>
@@ -218,7 +266,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
                 aria-pressed={s.id === slotId}
                 onClick={() => setSlotId(s.id)}
               >
-                {s.name}
+                {s.name} ({s.starts_at}–{s.ends_at ?? tb("sunset")})
                 {s.price_cents != null ? ` · ${formatEur(s.price_cents)}` : ""}
               </button>
             ))}
@@ -228,20 +276,21 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
 
       {loading ? <p className="muted">{t("loading")}</p> : null}
 
-      {!loading && avail && !open ? (
+      {!loading && blocked ? (
         <p className="notice">
-          {avail.state === "not_yet_open" && avail.opens_at
+          {blocked.state === "not_yet_open" && blocked.opens_at
             ? t("notYetOpen", {
-                when: new Date(avail.opens_at).toLocaleString(locale, {
+                day: dayName(days[blockedAt] ?? today),
+                when: new Date(blocked.opens_at).toLocaleString(locale, {
                   weekday: "long",
                   hour: "2-digit",
                   minute: "2-digit",
                   timeZone: "Europe/Zagreb",
                 }),
               })
-            : avail.state === "unavailable"
+            : blocked.state === "unavailable"
               ? t("unavailable")
-              : t("closed")}
+              : t("closed", { day: dayName(days[blockedAt] ?? today) })}
         </p>
       ) : null}
 
@@ -317,6 +366,17 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
             />
           </label>
           <label className="field">
+            <span>{t("email")}</span>
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              autoComplete="email"
+              required
+            />
+            <small className="muted">{t("emailHint")}</small>
+          </label>
+          <label className="field">
             <span>{t("phone")}</span>
             <input
               value={phone}
@@ -326,11 +386,21 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
               placeholder="+385 91 234 5678"
               required
             />
-            <small className="muted">{t("phoneHint")}</small>
+          </label>
+          <label className="field">
+            <span>{t("note")}</span>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value.slice(0, 500))}
+              rows={3}
+            />
+            <small className="muted">{t("noteHint")}</small>
           </label>
 
           {unitPrice != null && count > 0 ? (
-            <p className="muted">{t("price", { price: formatEur(unitPrice * count) })}</p>
+            <p className="muted">
+              {t("price", { price: formatEur(unitPrice * count * days.length) })}
+            </p>
           ) : null}
 
           <label className="terms lito-card">
@@ -340,9 +410,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
               onChange={(e) => setAccepted(e.target.checked)}
             />
             <span>
-              {avail?.hold_until
-                ? t("terms", { time: zagrebTime(avail.hold_until, locale) })
-                : t("termsNoHold")}
+              {firstHold ? t("terms", { time: zagrebTime(firstHold, locale) }) : t("termsNoHold")}
               {business.reservation_note ? (
                 <>
                   <br />
@@ -360,14 +428,14 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
 
           <p className="muted small">
             {tl.rich("accept", {
-              terms: () => (
+              terms: (chunks) => (
                 <Link href="/uvjeti" target="_blank">
-                  {tl("termsLink")}
+                  {chunks}
                 </Link>
               ),
-              privacy: () => (
+              privacy: (chunks) => (
                 <Link href="/privatnost" target="_blank">
-                  {tl("privacyLink")}
+                  {chunks}
                 </Link>
               ),
             })}

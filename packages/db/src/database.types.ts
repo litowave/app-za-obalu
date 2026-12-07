@@ -42,6 +42,7 @@ export type Database = {
           checked_in_at: string | null;
           created_at: string;
           created_by: string | null;
+          customer_email: string | null;
           customer_name: string | null;
           customer_phone: string | null;
           ends_at: string | null;
@@ -71,6 +72,7 @@ export type Database = {
           checked_in_at?: string | null;
           created_at?: string;
           created_by?: string | null;
+          customer_email?: string | null;
           customer_name?: string | null;
           customer_phone?: string | null;
           ends_at?: string | null;
@@ -99,6 +101,7 @@ export type Database = {
           checked_in_at?: string | null;
           created_at?: string;
           created_by?: string | null;
+          customer_email?: string | null;
           customer_name?: string | null;
           customer_phone?: string | null;
           ends_at?: string | null;
@@ -300,6 +303,7 @@ export type Database = {
           phone: string | null;
           place: string | null;
           plan: Database["public"]["Enums"]["business_plan"];
+          plan_locked_until: string | null;
           reservation_hold_until: string | null;
           reservation_note: string | null;
           reservations_enabled: boolean;
@@ -333,6 +337,7 @@ export type Database = {
           phone?: string | null;
           place?: string | null;
           plan?: Database["public"]["Enums"]["business_plan"];
+          plan_locked_until?: string | null;
           reservation_hold_until?: string | null;
           reservation_note?: string | null;
           reservations_enabled?: boolean;
@@ -365,6 +370,7 @@ export type Database = {
           phone?: string | null;
           place?: string | null;
           plan?: Database["public"]["Enums"]["business_plan"];
+          plan_locked_until?: string | null;
           reservation_hold_until?: string | null;
           reservation_note?: string | null;
           reservations_enabled?: boolean;
@@ -436,6 +442,9 @@ export type Database = {
         Row: {
           archived_at: string | null;
           business_id: string;
+          booking_closes_at: string | null;
+          booking_opens_at: string | null;
+          booking_opens_days_before: number | null;
           created_at: string;
           ends_at: string | null;
           ends_at_sunset: boolean | null;
@@ -443,6 +452,7 @@ export type Database = {
           item_type_id: string;
           name: string;
           price_cents: number | null;
+          reservation_hold_until: string | null;
           reservable: boolean;
           sort_order: number;
           starts_at: string;
@@ -452,6 +462,9 @@ export type Database = {
         Insert: {
           archived_at?: string | null;
           business_id: string;
+          booking_closes_at?: string | null;
+          booking_opens_at?: string | null;
+          booking_opens_days_before?: number | null;
           created_at?: string;
           ends_at?: string | null;
           ends_at_sunset?: never;
@@ -459,6 +472,7 @@ export type Database = {
           item_type_id: string;
           name: string;
           price_cents?: number | null;
+          reservation_hold_until?: string | null;
           reservable?: boolean;
           sort_order?: number;
           starts_at: string;
@@ -467,6 +481,9 @@ export type Database = {
         Update: {
           archived_at?: string | null;
           business_id?: string;
+          booking_closes_at?: string | null;
+          booking_opens_at?: string | null;
+          booking_opens_days_before?: number | null;
           created_at?: string;
           ends_at?: string | null;
           ends_at_sunset?: never;
@@ -474,6 +491,7 @@ export type Database = {
           item_type_id?: string;
           name?: string;
           price_cents?: number | null;
+          reservation_hold_until?: string | null;
           reservable?: boolean;
           sort_order?: number;
           starts_at?: string;
@@ -1084,6 +1102,13 @@ export type Database = {
       };
     };
     Functions: {
+      admin_set_plan: {
+        Args: {
+          p_business_id: string;
+          p_plan: Database["public"]["Enums"]["business_plan"];
+        };
+        Returns: undefined;
+      };
       accept_invites: { Args: Record<PropertyKey, never>; Returns: number };
       add_units: {
         Args: { p_count: number; p_item_type_id: string };
@@ -1403,11 +1428,14 @@ export type Database = {
       release_expired_reservations: { Args: Record<PropertyKey, never>; Returns: number };
       request_reservation: {
         Args: {
-          p_accepted_terms: boolean;
+          p_accepted_terms?: boolean;
           p_customer_name: string;
-          p_customer_phone: string;
+          p_customer_phone?: string;
           p_date: string;
+          p_dates?: string[];
+          p_email?: string;
           p_item_type_id: string;
+          p_note?: string;
           p_quantity?: number;
           p_slot_id?: string;
           p_unit_ids?: string[];
@@ -1421,7 +1449,7 @@ export type Database = {
         }[];
       };
       reservation_availability: {
-        Args: { p_date: string; p_item_type_id: string };
+        Args: { p_date: string; p_item_type_id: string; p_slot_id?: string };
         Returns: {
           closes_at: string;
           hold_until: string;
@@ -1442,6 +1470,7 @@ export type Database = {
           lat: number;
           lng: number;
           service_date: string;
+          service_dates: string[];
           slot_name: string;
           status: Database["public"]["Enums"]["booking_status"];
           unit_labels: string[];

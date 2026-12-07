@@ -71,11 +71,16 @@ export default async function MyReservation({
       minute: "2-digit",
       timeZone: "Europe/Zagreb",
     });
-  const day = new Date(`${r.service_date}T12:00:00`).toLocaleDateString(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  const dates = r.service_dates?.length ? r.service_dates : [r.service_date];
+  const day = dates
+    .map((d) =>
+      new Date(`${d}T12:00:00`).toLocaleDateString(locale, {
+        weekday: dates.length > 1 ? "short" : "long",
+        day: "numeric",
+        month: "long",
+      }),
+    )
+    .join(", ");
   const active = r.status === "reserved";
   const what = [r.item_type_name, r.slot_name].filter(Boolean).join(", ");
 

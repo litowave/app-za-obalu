@@ -186,6 +186,11 @@ function ReservationCard(props: {
         {props.typeName} {props.labels.join(", ")}
         {props.slotName ? ` · ${props.slotName}` : ""}
       </Text>
+      {r.note ? (
+        <Text style={s.note} numberOfLines={2}>
+          „{r.note}”
+        </Text>
+      ) : null}
       <View style={s.cardBottom}>
         <View style={s.hold}>
           <ClockIcon size={14} color={color.buttonText} />
@@ -275,6 +280,15 @@ function ReservationSheet(props: {
           {formatDayRelative(r.date, props.today).toLowerCase()}
           {r.holdUntil ? ` · rok ${zagrebClock(r.holdUntil)}` : ""}
         </Body>
+        {r.note ? <Body>Napomena: {r.note}</Body> : null}
+        {r.email ? (
+          <Button
+            title={`Piši na ${r.email}`}
+            kind="glass"
+            onPress={() => void Linking.openURL(`mailto:${r.email}`)}
+            block
+          />
+        ) : null}
         {r.phone ? (
           <Button
             title={`Nazovi ${r.phone}`}
@@ -438,6 +452,7 @@ const s = StyleSheet.create({
     color: color.textMuted,
   },
   places: { fontFamily: fonts.body, fontSize: 15, color: color.text },
+  note: { fontFamily: fonts.body, fontSize: 14, color: color.textMuted, fontStyle: "italic" },
   cardBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   hold: { flexDirection: "row", alignItems: "center", gap: 6 },
   holdText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: color.buttonText },

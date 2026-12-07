@@ -15,29 +15,29 @@ select from public.add_units('d0000000-0000-0000-0000-000000000001', 3);
 set local role anon;
 select is(
   (select (hold_until at time zone 'Europe/Zagreb')::time
-     from public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ana', '091 123 456', true)),
+     from public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ana', '091 123 456', true, p_email => 'ana@test.hr')),
   '11:00'::time,
   'turistička rezervacija dobiva rok dolaska'
 );
 select throws_ok(
-  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ivo', '091000000', false) $$,
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ivo', '091000000', false, p_email => 'ivo@test.hr') $$,
   'P0001', 'Potvrdite da razumijete uvjete rezervacije',
   'bez kvačice nema rezervacije'
 );
 select throws_ok(
-  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ana opet', '+385 91 123 456', true) $$,
-  'P0001', 'S ovim brojem već imate rezervaciju za taj dan',
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ana opet', '+385 91 123 456', true, p_email => 'ana2@test.hr') $$,
+  'P0001', 'Već imate rezervaciju za ' || to_char(current_date + 1, 'DD.MM.'),
   'jedan broj, jedna rezervacija po objektu za isti dan'
 );
 select is(
   (select cardinality(unit_labels)
-     from public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Obitelj Horvat', '098 111 222', true, null, 2)),
+     from public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Obitelj Horvat', '098 111 222', true, null, 2, p_email => 'horvat@test.hr')),
   2,
   'više jedinica jednom rezervacijom'
 );
 select throws_ok(
-  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ivo', '091000000', true) $$,
-  'P0001', 'Nema dovoljno slobodnih mjesta za taj dan',
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 1, 'Ivo', '091000000', true, p_email => 'ivo@test.hr') $$,
+  'P0001', 'Nema dovoljno slobodnih mjesta za ' || to_char(current_date + 1, 'DD.MM.'),
   'kad je sve zauzeto, rezervacija se odbija'
 );
 select throws_ok($$ select * from public.bookings $$, '42501', null, 'anonimni korisnik ne čita bookings');

@@ -25,6 +25,8 @@ export interface ReservationRow
   > {
   seen_at: string | null;
   created_at: string;
+  customer_email?: string | null;
+  note?: string | null;
 }
 
 export interface UnitRef {
@@ -42,6 +44,9 @@ export interface Reservation {
   holdUntil: string | null;
   name: string | null;
   phone: string | null;
+  email: string | null;
+  /** Napomena gosta s karte, npr. da želi više dana. */
+  note: string | null;
   source: BookingSource;
   isNew: boolean;
   createdAt: string;
@@ -79,6 +84,8 @@ export function groupReservations(
         holdUntil: r.hold_until,
         name: r.customer_name,
         phone: r.customer_phone,
+        email: r.customer_email ?? null,
+        note: r.note ?? null,
         source: r.source,
         isNew: false,
         createdAt: r.created_at,

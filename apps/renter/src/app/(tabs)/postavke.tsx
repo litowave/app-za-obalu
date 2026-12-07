@@ -1,4 +1,4 @@
-import type { Business, BusinessCategory, MemberRole } from "@obala/db";
+import type { Business, BusinessCategory, BusinessPlan, MemberRole } from "@obala/db";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -87,6 +87,12 @@ function publicationStatus(b: Business): string {
   if (!b.approved_at)
     return "Zahtjev za objavu je poslan. Objekt se pojavljuje turistima nakon odobrenja.";
   return "Na karti i u QR vodiču za turiste.";
+}
+
+/** 2027-12-31 → 31. 12. 2027. */
+function dateHr(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${Number(d)}. ${Number(m)}. ${y}.`;
 }
 
 function paidText(b: Business): string {
@@ -230,6 +236,8 @@ export default function Postavke() {
   const hasLocation = b.lat != null && b.lng != null;
   // Promjene odobrenog objekta idu na provjeru (administrator ih radi odmah).
   const reviewed = !!b.approved_at && !b.is_demo && !isAdmin;
+  const planLocked =
+    !!b.plan_locked_until && b.plan_locked_until >= new Date().toISOString().slice(0, 10);
 
   async function update(key: string, patch: Partial<Business>) {
     if (!b) return;
@@ -250,6 +258,21 @@ export default function Postavke() {
     await refresh();
     await loadPending();
     return true;
+  }
+
+  async function changePlan(plan: BusinessPlan) {
+    if (!b || plan === b.plan) return;
+    if (!isAdmin) return void update("plan", { plan });
+    setBusy("plan");
+    setError(null);
+    setErrorFor("plan");
+    const { error: e } = await supabase.rpc("admin_set_plan", {
+      p_business_id: b.id,
+      p_plan: plan,
+    });
+    setBusy(null);
+    if (e) return void setError(errorMessage(e));
+    await refresh();
   }
 
   async function saveProfile() {
@@ -366,7 +389,11 @@ export default function Postavke() {
     setError(null);
     const { error: e } = await supabase
       .from("profiles")
-      .update({ company_name: name, company_oib: oib, company_address: address })
+      .update({
+        company_name: name,
+        company_oib: oib,
+        company_address: address,
+      })
       .eq("id", userId);
     setBusy(null);
     if (e) {
@@ -440,7 +467,17 @@ export default function Postavke() {
         <>
           <View style={s.block}>
             <SectionHeading>Paket</SectionHeading>
-            <PlanPicker value={b.plan} onChange={(plan) => void update("plan", { plan })} />
+            <PlanPicker
+              value={b.plan}
+              floor={planLocked && !isAdmin ? b.plan : undefined}
+              onChange={(plan) => void changePlan(plan)}
+            />
+            {planLocked ? (
+              <Body muted>
+                {`Paket vrijedi do ${dateHr(b.plan_locked_until!)} Do tada se može prijeći samo na veći paket.`}
+                {isAdmin ? " Kao administrator možeš ga promijeniti." : ""}
+              </Body>
+            ) : null}
             <Body muted>{paidText(b)}</Body>
             {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
           </View>
@@ -919,7 +956,12 @@ const s = StyleSheet.create({
   pending: { gap: 6, borderColor: color.buttonText, borderWidth: 1 },
   member: { flexDirection: "row", alignItems: "center", gap: space.m },
   teamCard: { gap: space.xs },
-  memberName: { flex: 1, fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
+  memberName: {
+    flex: 1,
+    fontFamily: fonts.bodyStrong,
+    fontSize: 15,
+    color: color.text,
+  },
   branch: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
   memberRole: { fontFamily: fonts.body, fontSize: 13, color: color.textMuted },
 });
