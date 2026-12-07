@@ -94,7 +94,7 @@
     "button": "Rezerviraj",
     "title": "Rezervacija",
     "what": "Što rezervirate?",
-    "date": "Datum",
+    "date": "Datumi",
     "today": "Danas",
     "tomorrow": "Sutra",
     "slot": "Dio dana",
@@ -102,13 +102,12 @@
     "placeHint": "Sive su zauzete. Možete odabrati više mjesta.",
     "quantity": "Koliko?",
     "free": "{count, plural, one {# slobodno} few {# slobodna} other {# slobodnih}}",
-    "none": "Za taj dan nema slobodnih mjesta.",
-    "notYetOpen": "Rezervacije za ovaj dan otvaraju se {when}.",
-    "closed": "Za ovaj dan rezervacije su zatvorene. Dođite izravno.",
+    "none": "Nema mjesta koje je slobodno sve odabrane dane.",
+    "notYetOpen": "Rezervacije za {day} otvaraju se {when}.",
+    "closed": "Za {day} rezervacije su zatvorene. Dođite izravno ili odaberite drugi dan.",
     "unavailable": "Ova ponuda se trenutno ne može rezervirati.",
-    "name": "Ime i prezime",
-    "phone": "Broj mobitela",
-    "phoneHint": "Objekt vas može nazvati ako bude potrebno.",
+    "name": "Ime",
+    "phone": "Broj mobitela (neobavezno)",
     "price": "Cijena za orijentaciju: {price}. Plaćanje na licu mjesta.",
     "terms": "Razumijem da se rezervacija automatski poništava ako ne dođem do {time}.",
     "termsNoHold": "Razumijem da rezervaciju trebam otkazati ako ne dolazim.",
@@ -118,12 +117,17 @@
     "err": {
       "generic": "Rezervacija nije uspjela. Pokušajte ponovno.",
       "taken": "Odabrano mjesto je upravo zauzeto. Odaberite drugo.",
-      "samePhone": "S ovim brojem već imate rezervaciju za taj dan.",
+      "samePhone": "Za jedan od odabranih dana već imate rezervaciju.",
       "blocked": "Rezervacija s ovim brojem nije moguća. Nazovite objekt.",
       "closed": "Za ovaj dan rezervacije su zatvorene. Dođite izravno.",
-      "full": "Nema dovoljno slobodnih mjesta za taj dan.",
-      "input": "Upišite ime i broj mobitela."
-    }
+      "full": "Nema dovoljno slobodnih mjesta za sve odabrane dane.",
+      "input": "Upišite ime i ispravan e-mail."
+    },
+    "dateHint": "Možete odabrati više dana.",
+    "email": "E-mail",
+    "emailHint": "Na ovu adresu stiže potvrda rezervacije.",
+    "note": "Napomena (neobavezno)",
+    "noteHint": "Npr. ako želite više dana nego što se može odabrati, napišite to ovdje i objekt će vam rezervaciju dopuniti."
   },
   "my": {
     "title": "Vaša rezervacija",
@@ -148,7 +152,7 @@
   "legal": {
     "terms": "Uvjeti korištenja",
     "privacy": "Privatnost",
-    "accept": "Slanjem rezervacije prihvaćate {terms} i {privacy}.",
+    "accept": "Slanjem rezervacije prihvaćate <terms>uvjete korištenja</terms> i <privacy>izjavu o privatnosti</privacy>.",
     "termsLink": "uvjete korištenja",
     "privacyLink": "izjavu o privatnosti"
   }

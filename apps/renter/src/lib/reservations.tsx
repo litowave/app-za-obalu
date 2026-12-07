@@ -92,7 +92,7 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
       supabase.from("units").select("*").eq("business_id", businessId).order("position"),
       supabase
         .from("bookings")
-        .select(`${BOOKING_COLUMNS}, seen_at, created_at`)
+        .select(`${BOOKING_COLUMNS}, seen_at, created_at, customer_email, note`)
         .eq("business_id", businessId)
         .eq("status", "reserved")
         .gte("service_date", today)

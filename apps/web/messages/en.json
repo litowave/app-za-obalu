@@ -94,7 +94,7 @@
     "button": "Reserve",
     "title": "Reservation",
     "what": "What would you like to reserve?",
-    "date": "Date",
+    "date": "Dates",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "slot": "Time of day",
@@ -102,13 +102,12 @@
     "placeHint": "Grey ones are taken. You can pick more than one.",
     "quantity": "How many?",
     "free": "{count} free",
-    "none": "No free spots for that day.",
-    "notYetOpen": "Reservations for this day open {when}.",
-    "closed": "Reservations for this day are closed. Just come by.",
+    "none": "No place is free on all the chosen days.",
+    "notYetOpen": "Bookings for {day} open {when}.",
+    "closed": "Bookings for {day} are closed. Come directly or choose another day.",
     "unavailable": "This can't be reserved right now.",
-    "name": "Full name",
-    "phone": "Mobile number",
-    "phoneHint": "The place may call you if needed.",
+    "name": "Name",
+    "phone": "Mobile number (optional)",
     "price": "Guide price: {price}. Pay on site.",
     "terms": "I understand the reservation is cancelled automatically if I don't arrive by {time}.",
     "termsNoHold": "I understand I should cancel if I'm not coming.",
@@ -118,12 +117,17 @@
     "err": {
       "generic": "The reservation didn't go through. Please try again.",
       "taken": "That spot was just taken. Please choose another.",
-      "samePhone": "You already have a reservation with this number for that day.",
+      "samePhone": "You already have a booking for one of the chosen days.",
       "blocked": "Reservations with this number aren't possible. Please call the place.",
       "closed": "Reservations for this day are closed. Just come by.",
-      "full": "Not enough free spots for that day.",
-      "input": "Enter your name and mobile number."
-    }
+      "full": "Not enough free places for all the chosen days.",
+      "input": "Enter your name and a valid email."
+    },
+    "dateHint": "You can choose several days.",
+    "email": "Email",
+    "emailHint": "The booking confirmation is sent to this address.",
+    "note": "Note (optional)",
+    "noteHint": "For example, if you want more days than you can choose here, write it and the business will extend your booking."
   },
   "my": {
     "title": "Your reservation",
@@ -148,7 +152,7 @@
   "legal": {
     "terms": "Terms of use",
     "privacy": "Privacy",
-    "accept": "By sending a reservation you accept the {terms} and the {privacy}.",
+    "accept": "By sending a reservation you accept the <terms>terms of use</terms> and the <privacy>privacy notice</privacy>.",
     "termsLink": "terms of use",
     "privacyLink": "privacy notice"
   }

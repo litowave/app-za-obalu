@@ -770,7 +770,8 @@ a.lito-btn {
   font-size: 0.875rem;
   color: var(--muted);
 }
-.field input {
+.field input,
+.field textarea {
   min-height: 50px;
   padding: 0 14px;
   border: 1px solid var(--lito-border);
@@ -779,7 +780,12 @@ a.lito-btn {
   color: var(--fg);
   background: var(--lito-surface);
 }
-.field input:focus {
+.field textarea {
+  padding: 12px 14px;
+  resize: vertical;
+}
+.field input:focus,
+.field textarea:focus {
   outline: 3px solid var(--lito-focus);
   outline-offset: 1px;
 }

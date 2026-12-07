@@ -60,13 +60,13 @@ select is(
 select throws_like(
   $$ select public.request_reservation('d0000000-0000-0000-0000-000000000001', current_date + 3, 'Ana', '091123456', true,
        array(select unit_id from public.available_units('d0000000-0000-0000-0000-000000000001', current_date + 3) limit 1),
-       1, 'f0000000-0000-0000-0000-000000000001') $$,
-  'Rezervacije za ovaj dan otvaraju se %',
+       1, 'f0000000-0000-0000-0000-000000000001', 'ana@test.hr') $$,
+  'Rezervacije za % otvaraju se %',
   'rezervacija prije otvaranja se odbija i kaže kada se otvara'
 );
 select throws_ok(
   $$ select public.request_reservation('d0000000-0000-0000-0000-000000000002', current_date + 2, 'Ana', '091123456', true,
-       null, 1, 'f0000000-0000-0000-0000-000000000003') $$,
+       null, 1, 'f0000000-0000-0000-0000-000000000003', 'ana@test.hr') $$,
   'P0001', 'Taj dio dana ne može se rezervirati',
   'tuđi ili nerezervabilni dio dana se odbija'
 );
@@ -113,8 +113,8 @@ select is(
   'nakon roka dolaska za danas nema rezervacija'
 );
 select throws_ok(
-  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000002', current_date, 'Ana', '091123456', true) $$,
-  'P0001', 'Za ovaj dan rezervacije su zatvorene, dođite izravno',
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000002', current_date, 'Ana', '091123456', true, p_email => 'ana@test.hr') $$,
+  'P0001', 'Za ' || to_char(current_date, 'DD.MM.') || ' rezervacije su zatvorene, dođite izravno',
   'današnja rezervacija nakon roka se odbija'
 );
 reset role;
