@@ -28,7 +28,7 @@ export const color = {
   link: "#1E3A3E",
 
   /** Glavni gumb (Spremi, Prodaj): tamni petrolej, bijeli tekst. */
-  primary: "#1E3A3E",
+  primary: "#407E82",
   primaryText: "#FFFFFF",
 
   /** Stakleni gumb i slobodno mjesto (neprozirna zamjena), rub i tekst. */
@@ -51,12 +51,12 @@ export const glass = {
   buttonGradient:
     "radial-gradient(70% 55% at 50% 100%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(150, 195, 200, 0.22))",
   primaryGradient:
-    "radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%), linear-gradient(180deg, rgba(60, 100, 105, 0.35), rgba(30, 58, 62, 0))",
+    "radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%), linear-gradient(180deg, rgba(110, 165, 168, 0.35), rgba(64, 126, 130, 0))",
   buttonBlur: "blur(12px) saturate(200%)",
   card: "rgba(255, 255, 255, 0.38)",
   cardBlur: "blur(22px) saturate(160%)",
   edge: "rgba(255, 255, 255, 0.92)",
-  primary: "rgba(30, 58, 62, 0.78)",
+  primary: "#407E82",
   primaryEdge: "rgba(255, 255, 255, 0.55)",
   sold: "rgba(110, 118, 114, 0.14)",
   bar: "rgba(255, 255, 255, 0.6)",
@@ -67,10 +67,8 @@ export const glass = {
 
 /** Sjene stakla (CSS box-shadow, radi i u React Nativeu 0.76+). */
 export const shadow = {
-  raised:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 8px rgba(255, 255, 255, 0.55), 18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06)",
-  primary:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 10px rgba(170, 225, 228, 0.45), 18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12)",
+  raised: "18px 22px 24px -12px rgba(30, 60, 70, 0.32), 0 2px 4px rgba(30, 50, 55, 0.06)",
+  primary: "18px 22px 26px -12px rgba(20, 45, 50, 0.45), 0 2px 4px rgba(20, 40, 45, 0.12)",
   pressed: "inset 0 2px 6px rgba(30, 40, 40, 0.12)",
   card: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px -18px rgba(30, 40, 40, 0.25)",
 } as const;
