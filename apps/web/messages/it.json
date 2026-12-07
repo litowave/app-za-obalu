@@ -107,9 +107,9 @@
     "closed": "Le prenotazioni per {day} sono chiuse. Vieni direttamente o scegli un altro giorno.",
     "unavailable": "Al momento non è prenotabile.",
     "name": "Nome",
-    "phone": "Numero di cellulare (facoltativo)",
+    "phone": "Numero di cellulare",
     "price": "Prezzo indicativo: {price}. Pagamento sul posto.",
-    "terms": "Capisco che la prenotazione si annulla automaticamente se non arrivo entro le {time}.",
+    "terms": "Capisco che la prenotazione si annulla automaticamente, senza ulteriore avviso, se non arrivo entro le {time}.",
     "termsNoHold": "Capisco che devo annullare se non vengo.",
     "submit": "Invia prenotazione",
     "sending": "Invio…",
@@ -121,7 +121,7 @@
       "blocked": "Con questo numero non è possibile prenotare. Chiamate il locale.",
       "closed": "Le prenotazioni per questo giorno sono chiuse. Venite direttamente.",
       "full": "Non ci sono abbastanza posti liberi per tutti i giorni scelti.",
-      "input": "Inserisci il nome e un'e-mail valida."
+      "input": "Inserisci il nome, un'e-mail valida e il numero di cellulare."
     },
     "dateHint": "Puoi scegliere più giorni.",
     "email": "E-mail",

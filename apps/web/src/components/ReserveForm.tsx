@@ -147,7 +147,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
   const blocked = blockedAt >= 0 ? avail[blockedAt] : undefined;
   const open = avail.length > 0 && blockedAt < 0;
   const firstHold = avail[0]?.hold_until ?? null;
-  const phoneOk = phone.trim() === "" || phone.replace(/\D/g, "").length >= 8;
+  const phoneOk = phone.replace(/\D/g, "").length >= 8;
   const canSend =
     open &&
     count > 0 &&
@@ -166,7 +166,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
       p_dates: days,
       p_customer_name: name.trim(),
       p_email: email.trim(),
-      ...(phone.trim() ? { p_customer_phone: phone.trim() } : {}),
+      p_customer_phone: phone.trim(),
       ...(note.trim() ? { p_note: note.trim() } : {}),
       p_accepted_terms: accepted,
       ...(guestChoice ? { p_unit_ids: picked } : { p_quantity: quantity }),
@@ -383,6 +383,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
               type="tel"
               autoComplete="tel"
               placeholder="+385 91 234 5678"
+              required
             />
           </label>
           <label className="field">

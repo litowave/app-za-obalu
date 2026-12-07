@@ -107,9 +107,9 @@
     "closed": "Bookings for {day} are closed. Come directly or choose another day.",
     "unavailable": "This can't be reserved right now.",
     "name": "Name",
-    "phone": "Mobile number (optional)",
+    "phone": "Mobile number",
     "price": "Guide price: {price}. Pay on site.",
-    "terms": "I understand the reservation is cancelled automatically if I don't arrive by {time}.",
+    "terms": "I understand the reservation is cancelled automatically, without further notice, if I don't arrive by {time}.",
     "termsNoHold": "I understand I should cancel if I'm not coming.",
     "submit": "Send reservation",
     "sending": "Sending…",
@@ -121,7 +121,7 @@
       "blocked": "Reservations with this number aren't possible. Please call the place.",
       "closed": "Reservations for this day are closed. Just come by.",
       "full": "Not enough free places for all the chosen days.",
-      "input": "Enter your name and a valid email."
+      "input": "Enter your name, a valid email and your mobile number."
     },
     "dateHint": "You can choose several days.",
     "email": "Email",

@@ -107,9 +107,9 @@
     "closed": "Reservierungen für {day} sind geschlossen. Kommen Sie direkt vorbei oder wählen Sie einen anderen Tag.",
     "unavailable": "Dies kann derzeit nicht reserviert werden.",
     "name": "Name",
-    "phone": "Handynummer (optional)",
+    "phone": "Handynummer",
     "price": "Richtpreis: {price}. Bezahlung vor Ort.",
-    "terms": "Ich verstehe, dass die Reservierung automatisch verfällt, wenn ich nicht bis {time} da bin.",
+    "terms": "Ich verstehe, dass die Reservierung ohne weitere Benachrichtigung automatisch verfällt, wenn ich nicht bis {time} da bin.",
     "termsNoHold": "Ich verstehe, dass ich absagen sollte, wenn ich nicht komme.",
     "submit": "Reservierung senden",
     "sending": "Wird gesendet…",
@@ -121,7 +121,7 @@
       "blocked": "Mit dieser Nummer ist keine Reservierung möglich. Bitte rufen Sie an.",
       "closed": "Für diesen Tag sind Reservierungen geschlossen. Kommen Sie einfach vorbei.",
       "full": "Nicht genug freie Plätze für alle gewählten Tage.",
-      "input": "Geben Sie Ihren Namen und eine gültige E-Mail ein."
+      "input": "Geben Sie Ihren Namen, eine gültige E-Mail und Ihre Handynummer ein."
     },
     "dateHint": "Sie können mehrere Tage wählen.",
     "email": "E-Mail",

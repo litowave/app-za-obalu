@@ -307,7 +307,7 @@ begin
      or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(v_email) > 200 then
     raise exception 'Upišite ime i e-mail';
   end if;
-  if v_phone is not null and length(v_phone) < 8 then
+  if v_phone is null or length(v_phone) < 8 then
     raise exception 'Broj mobitela nije ispravan';
   end if;
   if v_note is not null and length(v_note) > 500 then

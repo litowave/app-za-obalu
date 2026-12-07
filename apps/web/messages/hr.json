@@ -107,9 +107,9 @@
     "closed": "Za {day} rezervacije su zatvorene. Dođite izravno ili odaberite drugi dan.",
     "unavailable": "Ova ponuda se trenutno ne može rezervirati.",
     "name": "Ime",
-    "phone": "Broj mobitela (neobavezno)",
+    "phone": "Broj mobitela",
     "price": "Cijena za orijentaciju: {price}. Plaćanje na licu mjesta.",
-    "terms": "Razumijem da se rezervacija automatski poništava ako ne dođem do {time}.",
+    "terms": "Razumijem da se rezervacija automatski poništava ako ne dođem do {time}, bez posebne obavijesti.",
     "termsNoHold": "Razumijem da rezervaciju trebam otkazati ako ne dolazim.",
     "submit": "Pošalji rezervaciju",
     "sending": "Šaljem…",
@@ -121,7 +121,7 @@
       "blocked": "Rezervacija s ovim brojem nije moguća. Nazovite objekt.",
       "closed": "Za ovaj dan rezervacije su zatvorene. Dođite izravno.",
       "full": "Nema dovoljno slobodnih mjesta za sve odabrane dane.",
-      "input": "Upišite ime i ispravan e-mail."
+      "input": "Upišite ime, ispravan e-mail i broj mobitela."
     },
     "dateHint": "Možete odabrati više dana.",
     "email": "E-mail",

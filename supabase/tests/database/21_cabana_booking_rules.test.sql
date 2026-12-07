@@ -2,7 +2,7 @@
 -- PD2 samo za isti dan od 12:00. Rezervacija više dana s e-mailom i napomenom.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, email) values ('11111111-0000-0000-0000-000000000021', 'a21@test.local');
 insert into public.businesses (id, owner_id, name, slug, category, location, is_published, approved_at, subscription_until,
@@ -48,13 +48,13 @@ select is(
 
 select is(
   (select cardinality(unit_labels) from public.request_reservation(
-     'd0000000-0000-0000-0000-000000000021', current_date + 2, 'Ana', null, true,
+     'd0000000-0000-0000-0000-000000000021', current_date + 2, 'Ana', '091 555 0001', true,
      array(select id from public.units where item_type_id = 'd0000000-0000-0000-0000-000000000021' order by position limit 1),
      1,
      (select id from public.item_type_slots where item_type_id = 'd0000000-0000-0000-0000-000000000021' and name = 'Cijeli dan'),
      'Ana@Test.hr', 'Htjela bih cijeli tjedan',
      array[current_date + 2, current_date + 3, current_date + 4])),
-  1, 'jedna cabana za tri dana, bez mobitela');
+  1, 'jedna cabana za tri dana');
 reset role;
 
 select is(
@@ -67,18 +67,24 @@ select is(
 
 set local role anon;
 select throws_ok(
-  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000021', current_date + 3, 'Ana', null, true,
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000021', current_date + 3, 'Ana', '091 999 0001', true,
        array(select id from public.units where item_type_id = 'd0000000-0000-0000-0000-000000000021' order by position desc limit 1),
        1, (select id from public.item_type_slots where item_type_id = 'd0000000-0000-0000-0000-000000000021' and name = 'Cijeli dan'),
        'ana@test.hr') $$,
   'P0001', 'Već imate rezervaciju za ' || to_char(current_date + 3, 'DD.MM.'),
   'isti e-mail, jedna rezervacija po danu');
 select throws_ok(
-  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000021', current_date + 5, 'Ivo', null, true,
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000021', current_date + 5, 'Ivo', '091 555 0002', true,
        array(select id from public.units where item_type_id = 'd0000000-0000-0000-0000-000000000021' order by position limit 1),
        1, (select id from public.item_type_slots where item_type_id = 'd0000000-0000-0000-0000-000000000021' and name = 'Cijeli dan'),
        'nije-email') $$,
   'P0001', 'Upišite ime i e-mail', 'e-mail je obavezan');
+select throws_ok(
+  $$ select public.request_reservation('d0000000-0000-0000-0000-000000000021', current_date + 5, 'Ivo', null, true,
+       array(select id from public.units where item_type_id = 'd0000000-0000-0000-0000-000000000021' order by position limit 1),
+       1, (select id from public.item_type_slots where item_type_id = 'd0000000-0000-0000-0000-000000000021' and name = 'Cijeli dan'),
+       'ivo@test.hr') $$,
+  'P0001', 'Broj mobitela nije ispravan', 'mobitel je obavezan');
 reset role;
 
 select * from finish();
