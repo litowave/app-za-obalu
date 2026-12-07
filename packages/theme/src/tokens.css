@@ -15,7 +15,7 @@
   --lito-btn-text: #262b28;
   --lito-pressed: #e9ebea;
   --lito-pressed-text: #646b67;
-  --lito-primary: #1e3a3e;
+  --lito-primary: #407e82;
   --lito-primary-text: #ffffff;
   --lito-focus: #5fafb1;
 
@@ -63,7 +63,7 @@
   color: var(--lito-primary-text);
   background:
     radial-gradient(70% 55% at 50% 100%, rgba(170, 225, 228, 0.65), rgba(170, 225, 228, 0) 70%),
-    rgba(30, 58, 62, 0.78);
+    #407e82;
   border: 0;
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
