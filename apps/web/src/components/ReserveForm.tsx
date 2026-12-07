@@ -45,6 +45,7 @@ function zagrebTime(iso: string, locale: string) {
 export function ReserveForm({ business }: { business: PublicBusiness }) {
   const t = useTranslations("reserve");
   const tl = useTranslations("legal");
+  const tb = useTranslations("business");
   const locale = useLocale();
   const router = useRouter();
   const offers = useMemo(() => business.offers.filter((o) => o.reservable), [business]);
@@ -265,7 +266,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
                 aria-pressed={s.id === slotId}
                 onClick={() => setSlotId(s.id)}
               >
-                {s.name}
+                {s.name} ({s.starts_at}–{s.ends_at ?? tb("sunset")})
                 {s.price_cents != null ? ` · ${formatEur(s.price_cents)}` : ""}
               </button>
             ))}
