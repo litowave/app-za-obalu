@@ -35,12 +35,9 @@
   --lito-radius-btn: 999px;
   --lito-card-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 22px 40px -22px rgba(120, 70, 55, 0.45);
-  --lito-shadow-raised:
-    inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 14px -8px rgba(120, 70, 55, 0.45),
-    0 2px 3px rgba(120, 70, 55, 0.08);
+  --lito-shadow-raised: 0 8px 14px -8px rgba(120, 70, 55, 0.45), 0 2px 3px rgba(120, 70, 55, 0.08);
   --lito-shadow-primary:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 24px -12px rgba(120, 60, 40, 0.6),
-    0 2px 4px rgba(120, 60, 40, 0.12);
+    0 14px 24px -12px rgba(120, 60, 40, 0.6), 0 2px 4px rgba(120, 60, 40, 0.12);
   --lito-shadow-pressed: inset 0 2px 5px rgba(120, 70, 55, 0.2);
   --lito-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 228, 219, 0.8));
   --lito-glass-edge: rgba(255, 255, 255, 0.8);
@@ -61,7 +58,7 @@
   font: 600 16px var(--lito-font-heading);
   color: var(--lito-primary-text);
   background: linear-gradient(180deg, #b57b5e, #965f45);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 0;
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
   box-shadow: var(--lito-shadow-primary);

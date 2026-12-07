@@ -62,10 +62,8 @@ export const glass = {
 
 /** Sjene (CSS box-shadow, radi i u React Nativeu 0.76+). */
 export const shadow = {
-  raised:
-    "inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 14px -8px rgba(120, 70, 55, 0.45), 0 2px 3px rgba(120, 70, 55, 0.08)",
-  primary:
-    "inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 24px -12px rgba(120, 60, 40, 0.6), 0 2px 4px rgba(120, 60, 40, 0.12)",
+  raised: "0 8px 14px -8px rgba(120, 70, 55, 0.45), 0 2px 3px rgba(120, 70, 55, 0.08)",
+  primary: "0 14px 24px -12px rgba(120, 60, 40, 0.6), 0 2px 4px rgba(120, 60, 40, 0.12)",
   pressed: "inset 0 2px 5px rgba(120, 70, 55, 0.2)",
   card: "inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 22px 40px -22px rgba(120, 70, 55, 0.45)",
 } as const;

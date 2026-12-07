@@ -64,7 +64,7 @@ a.lito-btn {
   background: var(--lito-glass);
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
-  border: 1px solid var(--lito-glass-edge);
+  border: 0;
   color: var(--lito-btn-text);
   box-shadow: var(--lito-shadow-raised);
 }
@@ -268,7 +268,7 @@ a.lito-btn {
   background: var(--lito-glass);
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
-  border: 1px solid var(--lito-glass-edge);
+  border: 0;
   box-shadow: var(--lito-shadow-raised);
   min-height: 78px;
   padding: 10px 6px;
@@ -393,7 +393,7 @@ a.lito-btn {
   background: var(--lito-glass);
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
-  border: 1px solid var(--lito-glass-edge);
+  border: 0;
   color: var(--lito-btn-text);
   box-shadow: var(--lito-shadow-raised);
 }
@@ -733,7 +733,7 @@ a.lito-btn {
   background: var(--lito-glass);
   -webkit-backdrop-filter: var(--lito-glass-blur);
   backdrop-filter: var(--lito-glass-blur);
-  border: 1px solid var(--lito-glass-edge);
+  border: 0;
   box-shadow: var(--lito-shadow-raised);
   cursor: pointer;
 }

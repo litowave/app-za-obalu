@@ -1,4 +1,4 @@
-import { radius, touch } from "@obala/theme";
+import { radius, shadow, touch } from "@obala/theme";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
@@ -116,7 +116,7 @@ const s = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 20,
   },
-  google: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#DADCE0" },
+  google: { backgroundColor: "#FFFFFF", boxShadow: shadow.raised },
   apple: { backgroundColor: "#000000" },
   appleNative: { height: touch.button, width: "100%" },
   pressed: { opacity: 0.85 },

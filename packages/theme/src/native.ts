@@ -24,8 +24,6 @@ export const raisedSurface = {
   backgroundColor: glass.button,
   backgroundImage: glass.buttonGradient,
   backdropFilter: glass.buttonBlur,
-  borderWidth: 1.5,
-  borderColor: glass.edge,
   boxShadow: shadow.raised,
 } as const;
 
@@ -59,8 +57,6 @@ export const button = {
     backgroundColor: glass.primary,
     backgroundImage: glass.primaryGradient,
     backdropFilter: glass.buttonBlur,
-    borderWidth: 1.5,
-    borderColor: glass.primaryEdge,
     boxShadow: shadow.primary,
     minHeight: touch.button + 6,
     borderRadius: radius.button,

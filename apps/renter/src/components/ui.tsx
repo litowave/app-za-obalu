@@ -367,7 +367,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.6)",
     justifyContent: "center",
   },
-  chipOn: { ...raisedSurface, borderColor: color.buttonEdge },
+  chipOn: { ...raisedSurface, borderColor: "transparent" },
   chipText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: color.textMuted },
   chipTextOn: { color: color.buttonText },
   chipCount: { fontFamily: fonts.body, fontSize: 12 },
