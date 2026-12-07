@@ -89,7 +89,7 @@ export function SectionHeading({ children }: { children: ReactNode }) {
 
 type ButtonKind = "primary" | "glass" | "text";
 
-/** Gumb: tamni petrolej je glavna radnja, "glass" stakleni sporedni, "text" tihi. */
+/** Gumb: bakar je glavna radnja, "glass" stakleni sporedni, "text" tihi. */
 export function Button({
   title,
   onPress,
@@ -367,7 +367,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.6)",
     justifyContent: "center",
   },
-  chipOn: { ...raisedSurface, borderColor: color.buttonEdge },
+  chipOn: { ...raisedSurface, borderColor: "transparent" },
   chipText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: color.textMuted },
   chipTextOn: { color: color.buttonText },
   chipCount: { fontFamily: fonts.body, fontSize: 12 },
