@@ -31,18 +31,21 @@ export const PLANS: PlanInfo[] = [
   {
     key: "notebook",
     label: "Bilježnica",
-    price: "49 € / sezona",
-    priceDetail: "Sezona 2027.: uvodna cijena 49 € (inače 99 €), bez obzira na broj predmeta.",
-    text: "Za najam po komadu (ležaljke, cabane, pedaline): prodaja, rezervacije, pregled blagajne i izvještaji, s unosom prošlih godina (ručno, učitavanjem slike, PDF-a ili Excel tablice). Karta uključena.",
+    price: "50 € / sezona",
+    priceDetail: "Sezona 2027.: uvodna cijena 50 € (inače 100 €), bez obzira na broj predmeta.",
+    text: "Za najam po komadu (ležaljke, cabane, pedaline): prodaja, rezervacije, pregled blagajne i izvještaji. Karta uključena.",
   },
 ];
 
 /**
- * Dodatak uz Bilježnicu (odluka 3. 12. 2026.): unos prošlih godina sa slika ili PDF-a (AI).
- * Jednokratno, u sezoni kad se uvozi. Ručni unos i Excel su u Bilježnici bez doplate.
+ * Dodatak uz Bilježnicu (odluka 8. 12. 2026.): unos prošlih godina, ručno, iz Excela, sa slika
+ * ili PDF-a. 19 € jednokratno, može se dodati u bilo kojem trenutku.
  */
-export const PAST_IMPORT_ADDON =
-  "Bilježnica + unos prošlih godina sa slika ili PDF-a: 19 € jednokratno uz cijenu Bilježnice.";
+export const PAST_IMPORT = {
+  label: "Unos prošlih godina",
+  price: "19 € jednokratno",
+};
 
 /** Dok naplata nije uključena, sve radi besplatno. */
-export const PRICING_NOTE = `Naplata kreće sa sezonom 2027. Do tada svi paketi rade besplatno. Svaka dodatna lokacija (poslovnica) plaća pola cijene. ${PAST_IMPORT_ADDON}`;
+export const PRICING_NOTE =
+  "Naplata kreće sa sezonom 2027. Do tada svi paketi rade besplatno. Svaka dodatna lokacija (poslovnica) plaća pola cijene.";

@@ -33,7 +33,7 @@ import {
   Title,
 } from "@/components/ui";
 import { useBusiness } from "@/lib/business";
-import { PAST_IMPORT_ADDON } from "@/lib/plans";
+import { PAST_IMPORT } from "@/lib/plans";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { readXlsx } from "@/lib/xlsx";
 
@@ -78,7 +78,8 @@ interface Stored {
  */
 export default function ProsleSezone() {
   const router = useRouter();
-  const { active, canManage } = useBusiness();
+  const { active, canManage, refresh } = useBusiness();
+  const [adding, setAdding] = useState(false);
   const businessId = active?.business.id ?? null;
   const thisYear = Number(zagrebToday().slice(0, 4));
 
@@ -123,6 +124,40 @@ export default function ProsleSezone() {
         <Button title="‹ Natrag" kind="text" onPress={() => router.back()} />
         <Title>Prošle sezone</Title>
         <Body muted>Prošle sezone unose vlasnik i voditelj.</Body>
+      </Screen>
+    );
+  }
+
+  const biz = active?.business;
+  if (biz && !biz.past_import && !biz.is_demo) {
+    const addPastImport = async () => {
+      setAdding(true);
+      setError(null);
+      const { error: e } = await supabase.rpc("add_past_import", { p_business_id: biz.id });
+      setAdding(false);
+      if (e) return void setError(errorMessage(e));
+      await refresh();
+    };
+    return (
+      <Screen>
+        <Button title="‹ Izvještaji" kind="text" onPress={() => router.back()} />
+        <Title>Prošle sezone</Title>
+        <Body muted>
+          Promet iz godina prije aplikacije unosiš ručno, iz Excel tablice, sa slike ili PDF-a
+          bilježnice. Izvještaji ga onda uspoređuju s ovom sezonom.
+        </Body>
+        <Body>{`${PAST_IMPORT.label}, ${PAST_IMPORT.price}.`}</Body>
+        {biz.plan === "notebook" ? (
+          <Button
+            title={`Dodaj unos prošlih godina, ${PAST_IMPORT.price}`}
+            onPress={() => void addPastImport()}
+            loading={adding}
+            block
+          />
+        ) : (
+          <Body muted>Unos prošlih godina dodaje se uz paket Bilježnica, u Postavkama.</Body>
+        )}
+        {error ? <ErrorText>{error}</ErrorText> : null}
       </Screen>
     );
   }
@@ -899,7 +934,6 @@ function PhotoImport({
         odaberi PDF (do 100 stranica). Oblik zapisa nije bitan. Prije spremanja vidiš što je
         pročitano i možeš ispraviti.
       </Body>
-      <Body muted>{PAST_IMPORT_ADDON} Do sezone 2027. besplatno.</Body>
       <View style={{ width: 200 }}>
         <Field
           label="Godina (ako nije na stranici)"

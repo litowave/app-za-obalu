@@ -275,6 +275,17 @@ export default function Postavke() {
     await refresh();
   }
 
+  async function addPastImport() {
+    if (!b) return;
+    setBusy("plan");
+    setError(null);
+    setErrorFor("plan");
+    const { error: e } = await supabase.rpc("add_past_import", { p_business_id: b.id });
+    setBusy(null);
+    if (e) return void setError(errorMessage(e));
+    await refresh();
+  }
+
   async function saveProfile() {
     const ok = await update("profile", {
       name: form.name.trim(),
@@ -471,6 +482,9 @@ export default function Postavke() {
               value={b.plan}
               floor={planLocked && !isAdmin ? b.plan : undefined}
               onChange={(plan) => void changePlan(plan)}
+              addon={b.past_import || b.is_demo}
+              addonOwned={b.past_import || b.is_demo}
+              onAddon={() => void addPastImport()}
             />
             {planLocked ? (
               <Body muted>
@@ -717,8 +731,8 @@ export default function Postavke() {
           <View style={s.block}>
             <SectionHeading>Izvještaji</SectionHeading>
             <Body muted>
-              Prihod po godinama i mjesecima, usporedba dan po dan i unos prošlih godina (ručno,
-              učitavanjem slike, PDF-a ili Excel tablice).
+              Prihod po godinama i mjesecima i usporedba dan po dan. Unos prošlih godina (ručno, iz
+              Excel tablice, slike ili PDF-a) je dodatak, 19 € jednokratno.
             </Body>
             <Button
               title="Otvori izvještaje"

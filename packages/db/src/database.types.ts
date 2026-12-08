@@ -303,6 +303,7 @@ export type Database = {
           phone: string | null;
           place: string | null;
           plan: Database["public"]["Enums"]["business_plan"];
+          past_import: boolean;
           plan_locked_until: string | null;
           reservation_hold_until: string | null;
           reservation_note: string | null;
@@ -337,6 +338,7 @@ export type Database = {
           phone?: string | null;
           place?: string | null;
           plan?: Database["public"]["Enums"]["business_plan"];
+          past_import?: boolean;
           plan_locked_until?: string | null;
           reservation_hold_until?: string | null;
           reservation_note?: string | null;
@@ -370,6 +372,7 @@ export type Database = {
           phone?: string | null;
           place?: string | null;
           plan?: Database["public"]["Enums"]["business_plan"];
+          past_import?: boolean;
           plan_locked_until?: string | null;
           reservation_hold_until?: string | null;
           reservation_note?: string | null;
@@ -1102,6 +1105,7 @@ export type Database = {
       };
     };
     Functions: {
+      add_past_import: { Args: { p_business_id: string }; Returns: undefined };
       admin_set_plan: {
         Args: {
           p_business_id: string;
