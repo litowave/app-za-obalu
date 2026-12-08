@@ -2,7 +2,7 @@ import type { BusinessCategory } from "@obala/db";
 
 /** Vrsta objekta (ikona i skupina na karti), za prikaz u administraciji. */
 const LABELS: Record<BusinessCategory, string> = {
-  beach: "Ležaljke i cabane",
+  beach: "Ležaljke",
   watersports: "Vodeni sportovi",
   aquapark: "Aquapark",
   massage: "Masaža",
