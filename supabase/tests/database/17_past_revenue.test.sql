@@ -14,6 +14,11 @@ insert into public.businesses (id, name, slug, category, location) values
   ('f1000000-0000-0000-0000-000000000017', 'Cabane 17', 'cabane-17', 'beach', 'SRID=4326;POINT(15.92 43.58)');
 insert into public.business_invites (business_id, email) values
   ('f1000000-0000-0000-0000-000000000017', 'radnik17@test.local');
+-- Unos prošlih godina je dodatak uz Bilježnicu (23_past_import_addon).
+reset role;
+update public.businesses set plan = 'notebook', past_import = true
+where id = 'f1000000-0000-0000-0000-000000000017';
+set local role authenticated;
 
 select is(public.save_past_revenue('f1000000-0000-0000-0000-000000000017',
   '[{"day":"2017-07-01","amount_cents":12000},{"day":"2017-07-02","amount_cents":15050},

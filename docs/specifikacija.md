@@ -374,8 +374,9 @@ Datumi su okvirni i ovise o tome koliko vremena imaš za pregled i testiranje.
 |---|---|---|---|
 | Karta | Lokacija, opis i QR kod na karti za turiste | besplatno | besplatno |
 | Promet | Brojanje prodanih ulaznica i usluga, blagajna, gužva iz prodaje, izvještaj sezone (prihod, najveća gužva) | 49 € | 25 € |
-| Bilježnica | Mreža predmeta, rezervacije, obavijesti, sve iz paketa Promet | 99 €, bez obzira na broj predmeta | 49 € |
+| Bilježnica | Mreža predmeta, rezervacije, obavijesti, sve iz paketa Promet | 100 €, bez obzira na broj predmeta | 50 € |
 
+- Unos prošlih godina (ručno, Excel, slike, PDF) je dodatak uz Bilježnicu: 19 € jednokratno, može se dodati u bilo kojem trenutku (odluka 8. 12. 2026.). Bez dodatka Bilježnica nema unos prošlih godina.
 - Paketi se razlikuju po tome što se bilježi, ne po veličini objekta. Svaka dodatna lokacija (poslovnica) istog iznajmljivača plaća pola cijene. Cijene su u aplikaciji na jednom mjestu (`apps/renter/src/lib/plans.ts`).
 
 - Naplata ide izvan aplikacije (račun obrta Lito), a u bazi se bilježi samo paket i do kada vrijedi. Plaćanje u aplikaciji se ne gradi. Dok naplata nije uključena, sve radi besplatno. Kad pretplata istekne, objekt ostaje na karti, a vlasnik i dalje vidi svoje podatke.

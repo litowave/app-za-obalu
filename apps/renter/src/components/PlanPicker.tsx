@@ -1,19 +1,30 @@
 import type { BusinessPlan } from "@obala/db";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { PLANS } from "@/lib/plans";
+import { PAST_IMPORT, PLANS } from "@/lib/plans";
 import { color, fonts, radius, space } from "./ui";
 
 const ORDER: BusinessPlan[] = ["map", "counter", "notebook"];
 
-/** Tri paketa kao kartice: naziv, cijena i što dobiješ. Paketi manji od `floor` su zaključani. */
+/**
+ * Tri paketa kao kartice: naziv, cijena i što dobiješ. Paketi manji od `floor` su zaključani.
+ * Na kartici Bilježnice je dodatak "Unos prošlih godina" (plusić); kad je kupljen, ostaje uključen.
+ */
 export function PlanPicker({
   value,
   onChange,
   floor,
+  addon,
+  addonOwned,
+  onAddon,
 }: {
   value: BusinessPlan;
   onChange: (plan: BusinessPlan) => void;
   floor?: BusinessPlan;
+  /** Je li dodatak odabran. */
+  addon?: boolean;
+  /** Dodatak je već uključen i ne može se maknuti. */
+  addonOwned?: boolean;
+  onAddon?: (on: boolean) => void;
 }) {
   const min = floor ? ORDER.indexOf(floor) : 0;
   return (
@@ -38,6 +49,26 @@ export function PlanPicker({
             </View>
             <Text style={s.text}>{p.text}</Text>
             {p.priceDetail ? <Text style={s.detail}>{p.priceDetail}</Text> : null}
+            {p.key === "notebook" && onAddon ? (
+              <Pressable
+                onPress={() => {
+                  if (addonOwned) return;
+                  if (!addon && value !== "notebook") onChange("notebook");
+                  onAddon(!addon);
+                }}
+                disabled={addonOwned}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: !!addon, disabled: addonOwned }}
+                accessibilityLabel={`${addon ? "" : "Dodaj "}${PAST_IMPORT.label}, ${PAST_IMPORT.price}`}
+                style={[s.addon, addon && s.addonOn]}
+              >
+                <View style={[s.plus, addon && s.plusOn]}>
+                  <Text style={[s.plusText, addon && s.plusTextOn]}>{addon ? "✓" : "+"}</Text>
+                </View>
+                <Text style={[s.addonLabel, { flex: 1 }]}>{PAST_IMPORT.label}</Text>
+                <Text style={s.addonPrice}>{PAST_IMPORT.price}</Text>
+              </Pressable>
+            ) : null}
           </Pressable>
         );
       })}
@@ -84,6 +115,32 @@ const s = StyleSheet.create({
     lineHeight: 20,
     color: color.textMuted,
   },
+  addon: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.s,
+    marginTop: space.s,
+    padding: space.s,
+    borderRadius: radius.s,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: color.buttonText,
+  },
+  addonOn: { borderStyle: "solid", backgroundColor: color.surface },
+  plus: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: color.buttonText,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  plusOn: { backgroundColor: color.buttonText },
+  plusText: { fontFamily: fonts.bodyStrong, fontSize: 16, lineHeight: 18, color: color.buttonText },
+  plusTextOn: { color: color.surface },
+  addonLabel: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
+  addonPrice: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text, textAlign: "right" },
   detail: {
     fontFamily: fonts.bodyStrong,
     fontSize: 13,

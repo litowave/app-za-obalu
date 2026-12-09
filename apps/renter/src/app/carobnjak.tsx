@@ -25,6 +25,7 @@ interface WizardDraft {
   category: BusinessCategory;
   plan: BusinessPlan;
   planTouched: boolean;
+  pastImport?: boolean;
   place: string;
   coords: PickedLocation | null;
 }
@@ -42,6 +43,7 @@ export default function Carobnjak() {
   const [category, setCategory] = useState<BusinessCategory>("beach");
   const [plan, setPlan] = useState<BusinessPlan>("notebook");
   const [planTouched, setPlanTouched] = useState(false);
+  const [pastImport, setPastImport] = useState(false);
   const [place, setPlace] = useState("");
   const [coords, setCoords] = useState<PickedLocation | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,12 +62,13 @@ export default function Carobnjak() {
     setCategory(d.category ?? "beach");
     setPlan(d.plan ?? "notebook");
     setPlanTouched(!!d.planTouched);
+    setPastImport(!!d.pastImport);
     setPlace(d.place ?? "");
     setCoords(d.coords ?? null);
   }, [isNewBranch, session]);
 
   const draft: WizardDraft | null = !isNewBranch
-    ? { step: step === 2 ? 2 : 1, name, category, plan, planTouched, place, coords }
+    ? { step: step === 2 ? 2 : 1, name, category, plan, planTouched, pastImport, place, coords }
     : null;
   const draftJson = draft ? JSON.stringify(draft) : null;
 
@@ -97,6 +100,9 @@ export default function Carobnjak() {
     if (e) {
       setError(errorMessage(e));
       return;
+    }
+    if (plan === "notebook" && pastImport) {
+      await supabase.rpc("add_past_import", { p_business_id: id });
     }
     setActive(id);
     if (!isNewBranch) void supabase.auth.updateUser({ data: { wizard_draft: null } });
@@ -141,7 +147,10 @@ export default function Carobnjak() {
               onChange={(p) => {
                 setPlan(p);
                 setPlanTouched(true);
+                if (p !== "notebook") setPastImport(false);
               }}
+              addon={plan === "notebook" && pastImport}
+              onAddon={setPastImport}
             />
             <Body muted>{PRICING_NOTE}</Body>
           </View>

@@ -116,6 +116,17 @@ Deno.serve(async (req) => {
   if (roleError || allowed !== true) {
     return json(403, { error: "Prošle sezone unose samo vlasnik ili voditelj" });
   }
+  const { data: biz } = await admin
+    .from("businesses")
+    .select("past_import, is_demo")
+    .eq("id", business_id)
+    .maybeSingle();
+  if (!biz?.past_import && !biz?.is_demo) {
+    return json(403, {
+      error:
+        "Unos prošlih godina je dodatak uz Bilježnicu (19 € jednokratno). Uključi ga u Postavkama.",
+    });
+  }
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await admin
