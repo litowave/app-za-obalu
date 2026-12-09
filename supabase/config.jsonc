@@ -491,6 +491,9 @@
     },
     "welcome-email": {
       "verify_jwt": false
+    },
+    "notify-email": {
+      "verify_jwt": false
     }
   },
 
