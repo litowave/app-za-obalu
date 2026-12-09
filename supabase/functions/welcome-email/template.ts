@@ -62,7 +62,7 @@ export function welcomeEmail({ name, variant, appUrl }: Input): Mail {
       : "Za početak upiši četiri stvari:";
 
   const after =
-    'Kad je sve upisano, klikni „Pošalji na pregled“. Svaki objekt pregledam osobno i javim ti se. Nakon odobrenja objekt je na karti i otvara se cijela bilježnica.';
+    "Kad je sve upisano, klikni „Pošalji na pregled“. Svaki objekt pregledam osobno i javim ti se. Nakon odobrenja objekt je na karti i otvara se cijela bilježnica.";
 
   const help = "Ako nešto zapne ili nije jasno, samo odgovori na ovaj mail.";
 
