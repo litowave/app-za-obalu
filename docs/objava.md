@@ -121,9 +121,18 @@ Tako odobravaš objekte za kartu.
 3. Kao administrator odobri objekt za kartu.
 4. Na drugom mobitelu ili računalu otvori `map.litowave.hr`, nađi objekt i rezerviraj. Na prvom mobitelu mora stići obavijest.
 
+## Korak 11. Mail dobrodošlice (5 min)
+
+Svaki novi iznajmljivač, Googleom ili e-mailom, jednom dobije mail od „Lito“ <prijava@litowave.hr> s koracima za prvi objekt. Djelatnici i probni računi ga ne dobivaju.
+
+1. U Resendu otvori [resend.com/api-keys](https://resend.com/api-keys), **Create API key**, ime `Lito dobrodošlica`, Permission **Sending access**, Domain `litowave.hr`, **Add**. Kopiraj ključ (počinje s `re_`, vidi se samo jednom).
+2. Otvori [github.com/litowave/app-za-obalu/settings/secrets/actions](https://github.com/litowave/app-za-obalu/settings/secrets/actions), **New repository secret**, Name `RESEND_API_KEY`, Secret: ključ iz točke 1, **Add secret**.
+3. Otvori [Actions > Mail dobrodošlice](https://github.com/litowave/app-za-obalu/actions/workflows/mail-dobrodoslice.yml), **Run workflow**, pa zeleni **Run workflow**. Za minutu mora biti zelena kvačica.
+
+Poslani mailovi su u bazi u tablici `welcome_emails` (stupac `sent_at`, a ako nije prošlo, razlog u `error`) i u Resendu pod **Emails**.
+
 ---
 
 ## Kasnije, prije sezone
 
-- **E-pošta za potvrdu računa.** Supabase sam šalje samo nekoliko e-mailova na sat. Prije sezone treba vlastiti poslužitelj e-pošte (npr. Resend, besplatno do 3000 mailova mjesečno), upisuje se u **Authentication > Emails > SMTP Settings**.
 - **Supabase Pro** (25 USD mjesečno) kad krenu pravi korisnici: dnevne sigurnosne kopije i projekt se ne gasi nakon tjedan dana bez prometa.
