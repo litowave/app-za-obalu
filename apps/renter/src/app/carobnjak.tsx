@@ -4,14 +4,12 @@ import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { CategoryPicker } from "@/components/CategoryPicker";
-import { ItemForm } from "@/components/ItemForm";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
 import { PlanPicker } from "@/components/PlanPicker";
 import { Body, Button, ErrorText, Field, Label, Row, Screen, space, Title } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
-import { createItemType } from "@/lib/items";
 import { PRICING_NOTE } from "@/lib/plans";
 import { errorMessage, supabase } from "@/lib/supabase";
 
@@ -32,13 +30,12 @@ interface WizardDraft {
 }
 
 /**
- * Tri koraka (specifikacija 4.1 I1): objekt, lokacija, prva ponuda. Isti čarobnjak otvara
- * i novu poslovnicu (Postavke > Dodaj poslovnicu), uz mogućnost kopiranja predmeta.
+ * Prva dva od četiri koraka: objekt i lokacija. Ponuda i slanje na pregled su u pregled.tsx.
+ * Isti čarobnjak otvara i novu poslovnicu (Postavke > Dodaj poslovnicu).
  */
 export default function Carobnjak() {
   const router = useRouter();
   const { refresh, setActive, memberships } = useBusiness();
-  const owned = memberships.filter((m) => m.role === "owner" && !m.business.is_demo);
   const isNewBranch = memberships.length > 0;
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
@@ -47,7 +44,6 @@ export default function Carobnjak() {
   const [planTouched, setPlanTouched] = useState(false);
   const [place, setPlace] = useState("");
   const [coords, setCoords] = useState<PickedLocation | null>(null);
-  const [businessId, setBusinessId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { session } = useAuth();
@@ -68,10 +64,9 @@ export default function Carobnjak() {
     setCoords(d.coords ?? null);
   }, [isNewBranch, session]);
 
-  const draft: WizardDraft | null =
-    !isNewBranch && step < 3
-      ? { step: step === 2 ? 2 : 1, name, category, plan, planTouched, place, coords }
-      : null;
+  const draft: WizardDraft | null = !isNewBranch
+    ? { step: step === 2 ? 2 : 1, name, category, plan, planTouched, place, coords }
+    : null;
   const draftJson = draft ? JSON.stringify(draft) : null;
 
   // Sprema se sam, sekundu nakon zadnje promjene.
@@ -82,11 +77,6 @@ export default function Carobnjak() {
     }, 1000);
     return () => clearTimeout(t);
   }, [draftJson, session?.user.is_anonymous]);
-
-  async function finish() {
-    await refresh();
-    router.replace("/");
-  }
 
   async function createBusiness() {
     if (!coords) return;
@@ -108,40 +98,20 @@ export default function Carobnjak() {
       setError(errorMessage(e));
       return;
     }
-    setBusinessId(id);
     setActive(id);
     if (!isNewBranch) void supabase.auth.updateUser({ data: { wizard_draft: null } });
-    if (plan === "map") {
-      await finish();
-      return;
-    }
-    setStep(3);
-  }
-
-  async function copyFrom(fromId: string) {
-    if (!businessId) return;
-    setBusy(true);
-    setError(null);
-    const { error: e } = await supabase.rpc("copy_item_types", {
-      p_from: fromId,
-      p_to: businessId,
-    });
-    setBusy(false);
-    if (e) {
-      setError(errorMessage(e));
-      return;
-    }
-    await finish();
+    await refresh();
+    // Ponuda i slanje na pregled (bez toga objekt nije na karti ni bilježnica otvorena).
+    router.replace({ pathname: "/pregled", params: { id } });
   }
 
   return (
     <Screen>
-      {isNewBranch && step < 3 ? (
+      {isNewBranch ? (
         <Button title="‹ Odustani" kind="text" onPress={() => router.replace("/")} />
       ) : null}
       <Body muted>
-        Korak {step} od 3
-        {!isNewBranch && step < 3 ? ". Sve se sprema samo, možeš nastaviti kasnije." : ""}
+        Korak {step} od 4{!isNewBranch ? ". Sve se sprema samo, možeš nastaviti kasnije." : ""}
       </Body>
       {step === 1 ? (
         <>
@@ -209,46 +179,6 @@ export default function Carobnjak() {
               onPress={createBusiness}
             />
           </Row>
-        </>
-      ) : null}
-
-      {step === 3 && businessId ? (
-        <>
-          <Title>Prva ponuda</Title>
-          {owned.length > 0 ? (
-            <View style={{ gap: space.s }}>
-              <Body>
-                Iste predmete i cijene kao u drugoj poslovnici? Kopiraj ih jednim dodirom.
-              </Body>
-              <Row>
-                {owned.map((m) => (
-                  <Button
-                    key={m.business.id}
-                    title={`Kopiraj iz: ${m.business.name}`}
-                    kind="glass"
-                    loading={busy}
-                    onPress={() => void copyFrom(m.business.id)}
-                  />
-                ))}
-              </Row>
-              <Body muted>Ili dodaj nove:</Body>
-            </View>
-          ) : null}
-          <Body>
-            {plan === "counter"
-              ? "Odaberi što prodaješ, npr. Aquapark (ulaznice) ili Ulaznice ili usluge. Bilježit ćeš samo koliko si prodao."
-              : "Odaberi što iznajmljuješ. Sustav sam numerira, a svaku oznaku možeš promijeniti."}
-          </Body>
-          <ErrorText>{error}</ErrorText>
-          <ItemForm
-            businessId={businessId}
-            saveLabel={(n) => `Spremi ${n} kom i otvori bilježnicu`}
-            onSave={async (input) => {
-              await createItemType(input);
-              await finish();
-            }}
-          />
-          <Button title="Preskoči, dodat ću kasnije" kind="text" onPress={() => void finish()} />
         </>
       ) : null}
     </Screen>

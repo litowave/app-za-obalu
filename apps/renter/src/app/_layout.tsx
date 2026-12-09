@@ -12,42 +12,70 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { APP_WIDTH, Button, color, fonts } from "@/components/ui";
-import { AdminProvider } from "@/lib/admin";
+import { AdminProvider, useAdmin } from "@/lib/admin";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { BusinessProvider, useBusiness } from "@/lib/business";
+import { isLocked } from "@/lib/review";
 import { SunProvider } from "@/lib/sun";
 import { supabase } from "@/lib/supabase";
 
-/** Bez prijave → prijava; prijavljen bez objekta → čarobnjak; inače bilježnica (ili nova poslovnica). */
+/**
+ * Bez prijave → prijava; prijavljen bez objekta → čarobnjak; objekt još nije odobren →
+ * dovršavanje i slanje na pregled (ništa drugo); inače bilježnica (ili nova poslovnica).
+ */
 function Gate() {
   const { session, loading: authLoading } = useAuth();
   const { memberships, loading, failed, refresh } = useBusiness();
+  const { isAdmin, loaded: adminLoaded } = useAdmin();
   const segments = useSegments();
   const router = useRouter();
   const first = segments[0] as string | undefined;
   // Čarobnjak koji je otvorio Gate (korisnik bez objekta), a ne gumb Dodaj poslovnicu.
   const autoWizard = useRef(false);
+  // Pregled koji je otvorio Gate jer objekt nije odobren; nakon odobrenja vodi u bilježnicu.
+  const autoReview = useRef(false);
+  const locked = isLocked(memberships, isAdmin);
 
   useEffect(() => {
-    if (authLoading || (session && (loading || failed))) return;
+    if (authLoading || (session && (loading || failed || !adminLoaded))) return;
+    const legal = first === "uvjeti" || first === "privatnost";
     if (!session) {
-      if (first !== "prijava" && first !== "uvjeti" && first !== "privatnost")
-        router.replace("/prijava");
+      if (first !== "prijava" && !legal) router.replace("/prijava");
     } else if (memberships.length === 0) {
       // Administrator bez vlastitog objekta (sve je predao) i dalje otvara administraciju.
       if (first !== "carobnjak" && first !== "admin") {
         autoWizard.current = true;
         router.replace("/carobnjak");
       }
-    } else if (first === "prijava" || (first === "carobnjak" && autoWizard.current)) {
+    } else if (locked) {
+      // Dok objekt nije odobren, otvoren je samo njegov unos i slanje na pregled.
       autoWizard.current = false;
+      autoReview.current = true;
+      if (first !== "pregled" && !legal) router.replace("/pregled");
+    } else if (
+      first === "prijava" ||
+      (first === "carobnjak" && autoWizard.current) ||
+      (first === "pregled" && autoReview.current)
+    ) {
+      autoWizard.current = false;
+      autoReview.current = false;
       // Čarobnjak ostaje otvoren i kad objekt već postoji: tako se dodaje nova poslovnica.
       router.replace("/");
     }
-  }, [authLoading, loading, failed, session, memberships.length, first, router]);
+  }, [
+    authLoading,
+    loading,
+    failed,
+    adminLoaded,
+    session,
+    memberships.length,
+    locked,
+    first,
+    router,
+  ]);
 
   // Navigacija mora ostati montirana i dok se učitava, inače se aplikacija ispočetka montira.
-  const busy = authLoading || (session && loading);
+  const busy = authLoading || (session && (loading || !adminLoaded));
   const insets = useSafeAreaInsets();
   // Odjava je uvijek gore desno, na svakom ekranu nakon prijave.
   const bar = !!session && first !== "prijava";
@@ -77,6 +105,7 @@ function Gate() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="prijava" />
             <Stack.Screen name="carobnjak" />
+            <Stack.Screen name="pregled" />
             <Stack.Screen name="radni-dan" />
             <Stack.Screen name="admin" />
             <Stack.Screen name="izvjestaji" />
