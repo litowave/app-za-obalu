@@ -5,6 +5,8 @@ import { supabase } from "./supabase";
 
 interface AdminValue {
   isAdmin: boolean;
+  /** Provjera je gotova (dotad isAdmin još ne znači ništa). */
+  loaded: boolean;
   /** Zahtjevi za kartu i promjene koje čekaju potvrdu. */
   pendingCount: number;
   refresh: () => Promise<void>;
@@ -12,6 +14,7 @@ interface AdminValue {
 
 const AdminContext = createContext<AdminValue>({
   isAdmin: false,
+  loaded: false,
   pendingCount: 0,
   refresh: async () => {},
 });
@@ -21,16 +24,19 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const [isAdmin, setIsAdmin] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
   const [pendingCount, setPendingCount] = useState(0);
 
   const refresh = useCallback(async () => {
     if (!userId) {
       setIsAdmin(false);
       setPendingCount(0);
+      setLoadedFor(null);
       return;
     }
     const { data } = await supabase.rpc("is_platform_admin");
     setIsAdmin(!!data);
+    setLoadedFor(userId);
     if (!data) return;
     const [{ count }, { count: bc }, { count: pc }] = await Promise.all([
       supabase
@@ -59,7 +65,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   return (
-    <AdminContext.Provider value={{ isAdmin, pendingCount, refresh }}>
+    <AdminContext.Provider value={{ isAdmin, loaded: loadedFor === userId, pendingCount, refresh }}>
       {children}
     </AdminContext.Provider>
   );
