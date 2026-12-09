@@ -488,6 +488,9 @@
   "functions": {
     "send-push": {
       "verify_jwt": false
+    },
+    "welcome-email": {
+      "verify_jwt": false
     }
   },
 
