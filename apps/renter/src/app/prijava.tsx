@@ -50,7 +50,12 @@ export default function Prijava() {
     run(mode, async () => {
       if (mode === "login")
         return supabase.auth.signInWithPassword({ email: email.trim(), password });
-      const r = await supabase.auth.signUp({ email: email.trim(), password });
+      const r = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        // Bez ovoga poveznica iz e-maila vodi na Site URL iz Supabasea, a ne natrag u aplikaciju.
+        options: { emailRedirectTo: magicLinkRedirect() },
+      });
       if (!r.error && !r.data.session)
         setInfo("Poslali smo ti e-mail. Potvrdi adresu pa se prijavi.");
       return r;

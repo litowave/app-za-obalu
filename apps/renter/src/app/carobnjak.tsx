@@ -1,4 +1,5 @@
 import type { BusinessCategory, BusinessPlan } from "@obala/db";
+import * as Crypto from "expo-crypto";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -91,24 +92,24 @@ export default function Carobnjak() {
     if (!coords) return;
     setBusy(true);
     setError(null);
-    const { data, error: e } = await supabase
-      .from("businesses")
-      .insert({
-        name: name.trim(),
-        category,
-        plan,
-        place: place.trim() || null,
-        location: `SRID=4326;POINT(${coords.lng} ${coords.lat})`,
-      } as never)
-      .select("id")
-      .single();
+    // Id dajemo sami i ne čitamo red natrag: baza ga pri upisu još ne vidi kao naš
+    // (članstvo vlasnika nastaje tek nakon upisa), pa bi čitanje palo na pravima.
+    const id = Crypto.randomUUID();
+    const { error: e } = await supabase.from("businesses").insert({
+      id,
+      name: name.trim(),
+      category,
+      plan,
+      place: place.trim() || null,
+      location: `SRID=4326;POINT(${coords.lng} ${coords.lat})`,
+    } as never);
     setBusy(false);
     if (e) {
       setError(errorMessage(e));
       return;
     }
-    setBusinessId(data.id);
-    setActive(data.id);
+    setBusinessId(id);
+    setActive(id);
     if (!isNewBranch) void supabase.auth.updateUser({ data: { wizard_draft: null } });
     if (plan === "map") {
       await finish();
