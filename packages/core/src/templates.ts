@@ -204,7 +204,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   {
     key: "tickets",
     group: "Zabava",
-    name: "Ulaznice ili usluge (samo brojanje)",
+    name: "Ulaznice ili usluge",
     prefix: "",
     labelStyle: "number",
     count: 0,
@@ -215,7 +215,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   {
     key: "massage_count",
     group: "Usluge",
-    name: "Masaže (samo brojanje)",
+    name: "Masaže",
     prefix: "",
     labelStyle: "number",
     count: 0,
@@ -227,7 +227,7 @@ export const TEMPLATES: readonly ItemTemplate[] = [
   {
     key: "diving_course",
     group: "Usluge",
-    name: "Ronjenje s instruktorom (samo brojanje)",
+    name: "Ronjenje s instruktorom",
     prefix: "",
     labelStyle: "number",
     count: 0,

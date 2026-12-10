@@ -20,6 +20,8 @@ const MAX_PREVIEW = 120;
 /**
  * Dodavanje predmeta: izbor iz padajućeg izbornika ili vlastiti naziv, ukupan broj,
  * oznaka i cijena. Sustav sam numerira; dodirom na oznaku upisuje se vlastiti naziv.
+ * Način bilježenja korisnik ne bira: dolazi iz vrste predmeta (ulaznice, usluge = brojanje),
+ * a paket bez pojedinačnih komada (Karta, Promet) sve bilježi brojanjem.
  */
 export function ItemForm({
   businessId,
@@ -114,7 +116,7 @@ export function ItemForm({
               priceUnit: "day",
               priceLabel: "",
               durationMin: null,
-              tracking: form?.tracking ?? "units",
+              tracking: "units",
               capacity: null,
             }),
           );
@@ -133,28 +135,6 @@ export function ItemForm({
             placeholder="npr. Ležaljke prvi red"
             autoFocus={picked === CUSTOM_TEMPLATE_KEY}
           />
-          {countOnly ? null : (
-            <View>
-              <Label>Kako se bilježi</Label>
-              <Row>
-                <Chip
-                  label="Po komadu (mreža mjesta)"
-                  selected={form.tracking === "units"}
-                  onPress={() => set({ tracking: "units", count: form.count || 10 })}
-                />
-                <Chip
-                  label="Samo brojanje"
-                  selected={form.tracking === "count"}
-                  onPress={() => set({ tracking: "count" })}
-                />
-              </Row>
-              <Body muted>
-                {form.tracking === "count"
-                  ? "Bez oznaka i mjesta: bilježiš samo koliko si prodao, npr. 3 ulaznice, gotovina."
-                  : "Svaki komad ima oznaku (L1, L2…) i vidi se je li slobodan, rezerviran ili prodan."}
-              </Body>
-            </View>
-          )}
           {form.tracking === "count" ? (
             <>
               <Field
