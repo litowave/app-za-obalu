@@ -52,6 +52,9 @@ jobs:
         name: Funkcija welcome-email
         run: supabase functions deploy welcome-email --use-api --no-verify-jwt --yes
       - if: steps.check.outputs.ready == 'true'
+        name: Funkcija notify-email
+        run: supabase functions deploy notify-email --use-api --no-verify-jwt --yes
+      - if: steps.check.outputs.ready == 'true'
         name: Funkcija read-notebook
         run: supabase functions deploy read-notebook --use-api --yes
       - if: steps.check.outputs.ready == 'true'

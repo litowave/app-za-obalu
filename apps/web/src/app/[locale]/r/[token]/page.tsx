@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CancelReservation } from "@/components/CancelReservation";
 import { PinIcon } from "@/components/icons";
 import { directionsUrl } from "@/lib/geo";
+import { arrivalDeadline } from "@/lib/hold";
 import { supabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +83,7 @@ export default async function MyReservation({
     )
     .join(", ");
   const active = r.status === "reserved";
+  const deadline = arrivalDeadline(r.hold_until);
   const what = [r.item_type_name, r.slot_name].filter(Boolean).join(", ");
 
   return (
@@ -106,8 +108,8 @@ export default async function MyReservation({
             <dd className="labels">{r.unit_labels.join(", ")}</dd>
           </div>
         </dl>
-        {active && r.hold_until ? (
-          <p className="arrive">{t("my.arriveBy", { time: time(r.hold_until) })}</p>
+        {active && deadline ? (
+          <p className="arrive">{t("my.arriveBy", { time: time(deadline) })}</p>
         ) : null}
         {active ? <p className="muted">{t("business.payOnSite")}</p> : null}
       </section>

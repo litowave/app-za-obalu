@@ -5,6 +5,7 @@ import type { PublicBusiness, PublicOffer } from "@obala/db";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { arrivalDeadline } from "@/lib/hold";
 import { supabase } from "@/lib/supabase";
 
 interface Availability {
@@ -147,7 +148,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
   const blockedAt = avail.findIndex((a) => !isOpen(a));
   const blocked = blockedAt >= 0 ? avail[blockedAt] : undefined;
   const open = avail.length > 0 && blockedAt < 0;
-  const firstHold = avail[0]?.hold_until ?? null;
+  const firstHold = arrivalDeadline(avail[0]?.hold_until);
   const phoneOk = phone.replace(/\D/g, "").length >= 8;
   const canSend =
     open &&
@@ -170,6 +171,7 @@ export function ReserveForm({ business }: { business: PublicBusiness }) {
       p_customer_phone: phone.trim(),
       ...(note.trim() ? { p_note: note.trim() } : {}),
       p_accepted_terms: accepted,
+      p_locale: locale,
       ...(guestChoice ? { p_unit_ids: picked } : { p_quantity: quantity }),
       ...(slotId ? { p_slot_id: slotId } : {}),
     });

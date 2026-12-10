@@ -1439,6 +1439,7 @@ export type Database = {
           p_dates?: string[];
           p_email?: string;
           p_item_type_id: string;
+          p_locale?: string;
           p_note?: string;
           p_quantity?: number;
           p_slot_id?: string;
