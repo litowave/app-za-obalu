@@ -33,6 +33,34 @@ export function errorMessage(error: unknown): string {
   return msg || "Nešto nije u redu. Pokušaj ponovno.";
 }
 
+export const SESSION_EXPIRED = "Prijava je istekla. Prijavi se ponovno pa nastavi.";
+
+/**
+ * Prije spremanja: vrati poruku ako prijava više ne vrijedi (getSession sam osvježi istekli
+ * token). Bez toga bi zahtjev otišao kao neprijavljen i baza bi javila da nema ovlasti.
+ */
+export async function sessionProblem(): Promise<string | null> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error && isNetworkError(error)) return null;
+  return data.session ? null : SESSION_EXPIRED;
+}
+
+/** Kao errorMessage, ali "nemaš ovlasti" zbog nevažeće prijave prepoznaje kao isteklu prijavu. */
+export async function saveErrorMessage(error: unknown): Promise<string> {
+  const code = (error as { code?: string } | null)?.code;
+  if (code === "28000") return SESSION_EXPIRED;
+  if (code === "42501") {
+    const { error: e } = await supabase.auth.getUser();
+    if (e && !isNetworkError(e)) return SESSION_EXPIRED;
+  }
+  return errorMessage(error);
+}
+
+/** Odjava samo na ovom uređaju, da se korisnik prijavi ponovno (Gate otvara prijavu). */
+export function signInAgain() {
+  void supabase.auth.signOut({ scope: "local" });
+}
+
 /** Je li greška zbog veze (pa promjenu treba pokušati kasnije), a ne zbog pravila u bazi. */
 export function isNetworkError(error: unknown): boolean {
   const msg = (error as { message?: string } | null)?.message ?? "";

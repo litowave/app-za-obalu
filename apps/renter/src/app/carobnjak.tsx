@@ -7,11 +7,12 @@ import { CategoryPicker } from "@/components/CategoryPicker";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
 import { PlanPicker } from "@/components/PlanPicker";
+import { SaveError } from "@/components/SaveError";
 import { Body, Button, ErrorText, Field, Label, Row, Screen, space, Title } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { PRICING_NOTE } from "@/lib/plans";
-import { errorMessage, supabase } from "@/lib/supabase";
+import { saveErrorMessage, sessionProblem, supabase } from "@/lib/supabase";
 
 /** Najam po komadu (ležaljke, cabane, vodeni sportovi) idu u bilježnicu, ulaznice i usluge u brojanje. */
 function planFor(category: BusinessCategory): BusinessPlan {
@@ -85,6 +86,12 @@ export default function Carobnjak() {
     if (!coords) return;
     setBusy(true);
     setError(null);
+    const lost = await sessionProblem();
+    if (lost) {
+      setBusy(false);
+      setError(lost);
+      return;
+    }
     // Id dajemo sami i ne čitamo red natrag: baza ga pri upisu još ne vidi kao naš
     // (članstvo vlasnika nastaje tek nakon upisa), pa bi čitanje palo na pravima.
     const id = Crypto.randomUUID();
@@ -96,11 +103,12 @@ export default function Carobnjak() {
       place: place.trim() || null,
       location: `SRID=4326;POINT(${coords.lng} ${coords.lat})`,
     } as never);
-    setBusy(false);
     if (e) {
-      setError(errorMessage(e));
+      setError(await saveErrorMessage(e));
+      setBusy(false);
       return;
     }
+    setBusy(false);
     if (plan === "notebook" && pastImport) {
       await supabase.rpc("add_past_import", { p_business_id: id });
     }
@@ -178,7 +186,7 @@ export default function Carobnjak() {
             lokaciju". Kasnije je možeš promijeniti u postavkama.
           </Body>
           <LocationPicker initial={coords} onChange={setCoords} />
-          <ErrorText>{error}</ErrorText>
+          <SaveError error={error} />
           <Row gap={space.s}>
             <Button title="Natrag" kind="glass" onPress={() => setStep(1)} />
             <Button

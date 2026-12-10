@@ -7,18 +7,8 @@ import { ItemForm } from "@/components/ItemForm";
 import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
 import type { PickedLocation } from "@/components/location/mapHtml";
 import { PlanPicker } from "@/components/PlanPicker";
-import {
-  Body,
-  Button,
-  Card,
-  ErrorText,
-  Field,
-  Label,
-  Row,
-  Screen,
-  space,
-  Title,
-} from "@/components/ui";
+import { SaveError } from "@/components/SaveError";
+import { Body, Button, Card, Field, Label, Row, Screen, space, Title } from "@/components/ui";
 import { useAdmin } from "@/lib/admin";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
@@ -27,7 +17,7 @@ import { createItemType } from "@/lib/items";
 import { oibValid } from "@/lib/oib";
 import { PLANS, planFeatures } from "@/lib/plans";
 import { awaitsApproval } from "@/lib/review";
-import { errorMessage, supabase } from "@/lib/supabase";
+import { saveErrorMessage, supabase } from "@/lib/supabase";
 
 interface Company {
   name: string;
@@ -130,7 +120,7 @@ export default function Pregled() {
     const { error: e } = await supabase.rpc("copy_item_types", { p_from: fromId, p_to: b.id });
     setBusy(null);
     if (e) {
-      setError(errorMessage(e));
+      setError(await saveErrorMessage(e));
       return;
     }
     await loadItems();
@@ -162,7 +152,7 @@ export default function Pregled() {
         .eq("id", userId);
       if (e) {
         setBusy(null);
-        setError(errorMessage(e));
+        setError(await saveErrorMessage(e));
         return;
       }
       setSavedCompany({ name, oib, address });
@@ -173,7 +163,7 @@ export default function Pregled() {
       .eq("id", b.id);
     if (e) {
       setBusy(null);
-      setError(errorMessage(e));
+      setError(await saveErrorMessage(e));
       return;
     }
     await refresh();
@@ -207,7 +197,7 @@ export default function Pregled() {
         : null;
     setBusy(null);
     const err = e ?? e2;
-    if (err) return setError(errorMessage(err));
+    if (err) return setError(await saveErrorMessage(err));
     await refresh();
     setCoords(null);
     setStep(2);
@@ -223,7 +213,7 @@ export default function Pregled() {
         .update({ location: `SRID=4326;POINT(${coords.lng} ${coords.lat})` } as never)
         .eq("id", b.id);
       setBusy(null);
-      if (e) return setError(errorMessage(e));
+      if (e) return setError(await saveErrorMessage(e));
       await refresh();
     }
     setStep(3);
@@ -294,7 +284,7 @@ export default function Pregled() {
             onChangeText={setPlace}
             placeholder="npr. Primošten"
           />
-          <ErrorText>{error}</ErrorText>
+          <SaveError error={error} />
           <Button
             title="Dalje"
             block
@@ -311,7 +301,7 @@ export default function Pregled() {
             initial={b.lat != null && b.lng != null ? { lat: b.lat, lng: b.lng } : null}
             onChange={setCoords}
           />
-          <ErrorText>{error}</ErrorText>
+          <SaveError error={error} />
           <Row gap={space.s}>
             <Button title="Natrag" kind="glass" onPress={editBasics} />
             <Button
@@ -361,7 +351,7 @@ export default function Pregled() {
               </Row>
             </View>
           ) : null}
-          <ErrorText>{error}</ErrorText>
+          <SaveError error={error} />
           <ItemForm
             key={formKey}
             businessId={b.id}
@@ -431,7 +421,7 @@ export default function Pregled() {
             Do odobrenja ostali dijelovi aplikacije nisu dostupni. Obavijestit ćemo te kad objekt
             bude na karti.
           </Body>
-          <ErrorText>{error}</ErrorText>
+          <SaveError error={error} />
           <Row gap={space.s}>
             <Button title="Natrag" kind="glass" onPress={() => setStep(3)} />
             <Button
