@@ -45,6 +45,7 @@ import {
 import { useBusiness } from "@/lib/business";
 import { openOnMap } from "@/lib/mapLink";
 import { useNotebook } from "@/lib/notebook";
+import { planFeatures } from "@/lib/plans";
 import { useSun } from "@/lib/sun";
 import { errorMessage, supabase } from "@/lib/supabase";
 
@@ -76,7 +77,20 @@ export default function Danas() {
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const type: ItemType | undefined = nb.types.find((t) => t.id === typeId) ?? nb.types[0];
+  const features = active
+    ? planFeatures(active.business)
+    : { count: true, units: true, reservations: true, reports: true };
+  // Bez Bilježnice nema mreže mjesta: vide se samo vrste koje se broje.
+  const types = useMemo(
+    () =>
+      !features.count
+        ? []
+        : features.units
+          ? nb.types
+          : nb.types.filter((t) => t.tracking === "count"),
+    [nb.types, features.count, features.units],
+  );
+  const type: ItemType | undefined = types.find((t) => t.id === typeId) ?? types[0];
   const typeSlots = useMemo(
     () => nb.slots.filter((s) => s.item_type_id === type?.id),
     [nb.slots, type?.id],
@@ -221,10 +235,10 @@ export default function Danas() {
         {active.business.is_demo ? (
           <Banner>Demo objekt s izmišljenim podacima. Slobodno klikaj.</Banner>
         ) : null}
-        {active.business.plan === "map" ? (
+        {!features.count ? (
           <Banner>
-            Paket Karta: objekt je na karti i u QR vodiču. Za bilježenje prometa, blagajnu i gužvu
-            na karti odaberi paket u Postavkama.
+            Paket Karta: objekt je na karti i u QR vodiču. Ponudu i cijene uređuješ u Predmetima. Za
+            bilježenje prometa, blagajnu i gužvu na karti zatraži paket u Postavkama.
           </Banner>
         ) : null}
 
@@ -251,7 +265,7 @@ export default function Danas() {
 
         {date === today ? (
           <Row gap={space.s}>
-            {canManage ? (
+            {canManage && features.reports ? (
               <Button title="Izvještaji ›" kind="text" onPress={() => router.push("/izvjestaji")} />
             ) : null}
             <Button
@@ -262,7 +276,7 @@ export default function Danas() {
           </Row>
         ) : null}
 
-        {!counting ? (
+        {type && !counting ? (
           <Row gap={space.s}>
             <Counter n={counts.free} label="Slobodno" />
             <Counter n={counts.reserved} label="Rezerv." />
@@ -270,8 +284,14 @@ export default function Danas() {
           </Row>
         ) : null}
 
-        {nb.types.length === 0 && !nb.loading ? (
+        {nb.types.length === 0 && !nb.loading && features.count ? (
           <Body muted>Još nema predmeta. Dodaj ih pod „Predmeti”.</Body>
+        ) : null}
+        {features.count && !features.units && nb.types.length > types.length ? (
+          <Body muted>
+            Vrste po komadu (mreža mjesta) bilježe se u paketu Bilježnica. Ovdje se vide one koje se
+            broje.
+          </Body>
         ) : null}
 
         <ScrollView
@@ -279,7 +299,7 @@ export default function Danas() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.chips}
         >
-          {nb.types.map((t) => (
+          {types.map((t) => (
             <Chip
               key={t.id}
               label={t.name}

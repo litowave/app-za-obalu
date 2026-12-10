@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import { useBusiness } from "@/lib/business";
 import { createItemType } from "@/lib/items";
+import { planFeatures } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import { requestTranslation } from "@/lib/translate";
 
@@ -96,6 +97,7 @@ export default function Predmeti() {
             <SectionHeading>Dodaj novi predmet</SectionHeading>
             <ItemForm
               businessId={businessId}
+              countOnly={!!active && !planFeatures(active.business).units}
               onSave={async (input) => {
                 await createItemType(input);
                 requestTranslation(businessId);

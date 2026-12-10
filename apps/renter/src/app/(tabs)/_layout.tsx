@@ -3,6 +3,8 @@ import { Tabs } from "expo-router";
 import { type ColorValue, StyleSheet, Text, View } from "react-native";
 import { color, fonts } from "@/components/ui";
 import { useAdmin } from "@/lib/admin";
+import { useBusiness } from "@/lib/business";
+import { planFeatures } from "@/lib/plans";
 import { usePushNotifications } from "@/lib/push";
 import { ReservationsProvider, useReservations } from "@/lib/reservations";
 
@@ -47,6 +49,8 @@ function TabLabel({
 function TabsInner() {
   const { newCount } = useReservations();
   const { isAdmin, pendingCount } = useAdmin();
+  const { active } = useBusiness();
+  const features = active ? planFeatures(active.business) : null;
   usePushNotifications();
   return (
     <Tabs
@@ -79,6 +83,8 @@ function TabsInner() {
       <Tabs.Screen
         name="rezervacije"
         options={{
+          // Rezervacije su dio paketa Bilježnica.
+          href: features && !features.reservations ? null : undefined,
           title: newCount > 0 ? `Rezervacije, ${newCount} novih` : "Rezervacije",
           tabBarLabel: ({ color: tint, focused }) => (
             <TabLabel title="Rezervacije" tint={tint} focused={focused} count={newCount} />
