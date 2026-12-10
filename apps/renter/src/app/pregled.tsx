@@ -1,11 +1,28 @@
+import type { BusinessCategory, BusinessPlan } from "@obala/db";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { ItemForm } from "@/components/ItemForm";
-import { Body, Button, Card, ErrorText, Field, Row, Screen, space, Title } from "@/components/ui";
+import { LocationPicker, PRECISE_ZOOM } from "@/components/location/LocationPicker";
+import type { PickedLocation } from "@/components/location/mapHtml";
+import { PlanPicker } from "@/components/PlanPicker";
+import {
+  Body,
+  Button,
+  Card,
+  ErrorText,
+  Field,
+  Label,
+  Row,
+  Screen,
+  space,
+  Title,
+} from "@/components/ui";
 import { useAdmin } from "@/lib/admin";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
+import { categoryLabel } from "@/lib/categories";
 import { createItemType } from "@/lib/items";
 import { oibValid } from "@/lib/oib";
 import { PLANS, planFeatures } from "@/lib/plans";
@@ -46,7 +63,13 @@ export default function Pregled() {
 
   const [items, setItems] = useState<string[] | null>(null);
   const [formKey, setFormKey] = useState(0);
-  const [step, setStep] = useState<3 | 4>(3);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(3);
+  // Koraci 1 i 2 (objekt već postoji): ispravak naziva, vrste, paketa, mjesta i lokacije.
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState<BusinessCategory>("beach");
+  const [plan, setPlan] = useState<BusinessPlan>("notebook");
+  const [place, setPlace] = useState("");
+  const [coords, setCoords] = useState<PickedLocation | null>(null);
   const [company, setCompany] = useState<Company>(EMPTY);
   const [savedCompany, setSavedCompany] = useState<Company>(EMPTY);
   const [busy, setBusy] = useState<string | null>(null);
@@ -156,6 +179,47 @@ export default function Pregled() {
     setBusy(null);
   }
 
+  function editBasics() {
+    if (!b) return;
+    setName(b.name);
+    setCategory(b.category);
+    setPlan(b.plan);
+    setPlace(b.place ?? "");
+    setError(null);
+    setStep(1);
+  }
+
+  async function saveBasics() {
+    if (!b) return;
+    setBusy("basics");
+    setError(null);
+    const { error: e } = await supabase
+      .from("businesses")
+      .update({ name: name.trim(), category, plan, place: place.trim() || null })
+      .eq("id", b.id);
+    setBusy(null);
+    if (e) return setError(errorMessage(e));
+    await refresh();
+    setCoords(null);
+    setStep(2);
+  }
+
+  async function saveLocation() {
+    if (!b) return;
+    if (coords) {
+      setBusy("location");
+      setError(null);
+      const { error: e } = await supabase
+        .from("businesses")
+        .update({ location: `SRID=4326;POINT(${coords.lng} ${coords.lat})` } as never)
+        .eq("id", b.id);
+      setBusy(null);
+      if (e) return setError(errorMessage(e));
+      await refresh();
+    }
+    setStep(3);
+  }
+
   async function checkAgain() {
     setBusy("check");
     await refresh();
@@ -198,7 +262,50 @@ export default function Pregled() {
   return (
     <Screen>
       <Body muted>Korak {step} od 4</Body>
-      {step === 3 ? (
+      {step === 1 ? (
+        <>
+          <Title>Tvoj objekt</Title>
+          <Field label="Naziv" value={name} onChangeText={setName} />
+          <CategoryPicker value={category} onChange={setCategory} businessId={b.id} />
+          <View style={{ gap: space.s }}>
+            <Label>Paket</Label>
+            <PlanPicker value={plan} onChange={setPlan} />
+          </View>
+          <Field
+            label="Mjesto"
+            value={place}
+            onChangeText={setPlace}
+            placeholder="npr. Primošten"
+          />
+          <ErrorText>{error}</ErrorText>
+          <Button
+            title="Dalje"
+            block
+            disabled={name.trim().length < 2}
+            loading={busy === "basics"}
+            onPress={() => void saveBasics()}
+          />
+        </>
+      ) : step === 2 ? (
+        <>
+          <Title>Gdje si na karti</Title>
+          <Body>Pomakni kartu tako da pribadača stoji točno na tvom objektu.</Body>
+          <LocationPicker
+            initial={b.lat != null && b.lng != null ? { lat: b.lat, lng: b.lng } : null}
+            onChange={setCoords}
+          />
+          <ErrorText>{error}</ErrorText>
+          <Row gap={space.s}>
+            <Button title="Natrag" kind="glass" onPress={editBasics} />
+            <Button
+              title="Dalje"
+              disabled={!!coords && coords.zoom < PRECISE_ZOOM}
+              loading={busy === "location"}
+              onPress={() => void saveLocation()}
+            />
+          </Row>
+        </>
+      ) : step === 3 ? (
         <>
           <Title>Što nudiš</Title>
           <Body>
@@ -249,15 +356,17 @@ export default function Pregled() {
               setFormKey((k) => k + 1);
             }}
           />
-          <Button
-            title="Dalje"
-            block
-            disabled={!items || items.length === 0}
-            onPress={() => {
-              setError(null);
-              setStep(4);
-            }}
-          />
+          <Row gap={space.s}>
+            <Button title="Natrag" kind="glass" onPress={() => setStep(2)} />
+            <Button
+              title="Dalje"
+              disabled={!items || items.length === 0}
+              onPress={() => {
+                setError(null);
+                setStep(4);
+              }}
+            />
+          </Row>
           {!items || items.length === 0 ? (
             <Body muted>Za nastavak dodaj barem jednu vrstu ponude.</Body>
           ) : null}
@@ -265,6 +374,19 @@ export default function Pregled() {
       ) : (
         <>
           <Title>Pošalji na pregled</Title>
+          <Card>
+            <View style={{ gap: space.xs }}>
+              <Body>{b.name}</Body>
+              <Body muted>
+                {[categoryLabel(b.category), b.place, planLabel].filter(Boolean).join(" · ")}
+              </Body>
+              {items?.length ? <Body muted>{`Ponuda: ${items.join(", ")}`}</Body> : null}
+              <Row gap={space.s}>
+                <Button title="Uredi objekt i lokaciju" kind="text" onPress={editBasics} />
+                <Button title="Uredi ponudu" kind="text" onPress={() => setStep(3)} />
+              </Row>
+            </View>
+          </Card>
           <Body>
             Prije nego što se objekt pojavi na karti, provjeravamo podatke. Podatke o obrtu turisti
             ne vide, trebaju za račun i vrijede za sve tvoje poslovnice.
