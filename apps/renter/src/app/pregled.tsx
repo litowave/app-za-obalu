@@ -296,7 +296,7 @@ export default function Pregled() {
       ) : step === 2 ? (
         <>
           <Title>Gdje si na karti</Title>
-          <Body>Pomakni kartu tako da pribadača stoji točno na tvom objektu.</Body>
+          <Body>Dodirni kartu na mjestu svog objekta.</Body>
           <LocationPicker
             initial={b.lat != null && b.lng != null ? { lat: b.lat, lng: b.lng } : null}
             onChange={setCoords}
