@@ -33,7 +33,7 @@ import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { isOnMap, openOnMap } from "@/lib/mapLink";
 import { oibValid } from "@/lib/oib";
-import { PRICING_NOTE } from "@/lib/plans";
+import { PLANS, PRICING_NOTE } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { requestTranslation } from "@/lib/translate";
@@ -61,6 +61,7 @@ const FIELD_LABELS: Record<string, string> = {
   place: "mjesto",
   location: "lokacija",
   opening_hours: "radno vrijeme",
+  plan: "paket",
 };
 
 interface PendingChanges {
@@ -72,6 +73,7 @@ interface PendingChanges {
   address?: string | null;
   place?: string | null;
   location?: { lat: number; lng: number };
+  plan?: BusinessPlan;
 }
 
 interface Invite {
@@ -90,10 +92,7 @@ function publicationStatus(b: Business): string {
 }
 
 /** 2027-12-31 → 31. 12. 2027. */
-function dateHr(iso: string): string {
-  const [y, m, d] = iso.split("-");
-  return `${Number(d)}. ${Number(m)}. ${y}.`;
-}
+const planName = (key: BusinessPlan) => PLANS.find((p) => p.key === key)?.label ?? key;
 
 function paidText(b: Business): string {
   if (b.plan === "map") return "Karta je besplatna.";
@@ -236,8 +235,8 @@ export default function Postavke() {
   const hasLocation = b.lat != null && b.lng != null;
   // Promjene odobrenog objekta idu na provjeru (administrator ih radi odmah).
   const reviewed = !!b.approved_at && !b.is_demo && !isAdmin;
-  const planLocked =
-    !!b.plan_locked_until && b.plan_locked_until >= new Date().toISOString().slice(0, 10);
+  // Paket zatražen nakon odobrenja; vrijedi stari dok ga administrator ne potvrdi.
+  const requestedPlan = pending?.plan && pending.plan !== b.plan ? pending.plan : null;
 
   async function update(key: string, patch: Partial<Business>) {
     if (!b) return;
@@ -479,18 +478,18 @@ export default function Postavke() {
           <View style={s.block}>
             <SectionHeading>Paket</SectionHeading>
             <PlanPicker
-              value={b.plan}
-              floor={planLocked && !isAdmin ? b.plan : undefined}
+              value={requestedPlan ?? b.plan}
               onChange={(plan) => void changePlan(plan)}
               addon={b.past_import || b.is_demo}
               addonOwned={b.past_import || b.is_demo}
               onAddon={() => void addPastImport()}
             />
-            {planLocked ? (
+            {requestedPlan ? (
               <Body muted>
-                {`Paket vrijedi do ${dateHr(b.plan_locked_until!)} Do tada se može prijeći samo na veći paket.`}
-                {isAdmin ? " Kao administrator možeš ga promijeniti." : ""}
+                {`Zatražen paket ${planName(requestedPlan)}. Do potvrde vrijedi ${planName(b.plan)}.`}
               </Body>
+            ) : reviewed ? (
+              <Body muted>Paket možeš promijeniti, a promjenu potvrđuje Lito.</Body>
             ) : null}
             <Body muted>{paidText(b)}</Body>
             {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
@@ -525,9 +524,11 @@ export default function Postavke() {
               <Body muted>
                 {`Promijenio si: ${Object.keys(pending)
                   .map((k) => FIELD_LABELS[k] ?? k)
-                  .join(
-                    ", ",
-                  )}. Turisti na karti do potvrde vide stare podatke. Obično potvrđujemo isti dan.`}
+                  .join(", ")}. ${
+                  Object.keys(pending).some((k) => k !== "plan")
+                    ? "Turisti na karti do potvrde vide stare podatke. "
+                    : ""
+                }Obično potvrđujemo isti dan.`}
               </Body>
               <Button
                 title="Povuci promjene"

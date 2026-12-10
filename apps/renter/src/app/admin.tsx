@@ -71,6 +71,7 @@ const FIELD_LABELS: Record<string, string> = {
   place: "Mjesto",
   location: "Lokacija",
   opening_hours: "Radno vrijeme",
+  plan: "Paket",
 };
 
 /** Udaljenost u metrima između dvije točke (dovoljno točno za pomak pribadače). */
@@ -87,6 +88,7 @@ function metersBetween(a: { lat: number; lng: number }, b: { lat: number; lng: n
 function showValue(field: string, v: unknown): string {
   if (v == null || v === "") return "(prazno)";
   if (field === "category") return categoryLabel(String(v));
+  if (field === "plan") return planLabel(String(v));
   if (typeof v === "object") return JSON.stringify(v);
   return String(v);
 }
@@ -158,7 +160,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     const { data: ch } = await supabase
       .from("business_changes")
       .select(
-        "business_id, changes, requested_at, business:businesses(name, category, description, phone, website, address, place, opening_hours, lat, lng)",
+        "business_id, changes, requested_at, business:businesses(name, category, plan, description, phone, website, address, place, opening_hours, lat, lng)",
       )
       .order("requested_at");
     setChanges((ch ?? []) as unknown as ChangeRow[]);
