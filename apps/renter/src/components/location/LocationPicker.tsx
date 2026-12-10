@@ -9,8 +9,8 @@ import { type LocationPickerProps, mapHtml } from "./mapHtml";
 export const PRECISE_ZOOM = 15;
 
 /**
- * Odabir lokacije objekta: pribadača u sredini karte, korisnik pomiče kartu ili
- * dodirne "Koristi moju lokaciju" dok stoji na plaži.
+ * Odabir lokacije objekta: dodir na kartu zabija pribadaču, zadržan prst na njoj je pomiče.
+ * Ili "Koristi moju trenutnu lokaciju" dok stoji na objektu.
  */
 export function LocationPicker({
   initial,
@@ -22,7 +22,8 @@ export function LocationPicker({
   // biome-ignore lint/correctness/useExhaustiveDependencies: početna lokacija vrijedi samo pri otvaranju
   const html = useMemo(() => mapHtml(initial), []);
   const frame = useRef<MapFrameHandle>(null);
-  const [zoom, setZoom] = useState(initial ? 16 : 0);
+  // Razina karte kad je pribadača zabijena; null dok je nema.
+  const [zoom, setZoom] = useState<number | null>(initial ? 16 : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,15 +33,13 @@ export function LocationPicker({
     try {
       const perm = await Location.requestForegroundPermissionsAsync();
       if (perm.status !== "granted") {
-        setError(
-          "Bez dozvole za lokaciju pomakni kartu sam, tako da pribadača stoji na tvom objektu.",
-        );
+        setError("Bez dozvole za lokaciju dodirni kartu na mjestu svog objekta.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       frame.current?.setCenter(pos.coords.latitude, pos.coords.longitude);
     } catch {
-      setError("Lokacija trenutno nije dostupna. Pomakni kartu sam.");
+      setError("Lokacija trenutno nije dostupna. Dodirni kartu na mjestu svog objekta.");
     } finally {
       setBusy(false);
     }
@@ -54,7 +53,7 @@ export function LocationPicker({
           html={html}
           height={height}
           onMessage={(m) => {
-            if (m.type === "move") {
+            if (m.type === "pick") {
               const p = { lat: Number(m.lat), lng: Number(m.lng), zoom: Number(m.zoom) };
               setZoom(p.zoom);
               onChange(p);
@@ -71,9 +70,11 @@ export function LocationPicker({
       {locked ? null : (
         <>
           <Body muted>
-            {zoom < PRECISE_ZOOM
-              ? "Približi kartu i pomakni je tako da pribadača stoji točno na tvom objektu."
-              : "Pribadača pokazuje gdje će te turisti vidjeti na karti."}
+            {zoom == null
+              ? "Približi kartu i dodirni mjesto svog objekta."
+              : zoom < PRECISE_ZOOM
+                ? "Približi kartu, zadrži prst na pribadači i povuci je točno na svoj objekt."
+                : "Pribadača je zabijena. Da je pomakneš, zadrži prst na njoj i povuci."}
           </Body>
           <Button
             title="Koristi moju trenutnu lokaciju"
