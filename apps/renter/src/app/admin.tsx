@@ -2,6 +2,7 @@ import type { BusinessPlan } from "@obala/db";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { QrCodesAdmin } from "@/components/QrCodesAdmin";
 import {
   Body,
   Button,
@@ -377,6 +378,8 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
         ))}
         <Body muted>Do potvrde turisti na karti vide stare podatke.</Body>
       </View>
+
+      <QrCodesAdmin />
 
       <View style={s.block}>
         <SectionHeading>Svi objekti ({list.length - pending.length})</SectionHeading>
