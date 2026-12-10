@@ -1106,6 +1106,10 @@ export type Database = {
     };
     Functions: {
       add_past_import: { Args: { p_business_id: string }; Returns: undefined };
+      set_past_import: {
+        Args: { p_business_id: string; p_on: boolean };
+        Returns: undefined;
+      };
       admin_set_plan: {
         Args: {
           p_business_id: string;

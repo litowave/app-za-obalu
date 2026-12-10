@@ -7,14 +7,15 @@ const ORDER: BusinessPlan[] = ["map", "counter", "notebook"];
 
 /**
  * Tri paketa kao kartice: naziv, cijena i što dobiješ. Paketi manji od `floor` su zaključani.
- * Na kartici Bilježnice je dodatak "Unos prošlih godina" (plusić); kad je kupljen, ostaje uključen.
+ * Na kartici Bilježnice je dodatak "Unos prošlih godina" (plusić) koji se uključuje i isključuje.
+ * Dodatak postoji samo uz Bilježnicu: uz drugi paket prikazuje se isključen.
  */
 export function PlanPicker({
   value,
   onChange,
   floor,
-  addon,
-  addonOwned,
+  addon: addonProp,
+  addonLocked,
   onAddon,
 }: {
   value: BusinessPlan;
@@ -22,11 +23,12 @@ export function PlanPicker({
   floor?: BusinessPlan;
   /** Je li dodatak odabran. */
   addon?: boolean;
-  /** Dodatak je već uključen i ne može se maknuti. */
-  addonOwned?: boolean;
+  /** Dodatak se ne može mijenjati (demo objekt). */
+  addonLocked?: boolean;
   onAddon?: (on: boolean) => void;
 }) {
   const min = floor ? ORDER.indexOf(floor) : 0;
+  const addon = !!addonProp && value === "notebook";
   return (
     <View style={s.list} accessibilityRole="radiogroup">
       {PLANS.map((p) => {
@@ -52,13 +54,13 @@ export function PlanPicker({
             {p.key === "notebook" && onAddon ? (
               <Pressable
                 onPress={() => {
-                  if (addonOwned) return;
+                  if (addonLocked) return;
                   if (!addon && value !== "notebook") onChange("notebook");
                   onAddon(!addon);
                 }}
-                disabled={addonOwned}
+                disabled={addonLocked}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: !!addon, disabled: addonOwned }}
+                accessibilityState={{ checked: addon, disabled: addonLocked }}
                 accessibilityLabel={`${addon ? "" : "Dodaj "}${PAST_IMPORT.label}, ${PAST_IMPORT.price}`}
                 style={[s.addon, addon && s.addonOn]}
               >

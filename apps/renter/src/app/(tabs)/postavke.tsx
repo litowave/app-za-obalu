@@ -1,6 +1,6 @@
 import type { Business, BusinessCategory, BusinessPlan, MemberRole } from "@obala/db";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import {
   BookingRulesEditor,
@@ -62,6 +62,7 @@ const FIELD_LABELS: Record<string, string> = {
   location: "lokacija",
   opening_hours: "radno vrijeme",
   plan: "paket",
+  past_import: "unos prošlih godina",
 };
 
 interface PendingChanges {
@@ -74,6 +75,7 @@ interface PendingChanges {
   place?: string | null;
   location?: { lat: number; lng: number };
   plan?: BusinessPlan;
+  past_import?: boolean;
 }
 
 interface Invite {
@@ -140,6 +142,8 @@ export default function Postavke() {
   const [companyPending, setCompanyPending] = useState(false);
   // Promjene odobrenog objekta koje čekaju potvrdu administratora.
   const [pending, setPending] = useState<PendingChanges | null>(null);
+  // Dodatak čeka da se spremi paket odabran istim dodirom (plusić na drugom paketu).
+  const planChange = useRef<Promise<void>>(Promise.resolve());
   const [resEnabled, setResEnabled] = useState(false);
   const [resNote, setResNote] = useState("");
   const [rules, setRules] = useState<RulesDraft | null>(null);
@@ -262,7 +266,10 @@ export default function Postavke() {
 
   async function changePlan(plan: BusinessPlan) {
     if (!b || plan === b.plan) return;
-    if (!isAdmin) return void update("plan", { plan });
+    if (!isAdmin) {
+      await update("plan", { plan });
+      return;
+    }
     setBusy("plan");
     setError(null);
     setErrorFor("plan");
@@ -275,15 +282,16 @@ export default function Postavke() {
     await refresh();
   }
 
-  async function addPastImport() {
+  async function setPastImport(on: boolean) {
     if (!b) return;
+    await planChange.current;
     setBusy("plan");
     setError(null);
     setErrorFor("plan");
-    const { error: e } = await supabase.rpc("add_past_import", { p_business_id: b.id });
+    const { error: e } = await supabase.rpc("set_past_import", { p_business_id: b.id, p_on: on });
     setBusy(null);
     if (e) return void setError(errorMessage(e));
-    await refresh();
+    await Promise.all([refresh(), loadPending()]);
   }
 
   async function saveProfile() {
@@ -480,14 +488,25 @@ export default function Postavke() {
             <SectionHeading>Paket</SectionHeading>
             <PlanPicker
               value={requestedPlan ?? b.plan}
-              onChange={(plan) => void changePlan(plan)}
-              addon={b.past_import || b.is_demo}
-              addonOwned={b.past_import || b.is_demo}
-              onAddon={() => void addPastImport()}
+              onChange={(plan) => {
+                planChange.current = changePlan(plan);
+              }}
+              addon={b.is_demo || (b.past_import && pending?.past_import !== false)}
+              addonLocked={b.is_demo}
+              onAddon={(on) => void setPastImport(on)}
             />
+            {b.past_import && pending?.past_import === false && !requestedPlan ? (
+              <Body muted>
+                Zatraženo isključivanje unosa prošlih godina. Do potvrde ostaje uključen.
+              </Body>
+            ) : null}
             {requestedPlan ? (
               <Body muted>
-                {`Zatražen paket ${planName(requestedPlan)}. Do potvrde vrijedi ${planName(b.plan)}.`}
+                {`Zatražen paket ${planName(requestedPlan)}. Do potvrde vrijedi ${planName(b.plan)}.${
+                  b.past_import && requestedPlan !== "notebook"
+                    ? " Unos prošlih godina se tada isključuje."
+                    : ""
+                }`}
               </Body>
             ) : reviewed ? (
               <Body muted>Paket možeš promijeniti, a promjenu potvrđuje Lito.</Body>
@@ -526,7 +545,7 @@ export default function Postavke() {
                 {`Promijenio si: ${Object.keys(pending)
                   .map((k) => FIELD_LABELS[k] ?? k)
                   .join(", ")}. ${
-                  Object.keys(pending).some((k) => k !== "plan")
+                  Object.keys(pending).some((k) => k !== "plan" && k !== "past_import")
                     ? "Turisti na karti do potvrde vide stare podatke. "
                     : ""
                 }Obično potvrđujemo isti dan.`}

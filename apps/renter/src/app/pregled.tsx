@@ -68,6 +68,7 @@ export default function Pregled() {
   const [name, setName] = useState("");
   const [category, setCategory] = useState<BusinessCategory>("beach");
   const [plan, setPlan] = useState<BusinessPlan>("notebook");
+  const [pastImport, setPastImport] = useState(false);
   const [place, setPlace] = useState("");
   const [coords, setCoords] = useState<PickedLocation | null>(null);
   const [company, setCompany] = useState<Company>(EMPTY);
@@ -184,6 +185,7 @@ export default function Pregled() {
     setName(b.name);
     setCategory(b.category);
     setPlan(b.plan);
+    setPastImport(b.past_import);
     setPlace(b.place ?? "");
     setError(null);
     setStep(1);
@@ -197,8 +199,15 @@ export default function Pregled() {
       .from("businesses")
       .update({ name: name.trim(), category, plan, place: place.trim() || null })
       .eq("id", b.id);
+    // Prelazak na Kartu ili Promet dodatak isključuje sam (baza).
+    const addon = plan === "notebook" && pastImport;
+    const e2 =
+      !e && addon !== b.past_import
+        ? (await supabase.rpc("set_past_import", { p_business_id: b.id, p_on: addon })).error
+        : null;
     setBusy(null);
-    if (e) return setError(errorMessage(e));
+    const err = e ?? e2;
+    if (err) return setError(errorMessage(err));
     await refresh();
     setCoords(null);
     setStep(2);
@@ -269,7 +278,15 @@ export default function Pregled() {
           <CategoryPicker value={category} onChange={setCategory} businessId={b.id} />
           <View style={{ gap: space.s }}>
             <Label>Paket</Label>
-            <PlanPicker value={plan} onChange={setPlan} />
+            <PlanPicker
+              value={plan}
+              onChange={(p) => {
+                setPlan(p);
+                if (p !== "notebook") setPastImport(false);
+              }}
+              addon={pastImport}
+              onAddon={setPastImport}
+            />
           </View>
           <Field
             label="Mjesto"
