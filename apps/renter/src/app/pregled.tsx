@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { createItemType } from "@/lib/items";
 import { oibValid } from "@/lib/oib";
-import { PLANS } from "@/lib/plans";
+import { PLANS, planFeatures } from "@/lib/plans";
 import { awaitsApproval } from "@/lib/review";
 import { errorMessage, supabase } from "@/lib/supabase";
 
@@ -204,7 +204,9 @@ export default function Pregled() {
           <Body>
             {b.plan === "counter"
               ? "Dodaj barem jednu stavku, npr. Aquapark (ulaznice) ili Masaža. Turisti je vide na karti."
-              : "Dodaj barem jednu vrstu, npr. ležaljke ili pedaline. Sustav sam numerira, a svaku oznaku možeš promijeniti."}
+              : b.plan === "map"
+                ? "Dodaj barem jednu stavku s cijenom, npr. ležaljke ili pedaline. Turisti je vide na karti."
+                : "Dodaj barem jednu vrstu, npr. ležaljke ili pedaline. Sustav sam numerira, a svaku oznaku možeš promijeniti."}
           </Body>
           {items && items.length > 0 ? (
             <Card>
@@ -239,6 +241,7 @@ export default function Pregled() {
           <ItemForm
             key={formKey}
             businessId={b.id}
+            countOnly={!planFeatures(b).units}
             saveLabel={(n) => (n > 1 ? `Dodaj ${n} kom` : "Dodaj")}
             onSave={async (input) => {
               await createItemType(input);

@@ -33,7 +33,7 @@ import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { isOnMap, openOnMap } from "@/lib/mapLink";
 import { oibValid } from "@/lib/oib";
-import { PLANS, PRICING_NOTE } from "@/lib/plans";
+import { PLANS, PRICING_NOTE, planFeatures } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { requestTranslation } from "@/lib/translate";
@@ -236,6 +236,7 @@ export default function Postavke() {
   // Promjene odobrenog objekta idu na provjeru (administrator ih radi odmah).
   const reviewed = !!b.approved_at && !b.is_demo && !isAdmin;
   // Paket zatražen nakon odobrenja; vrijedi stari dok ga administrator ne potvrdi.
+  const features = planFeatures(b);
   const requestedPlan = pending?.plan && pending.plan !== b.plan ? pending.plan : null;
 
   async function update(key: string, patch: Partial<Business>) {
@@ -729,55 +730,64 @@ export default function Postavke() {
 
       {canManage ? (
         <>
-          <View style={s.block}>
-            <SectionHeading>Izvještaji</SectionHeading>
-            <Body muted>
-              Prihod po godinama i mjesecima i usporedba dan po dan. Unos prošlih godina (ručno, iz
-              Excel tablice, slike ili PDF-a) je dodatak, 19 € jednokratno.
-            </Body>
-            <Button
-              title="Otvori izvještaje"
-              kind="glass"
-              onPress={() => router.push("/izvjestaji")}
-            />
-          </View>
-
-          <View style={s.block}>
-            <SectionHeading>Rezervacije</SectionHeading>
-            <Body muted>
-              Zadana pravila za cijeli objekt. Za pojedini predmet (npr. cabane) rezervacije se
-              posebno uključuju u Predmetima, gdje se mogu postaviti i drugačiji rok i razdoblje.
-            </Body>
-            <Row>
-              <Chip label="Uključene" selected={resEnabled} onPress={() => setResEnabled(true)} />
-              <Chip
-                label="Isključene"
-                selected={!resEnabled}
-                onPress={() => setResEnabled(false)}
+          {features.reports ? (
+            <View style={s.block}>
+              <SectionHeading>Izvještaji</SectionHeading>
+              <Body muted>
+                Prihod po godinama i mjesecima i usporedba dan po dan. Unos prošlih godina (ručno,
+                iz Excel tablice, slike ili PDF-a) je dodatak, 19 € jednokratno.
+              </Body>
+              <Button
+                title="Otvori izvještaje"
+                kind="glass"
+                onPress={() => router.push("/izvjestaji")}
               />
-            </Row>
-            {resEnabled && rules ? (
-              <>
-                <BookingRulesEditor value={rules} onChange={setRules} />
-                <Field
-                  label="Napomena za gosta"
-                  value={resNote}
-                  onChangeText={setResNote}
-                  placeholder="npr. Plaćanje gotovinom ili karticom na ulazu."
-                  multiline
-                  hint="Turist je vidi prije slanja rezervacije i mora potvrditi da je razumije."
+            </View>
+          ) : null}
+
+          {features.reservations ? (
+            <View style={s.block}>
+              <SectionHeading>Rezervacije</SectionHeading>
+              <Body muted>
+                Zadana pravila za cijeli objekt. Za pojedini predmet (npr. cabane) rezervacije se
+                posebno uključuju u Predmetima, gdje se mogu postaviti i drugačiji rok i razdoblje.
+              </Body>
+              <Row>
+                <Chip label="Uključene" selected={resEnabled} onPress={() => setResEnabled(true)} />
+                <Chip
+                  label="Isključene"
+                  selected={!resEnabled}
+                  onPress={() => setResEnabled(false)}
                 />
-              </>
-            ) : null}
-            <Button
-              title={resSaved ? "Spremljeno" : "Spremi pravila rezervacija"}
-              accessibilityHint="Sprema rok dolaska i razdoblje za rezervacije"
-              onPress={saveReservations}
-              loading={busy === "reservations"}
-              block
-            />
-            {errorFor === "reservations" ? <ErrorText>{error}</ErrorText> : null}
-          </View>
+              </Row>
+              {resEnabled && rules ? (
+                <>
+                  <BookingRulesEditor value={rules} onChange={setRules} />
+                  <Field
+                    label="Napomena za gosta"
+                    value={resNote}
+                    onChangeText={setResNote}
+                    placeholder="npr. Plaćanje gotovinom ili karticom na ulazu."
+                    multiline
+                    hint="Turist je vidi prije slanja rezervacije i mora potvrditi da je razumije."
+                  />
+                </>
+              ) : null}
+              <Button
+                title={resSaved ? "Spremljeno" : "Spremi pravila rezervacija"}
+                accessibilityHint="Sprema rok dolaska i razdoblje za rezervacije"
+                onPress={saveReservations}
+                loading={busy === "reservations"}
+                block
+              />
+              {errorFor === "reservations" ? <ErrorText>{error}</ErrorText> : null}
+            </View>
+          ) : (
+            <View style={s.block}>
+              <SectionHeading>Rezervacije</SectionHeading>
+              <Body muted>Rezervacije s karte dio su paketa Bilježnica.</Body>
+            </View>
+          )}
 
           <View style={s.block}>
             <SectionHeading>Tim</SectionHeading>

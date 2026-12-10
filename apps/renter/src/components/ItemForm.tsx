@@ -25,10 +25,13 @@ export function ItemForm({
   businessId,
   onSave,
   saveLabel,
+  countOnly = false,
 }: {
   businessId: string;
   onSave: (input: NewItemInput) => Promise<void>;
   saveLabel?: (count: number) => string;
+  /** Paket bez pojedinačnih komada (Karta, Promet): predmet se samo broji. */
+  countOnly?: boolean;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [form, setForm] = useState<NewItemInput | null>(null);
@@ -39,6 +42,7 @@ export function ItemForm({
   const [error, setError] = useState<string | null>(null);
 
   const set = (patch: Partial<NewItemInput>) => setForm((f) => (f ? { ...f, ...patch } : f));
+  const start = (f: NewItemInput): NewItemInput => (countOnly ? { ...f, tracking: "count" } : f);
 
   async function save() {
     if (!form) return;
@@ -91,27 +95,29 @@ export function ItemForm({
         value={picked}
         onSelect={(t) => {
           setPicked(t.name);
-          setForm(inputFromTemplate(businessId, t));
+          setForm(start(inputFromTemplate(businessId, t)));
           setPrice(centsToInput(Math.round(t.priceEur * 100)));
           setCapacity(t.capacity ? String(t.capacity) : "");
           setLabels({});
         }}
         onCustom={() => {
           setPicked(CUSTOM_TEMPLATE_KEY);
-          setForm({
-            businessId,
-            name: "",
-            templateKey: CUSTOM_TEMPLATE_KEY,
-            prefix: "N",
-            labelStyle: "number",
-            count: form?.count ?? 4,
-            priceCents: null,
-            priceUnit: "day",
-            priceLabel: "",
-            durationMin: null,
-            tracking: form?.tracking ?? "units",
-            capacity: null,
-          });
+          setForm(
+            start({
+              businessId,
+              name: "",
+              templateKey: CUSTOM_TEMPLATE_KEY,
+              prefix: "N",
+              labelStyle: "number",
+              count: form?.count ?? 4,
+              priceCents: null,
+              priceUnit: "day",
+              priceLabel: "",
+              durationMin: null,
+              tracking: form?.tracking ?? "units",
+              capacity: null,
+            }),
+          );
           setPrice("");
           setCapacity("");
           setLabels({});
@@ -127,26 +133,28 @@ export function ItemForm({
             placeholder="npr. Ležaljke prvi red"
             autoFocus={picked === CUSTOM_TEMPLATE_KEY}
           />
-          <View>
-            <Label>Kako se bilježi</Label>
-            <Row>
-              <Chip
-                label="Po komadu (mreža mjesta)"
-                selected={form.tracking === "units"}
-                onPress={() => set({ tracking: "units", count: form.count || 10 })}
-              />
-              <Chip
-                label="Samo brojanje"
-                selected={form.tracking === "count"}
-                onPress={() => set({ tracking: "count" })}
-              />
-            </Row>
-            <Body muted>
-              {form.tracking === "count"
-                ? "Bez oznaka i mjesta: bilježiš samo koliko si prodao, npr. 3 ulaznice, gotovina."
-                : "Svaki komad ima oznaku (L1, L2…) i vidi se je li slobodan, rezerviran ili prodan."}
-            </Body>
-          </View>
+          {countOnly ? null : (
+            <View>
+              <Label>Kako se bilježi</Label>
+              <Row>
+                <Chip
+                  label="Po komadu (mreža mjesta)"
+                  selected={form.tracking === "units"}
+                  onPress={() => set({ tracking: "units", count: form.count || 10 })}
+                />
+                <Chip
+                  label="Samo brojanje"
+                  selected={form.tracking === "count"}
+                  onPress={() => set({ tracking: "count" })}
+                />
+              </Row>
+              <Body muted>
+                {form.tracking === "count"
+                  ? "Bez oznaka i mjesta: bilježiš samo koliko si prodao, npr. 3 ulaznice, gotovina."
+                  : "Svaki komad ima oznaku (L1, L2…) i vidi se je li slobodan, rezerviran ili prodan."}
+              </Body>
+            </View>
+          )}
           {form.tracking === "count" ? (
             <>
               <Field

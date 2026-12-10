@@ -46,6 +46,16 @@ export const PAST_IMPORT = {
   price: "19 € jednokratno",
 };
 
+/**
+ * Što paket uključuje (odluka 10. 12. 2026., provjera i u bazi): Karta samo profil i ponuda,
+ * Promet brojanje, blagajna i izvještaji, Bilježnica sve. Demo objekt ima sve.
+ */
+export function planFeatures(b: { plan: BusinessPlan; is_demo: boolean }) {
+  const all = b.is_demo || b.plan === "notebook";
+  const count = all || b.plan === "counter";
+  return { count, units: all, reservations: all, reports: count };
+}
+
 /** Dok naplata nije uključena, sve radi besplatno. */
 export const PRICING_NOTE =
   "Naplata kreće sa sezonom 2027. Do tada svi paketi rade besplatno. Svaka dodatna lokacija (poslovnica) plaća pola cijene.";
