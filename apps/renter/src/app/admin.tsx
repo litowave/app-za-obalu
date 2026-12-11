@@ -18,6 +18,7 @@ import {
   Title,
 } from "@/components/ui";
 import { useAdmin } from "@/lib/admin";
+import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { categoryLabel } from "@/lib/categories";
 import { PLANS } from "@/lib/plans";
@@ -35,6 +36,7 @@ interface AdminBusiness {
   subscription_until: string | null;
   created_at: string;
   owner_id: string;
+  phone: string | null;
 }
 
 interface Company {
@@ -45,12 +47,22 @@ interface Company {
 
 /** Podaci o obrtu vlasnika, za provjeru u registru i za račun. */
 function CompanyLine({ c }: { c: Company | undefined }) {
-  if (!c?.company_oib) return <Body muted>Podaci o obrtu nisu upisani.</Body>;
+  const parts = [c?.company_name, c?.company_oib && `OIB ${c.company_oib}`, c?.company_address];
+  if (!parts.some(Boolean)) return <Body muted>Podaci o obrtu nisu upisani.</Body>;
   return (
     <Text style={s.company} selectable>
-      {c.company_name} · OIB {c.company_oib} · {c.company_address}
+      {parts.filter(Boolean).join(" · ")}
     </Text>
   );
+}
+
+/** Što od podataka o obrtu nedostaje (prazno = sve je upisano). */
+function missingCompany(c: Company | undefined): string[] {
+  const missing: string[] = [];
+  if (!c?.company_name) missing.push("naziv");
+  if (!c?.company_oib) missing.push("OIB");
+  if (!c?.company_address) missing.push("adresa");
+  return missing;
 }
 
 const planLabel = (key: string) => PLANS.find((p) => p.key === key)?.label ?? key;
@@ -136,6 +148,9 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
   const router = useRouter();
   const { memberships } = useBusiness();
   const { refresh: refreshCount } = useAdmin();
+  const { session } = useAuth();
+  const myId = session?.user.id ?? null;
+  const [emails, setEmails] = useState<Record<string, string>>({});
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [list, setList] = useState<AdminBusiness[]>([]);
   const [query, setQuery] = useState("");
@@ -155,7 +170,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     const { data, error: e } = await supabase
       .from("businesses")
       .select(
-        "id, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id",
+        "id, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id, phone",
       )
       .eq("is_demo", false)
       .order("created_at", { ascending: false });
@@ -178,11 +193,15 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
       ...new Set([...data.map((b) => b.owner_id), ...(pc ?? []).map((x) => x.user_id)]),
     ];
     if (owners.length === 0) return;
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, company_name, company_oib, company_address")
-      .in("id", owners);
+    const [{ data: profiles }, { data: mails }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, company_name, company_oib, company_address")
+        .in("id", owners),
+      supabase.rpc("admin_owner_emails", { p_owner_ids: owners }),
+    ]);
     setCompanies(Object.fromEntries((profiles ?? []).map((p) => [p.id, p])));
+    setEmails(Object.fromEntries((mails ?? []).map((m) => [m.id, m.email])));
   }, []);
 
   useEffect(() => {
@@ -196,15 +215,19 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     }, [load]),
   );
 
+  // Red čekanja: samo objekti koje je vlasnik poslao na pregled ("Pošalji na pregled").
   const pending = list.filter((b) => b.is_published && !b.approved_at);
+  // Svi objekti: odobreni, i moji vlastiti koje još pripremam. Tuđi objekti u izradi
+  // (još nisu poslani) i odbijeni ne prikazuju se dok ih vlasnik ne pošalje.
+  const known = list.filter(
+    (b) => !(b.is_published && !b.approved_at) && (!!b.approved_at || b.owner_id === myId),
+  );
   const others = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return list
-      .filter((b) => !(b.is_published && !b.approved_at))
-      .filter(
-        (b) => !q || b.name.toLowerCase().includes(q) || (b.place ?? "").toLowerCase().includes(q),
-      );
-  }, [list, query]);
+    return known.filter(
+      (b) => !q || b.name.toLowerCase().includes(q) || (b.place ?? "").toLowerCase().includes(q),
+    );
+  }, [known, query]);
 
   async function run(key: string, fn: () => PromiseLike<{ error: unknown }>) {
     setBusy(key);
@@ -263,6 +286,16 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
             </Body>
             <Body muted>Prijavljen {showDate(b.created_at)}</Body>
             <CompanyLine c={companies[b.owner_id]} />
+            {missingCompany(companies[b.owner_id]).length > 0 ? (
+              <Text style={s.note}>
+                {`Nedostaje: ${missingCompany(companies[b.owner_id]).join(", ")}. Javi se vlasniku.`}
+              </Text>
+            ) : null}
+            {emails[b.owner_id] || b.phone ? (
+              <Text style={s.company} selectable>
+                {[emails[b.owner_id], b.phone].filter(Boolean).join(" · ")}
+              </Text>
+            ) : null}
             <Row gap={space.s}>
               <Button
                 title="Odobri"
@@ -384,7 +417,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
       <QrCodesAdmin />
 
       <View style={s.block}>
-        <SectionHeading>Svi objekti ({list.length - pending.length})</SectionHeading>
+        <SectionHeading>Svi objekti ({known.length})</SectionHeading>
         <Field
           label="Traži"
           value={query}
@@ -396,7 +429,15 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
           <Card key={b.id} style={s.card}>
             <Text style={s.name}>{b.name}</Text>
             <Body muted>
-              {[b.place, planLabel(b.plan), b.approved_at ? "na karti" : "nije na karti"]
+              {[
+                b.place,
+                planLabel(b.plan),
+                !b.approved_at
+                  ? "još nije poslan na pregled"
+                  : b.is_published
+                    ? "na karti"
+                    : "odobren, nije na karti",
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </Body>
@@ -439,4 +480,5 @@ const s = StyleSheet.create({
   card: { gap: 6 },
   name: { fontFamily: fonts.bodyStrong, fontSize: 16, color: color.text },
   company: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: color.text },
+  note: { fontFamily: fonts.bodyStrong, fontSize: 14, lineHeight: 20, color: color.text },
 });
