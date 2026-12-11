@@ -131,12 +131,17 @@ export default function Pregled() {
     const name = company.name.trim();
     const oib = company.oib.replace(/\s/g, "");
     const address = company.address.trim();
-    if (name.length < 2 || address.length < 5) {
-      setError("Upiši naziv obrta ili tvrtke i adresu sjedišta.");
+    // Podaci o obrtu nisu obavezni za slanje: što je upisano, mora biti ispravno.
+    if (name && name.length < 2) {
+      setError("Naziv obrta ili tvrtke je prekratak. Ispravi ga ili ostavi prazno.");
       return;
     }
-    if (!oibValid(oib)) {
-      setError("OIB nije ispravan. Provjeri 11 znamenki.");
+    if (oib && !oibValid(oib)) {
+      setError("OIB nije ispravan. Provjeri 11 znamenki ili ostavi prazno.");
+      return;
+    }
+    if (address && address.length < 5) {
+      setError("Adresa sjedišta je prekratka. Ispravi je ili ostavi prazno.");
       return;
     }
     setBusy("submit");
@@ -148,7 +153,11 @@ export default function Pregled() {
     ) {
       const { error: e } = await supabase
         .from("profiles")
-        .update({ company_name: name, company_oib: oib, company_address: address })
+        .update({
+          company_name: name || null,
+          company_oib: oib || null,
+          company_address: address || null,
+        })
         .eq("id", userId);
       if (e) {
         setBusy(null);
@@ -397,6 +406,9 @@ export default function Pregled() {
           <Body>
             Prije nego što se objekt pojavi na karti, provjeravamo podatke. Podatke o obrtu turisti
             ne vide, trebaju za račun i vrijede za sve tvoje poslovnice.
+          </Body>
+          <Body muted>
+            Ako ih sad nemaš pri ruci, pošalji i bez njih. Javit ćemo ti se prije odobrenja.
           </Body>
           <Field
             label="Naziv obrta ili tvrtke"

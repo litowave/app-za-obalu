@@ -1139,6 +1139,10 @@ export type Database = {
       };
       approve_business_changes: { Args: { p_business_id: string }; Returns: undefined };
       approve_profile_changes: { Args: { p_user_id: string }; Returns: undefined };
+      admin_owner_emails: {
+        Args: { p_owner_ids: string[] };
+        Returns: { id: string; email: string }[];
+      };
       approve_business: {
         Args: { p_business_id: string; p_subscription_until?: string };
         Returns: undefined;

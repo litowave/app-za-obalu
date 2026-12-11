@@ -722,14 +722,14 @@ export default function Postavke() {
             <Body>{publicationStatus(b)}</Body>
             {!b.is_demo && !b.is_published && !hasCompany ? (
               <Body muted>
-                Za zahtjev za objavu prvo upiši i spremi podatke o obrtu ili tvrtki.
+                Podatke o obrtu ili tvrtki možeš upisati i kasnije. Bez njih ćemo ti se javiti prije
+                odobrenja.
               </Body>
             ) : null}
             {!b.is_demo ? (
               <Button
                 title={b.is_published ? "Makni s karte" : "Pošalji zahtjev za objavu"}
                 kind={b.is_published ? "glass" : "primary"}
-                disabled={!b.is_published && !hasCompany}
                 onPress={() => void update("publish", { is_published: !b.is_published })}
                 loading={busy === "publish"}
                 block
