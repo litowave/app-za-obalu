@@ -48,3 +48,14 @@ $$;
 
 revoke execute on function public.admin_owner_emails(uuid[]) from public, anon;
 grant execute on function public.admin_owner_emails(uuid[]) to authenticated;
+
+-- Jednokratno (odluka 11. 12. 2026.): test objekt "Obrt Primošten" poslan je na pregled prije
+-- ove promjene, ali je slanje bez podataka o obrtu bilo odbijeno. Označava se kao poslan da
+-- uđe u red čekanja bez ponovnog slanja. Ostali neposlani objekti ostaju kakvi jesu.
+update public.businesses
+set is_published = true
+where not is_demo
+  and approved_at is null
+  and not is_published
+  and lower(name) like '%obrt%primo%'
+  and created_at > '2026-12-01';
