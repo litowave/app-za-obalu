@@ -81,7 +81,9 @@ export default function Predmeti() {
                 <Text style={s.name}>{t.name}</Text>
                 <Text style={s.meta}>
                   {t.tracking === "count"
-                    ? `samo brojanje${t.capacity ? ` · stane ${t.capacity}` : ""}`
+                    ? t.capacity
+                      ? `stane ${t.capacity} gostiju`
+                      : "bez oznaka"
                     : `${list.length} kom`}
                   {t.price_cents != null
                     ? ` · ${formatEur(t.price_cents)} / ${priceUnitText(t)}`

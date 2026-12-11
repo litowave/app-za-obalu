@@ -261,7 +261,7 @@ export default function UrediPredmet() {
       />
       {type.tracking === "count" ? (
         <>
-          <Body muted>Samo brojanje: bez oznaka i mjesta, bilježi se koliko je prodano.</Body>
+          <Body muted>Bez oznaka i mjesta, bilježi se koliko je prodano.</Body>
           <Field
             label="Koliko gostiju stane (neobavezno)"
             value={capacity}
