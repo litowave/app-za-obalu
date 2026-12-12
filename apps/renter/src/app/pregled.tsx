@@ -17,7 +17,7 @@ import { createItemType } from "@/lib/items";
 import { oibValid } from "@/lib/oib";
 import { PLANS, planFeatures } from "@/lib/plans";
 import { awaitsApproval } from "@/lib/review";
-import { saveErrorMessage, supabase } from "@/lib/supabase";
+import { saveErrorMessage, signOut, supabase } from "@/lib/supabase";
 
 interface Company {
   name: string;
@@ -65,6 +65,8 @@ export default function Pregled() {
   const [savedCompany, setSavedCompany] = useState<Company>(EMPTY);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Odgovor na "Provjeri je li odobren", da se vidi da je provjera napravljena.
+  const [checkNote, setCheckNote] = useState<string | null>(null);
 
   const businessId = b?.id;
   const loadItems = useCallback(async () => {
@@ -220,9 +222,31 @@ export default function Pregled() {
   }
 
   async function checkAgain() {
+    if (!b) return;
     setBusy("check");
-    await refresh();
+    setCheckNote(null);
+    const { data, error: e } = await supabase
+      .from("businesses")
+      .select("approved_at")
+      .eq("id", b.id)
+      .maybeSingle();
+    if (e) {
+      setBusy(null);
+      setCheckNote(await saveErrorMessage(e));
+      return;
+    }
+    if (data?.approved_at) {
+      // Odobren: novi popis otključava bilježnicu, pa je odmah otvaramo.
+      await refresh();
+      setBusy(null);
+      router.replace("/");
+      return;
+    }
     setBusy(null);
+    const time = new Date().toLocaleTimeString("hr-HR", { hour: "2-digit", minute: "2-digit" });
+    setCheckNote(
+      `Još čeka odobrenje (provjereno u ${time}). Bilježnica se otvara čim objekt odobrimo.`,
+    );
   }
 
   if (submitted || !isOwner) {
@@ -251,9 +275,16 @@ export default function Pregled() {
           onPress={() => void checkAgain()}
           block
         />
+        {checkNote ? (
+          <Card>
+            <Body>{checkNote}</Body>
+          </Card>
+        ) : null}
         {hasOther ? (
           <Button title="Natrag u bilježnicu" kind="text" onPress={() => router.replace("/")} />
-        ) : null}
+        ) : (
+          <Button title="Odjava" kind="text" onPress={() => void signOut()} />
+        )}
       </Screen>
     );
   }
