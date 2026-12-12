@@ -24,6 +24,8 @@ export interface ItemTemplate {
   tracking?: ItemTracking;
   /** Za brojanje: koliko gostiju stane, za gužvu na karti. */
   capacity?: number;
+  /** Cijena je jedno slobodno polje: iznos u eurima ili tekst, npr. "na upit". */
+  freePrice?: boolean;
 }
 
 export type ItemTracking = "units" | "count";
@@ -122,6 +124,17 @@ export const TEMPLATES: readonly ItemTemplate[] = [
     priceEur: 60,
     priceUnit: "session",
     durationMin: 30,
+  },
+  {
+    key: "boat",
+    group: "Vodeni sportovi",
+    name: "Najam broda",
+    prefix: "BR",
+    labelStyle: "number",
+    count: 1,
+    priceEur: 0,
+    priceUnit: "day",
+    freePrice: true,
   },
   {
     key: "sup",
@@ -261,6 +274,11 @@ export const TEMPLATES: readonly ItemTemplate[] = [
 ];
 
 export const CUSTOM_TEMPLATE_KEY = "custom";
+
+/** Predmet iz predloška sa slobodnim poljem za cijenu (najam broda). */
+export function hasFreePrice(templateKey: string | null | undefined): boolean {
+  return TEMPLATES.some((t) => t.key === templateKey && t.freePrice);
+}
 
 /** Skupine redom kako se pojavljuju u izborniku. */
 export function templateGroups(): { group: string; items: ItemTemplate[] }[] {

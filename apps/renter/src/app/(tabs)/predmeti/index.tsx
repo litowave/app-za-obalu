@@ -1,4 +1,4 @@
-import { formatEur, priceUnitText } from "@obala/core";
+import { formatEur, hasFreePrice, priceUnitText } from "@obala/core";
 import type { ItemType, Unit } from "@obala/db";
 import { raisedSurface } from "@obala/theme";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -87,7 +87,9 @@ export default function Predmeti() {
                     : `${list.length} kom`}
                   {t.price_cents != null
                     ? ` · ${formatEur(t.price_cents)} / ${priceUnitText(t)}`
-                    : ""}
+                    : hasFreePrice(t.template_key) && t.price_label
+                      ? ` · ${t.price_label}`
+                      : ""}
                 </Text>
               </View>
               <ChevronIcon direction="right" color={color.textMuted} />

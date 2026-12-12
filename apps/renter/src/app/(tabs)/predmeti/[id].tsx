@@ -1,9 +1,12 @@
 import {
   centsToInput,
   describeBookingRules,
+  freePriceInput,
+  hasFreePrice,
   PRICE_UNIT_LABEL,
   type PriceUnit,
   parseEurToCents,
+  parseFreePrice,
   priceUnitText,
   shortClock,
 } from "@obala/core";
@@ -75,7 +78,11 @@ export default function UrediPredmet() {
     if (t.data) {
       setType(t.data);
       setName(t.data.name);
-      setPrice(centsToInput(t.data.price_cents));
+      setPrice(
+        hasFreePrice(t.data.template_key)
+          ? freePriceInput(t.data.price_cents, t.data.price_label)
+          : centsToInput(t.data.price_cents),
+      );
       setPriceUnit(t.data.price_unit);
       setPriceLabel(t.data.price_label ?? "");
       setCapacity(t.data.capacity != null ? String(t.data.capacity) : "");
@@ -109,8 +116,17 @@ export default function UrediPredmet() {
 
   async function save() {
     if (!type) return;
-    const cents = price.trim() === "" ? null : parseEurToCents(price);
-    if (price.trim() !== "" && cents == null) {
+    const freeParsed = hasFreePrice(type.template_key) ? parseFreePrice(price) : null;
+    if (freeParsed?.text && freeParsed.text.length > 40) {
+      setError("Cijena može imati najviše 40 znakova.");
+      return;
+    }
+    const cents = freeParsed
+      ? freeParsed.cents
+      : price.trim() === ""
+        ? null
+        : parseEurToCents(price);
+    if (!freeParsed && price.trim() !== "" && cents == null) {
       setError("Cijenu upiši kao broj, npr. 15 ili 12,50.");
       return;
     }
@@ -128,7 +144,7 @@ export default function UrediPredmet() {
         name: name.trim(),
         price_cents: cents,
         price_unit: priceUnit,
-        price_label: priceLabel.trim() || null,
+        price_label: freeParsed ? freeParsed.text : priceLabel.trim() || null,
         ...(counting ? { capacity: cap, default_duration_min: stay } : {}),
       })
       .eq("id", type.id);
@@ -230,35 +246,49 @@ export default function UrediPredmet() {
         <Body muted>Predmete i cijene mijenja vlasnik ili voditelj objekta.</Body>
       ) : null}
       <Field label="Naziv" value={name} onChangeText={setName} editable={canManage} />
-      <Field
-        label={`Cijena za ${priceUnitText({ price_unit: priceUnit, price_label: priceLabel })} (€)`}
-        value={price}
-        onChangeText={setPrice}
-        keyboardType="decimal-pad"
-        editable={canManage}
-      />
-      <View>
-        <Label>Cijena se računa po</Label>
-        <Row>
-          {(["day", "hour", "session"] as PriceUnit[]).map((u) => (
-            <Chip
-              key={u}
-              label={PRICE_UNIT_LABEL[u]}
-              selected={priceUnit === u}
-              onPress={() => canManage && setPriceUnit(u)}
-            />
-          ))}
-        </Row>
-      </View>
-      <Field
-        label="Za što vrijedi cijena (neobavezno)"
-        value={priceLabel}
-        onChangeText={setPriceLabel}
-        placeholder="npr. do zalaska sunca, 3 sata"
-        maxLength={40}
-        editable={canManage}
-        hint={`Ako ostaviš prazno, piše „${PRICE_UNIT_LABEL[priceUnit]}”.`}
-      />
+      {hasFreePrice(type.template_key) ? (
+        <Field
+          label="Cijena"
+          value={price}
+          onChangeText={setPrice}
+          placeholder="npr. 150 ili na upit"
+          maxLength={40}
+          editable={canManage}
+          hint="Upiši iznos u eurima ili tekst, npr. na upit. Turisti na karti vide upisano."
+        />
+      ) : (
+        <>
+          <Field
+            label={`Cijena za ${priceUnitText({ price_unit: priceUnit, price_label: priceLabel })} (€)`}
+            value={price}
+            onChangeText={setPrice}
+            keyboardType="decimal-pad"
+            editable={canManage}
+          />
+          <View>
+            <Label>Cijena se računa po</Label>
+            <Row>
+              {(["day", "hour", "session"] as PriceUnit[]).map((u) => (
+                <Chip
+                  key={u}
+                  label={PRICE_UNIT_LABEL[u]}
+                  selected={priceUnit === u}
+                  onPress={() => canManage && setPriceUnit(u)}
+                />
+              ))}
+            </Row>
+          </View>
+          <Field
+            label="Za što vrijedi cijena (neobavezno)"
+            value={priceLabel}
+            onChangeText={setPriceLabel}
+            placeholder="npr. do zalaska sunca, 3 sata"
+            maxLength={40}
+            editable={canManage}
+            hint={`Ako ostaviš prazno, piše „${PRICE_UNIT_LABEL[priceUnit]}”.`}
+          />
+        </>
+      )}
       {type.tracking === "count" ? (
         <>
           <Body muted>Bez oznaka i mjesta, bilježi se koliko je prodano.</Body>

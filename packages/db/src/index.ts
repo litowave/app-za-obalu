@@ -60,6 +60,8 @@ export interface PublicOffer {
   template_key: string | null;
   price_cents: number | null;
   price_unit: PriceUnit;
+  /** Opis cijene; kod najma broda bez iznosa to je upisani tekst, npr. "na upit". */
+  price_label?: string | null;
   duration_min: number | null;
   reservable: boolean;
   assignment_mode: AssignmentMode;
