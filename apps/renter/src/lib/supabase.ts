@@ -56,6 +56,15 @@ export async function saveErrorMessage(error: unknown): Promise<string> {
   return errorMessage(error);
 }
 
+/**
+ * Odjava. Ako poslužitelj odbije ili nema veze (npr. istekla prijava), odjavi barem ovaj
+ * uređaj, da gumb Odjava nikad ne ostane bez učinka.
+ */
+export async function signOut() {
+  const { error } = await supabase.auth.signOut().catch((e: unknown) => ({ error: e }));
+  if (error) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+}
+
 /** Odjava samo na ovom uređaju, da se korisnik prijavi ponovno (Gate otvara prijavu). */
 export function signInAgain() {
   void supabase.auth.signOut({ scope: "local" });

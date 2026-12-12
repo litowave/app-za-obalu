@@ -35,7 +35,7 @@ import { isOnMap, openOnMap } from "@/lib/mapLink";
 import { oibValid } from "@/lib/oib";
 import { PLANS, planFeatures } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
-import { errorMessage, supabase } from "@/lib/supabase";
+import { errorMessage, signOut, supabase } from "@/lib/supabase";
 import { requestTranslation } from "@/lib/translate";
 
 interface Member {
@@ -955,7 +955,7 @@ export default function Postavke() {
         <Body muted>
           Aplikacija nije fiskalna blagajna: račune i dalje izdaješ kroz svoju blagajnu.
         </Body>
-        <Button title="Odjava" kind="glass" onPress={() => void supabase.auth.signOut()} />
+        <Button title="Odjava" kind="glass" onPress={() => void signOut()} />
         <LegalLinks />
       </View>
     </Screen>

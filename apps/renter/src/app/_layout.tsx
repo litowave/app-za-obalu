@@ -17,7 +17,7 @@ import { AuthProvider, useAuth } from "@/lib/auth";
 import { BusinessProvider, useBusiness } from "@/lib/business";
 import { isLocked } from "@/lib/review";
 import { SunProvider } from "@/lib/sun";
-import { supabase } from "@/lib/supabase";
+import { signOut } from "@/lib/supabase";
 
 /**
  * Bez prijave → prijava; prijavljen bez objekta → čarobnjak; objekt još nije odobren →
@@ -86,7 +86,7 @@ function Gate() {
           <View style={[s.bar, { paddingTop: insets.top }]}>
             <Text style={s.brand}>Lito</Text>
             <Pressable
-              onPress={() => void supabase.auth.signOut()}
+              onPress={() => void signOut()}
               accessibilityRole="button"
               style={({ pressed }) => [s.logout, pressed && { backgroundColor: color.seaLight }]}
             >
@@ -179,7 +179,17 @@ const s = StyleSheet.create({
     ...glassBlur,
   },
   brand: { fontFamily: fonts.heading, fontSize: 15, color: color.buttonText, paddingLeft: 4 },
-  logout: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, minHeight: 36 },
+  // Stakleni gumb s rubom, da se vidi da je gumb, a ne zamagljen natpis.
+  logout: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 12,
+    minHeight: 34,
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: color.seaLight,
+    backgroundColor: "rgba(255, 255, 255, 0.85)",
+  },
   logoutText: { fontFamily: fonts.bodyStrong, fontSize: 14, color: color.buttonText },
 });
 
