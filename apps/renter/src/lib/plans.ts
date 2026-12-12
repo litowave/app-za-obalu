@@ -31,8 +31,8 @@ export const PLANS: PlanInfo[] = [
   {
     key: "notebook",
     label: "Bilježnica",
-    price: "50 € / sezona",
-    intro: { now: "50 €", was: "100 €" },
+    price: "49 € / sezona",
+    intro: { now: "49 €", was: "99 €" },
     text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod, gužva na karti + pregled prometa i izvještaj.",
   },
 ];
