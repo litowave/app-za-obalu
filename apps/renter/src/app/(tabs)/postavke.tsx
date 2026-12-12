@@ -33,7 +33,7 @@ import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { isOnMap, openOnMap } from "@/lib/mapLink";
 import { oibValid } from "@/lib/oib";
-import { PLANS, PRICING_NOTE, planFeatures } from "@/lib/plans";
+import { PLANS, planFeatures } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { requestTranslation } from "@/lib/translate";
@@ -96,9 +96,8 @@ function publicationStatus(b: Business): string {
 /** 2027-12-31 → 31. 12. 2027. */
 const planName = (key: BusinessPlan) => PLANS.find((p) => p.key === key)?.label ?? key;
 
-function paidText(b: Business): string {
-  if (b.plan === "map") return "Karta je besplatna.";
-  if (!b.subscription_until) return PRICING_NOTE;
+function paidText(b: Business): string | null {
+  if (b.plan === "map" || !b.subscription_until) return null;
   const until = b.subscription_until.split("-").reverse().join(". ");
   return b.subscription_until < new Date().toISOString().slice(0, 10)
     ? `Plaćeno do ${until}. Pretplata je istekla.`
@@ -511,17 +510,14 @@ export default function Postavke() {
             ) : reviewed ? (
               <Body muted>Paket možeš promijeniti, a promjenu potvrđuje Lito.</Body>
             ) : null}
-            <Body muted>{paidText(b)}</Body>
+            {paidText(b) ? <Body muted>{paidText(b)}</Body> : null}
             {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
           </View>
 
           {!b.is_demo ? (
             <View style={s.block}>
               <SectionHeading>Poslovnice</SectionHeading>
-              <Body muted>
-                Imaš li više lokacija, svaka je zasebna poslovnica: svoja lokacija na karti,
-                predmeti, djelatnici, blagajna i izvještaj. Gore biraš na kojoj radiš.
-              </Body>
+              <Body muted>Imaš li više lokacija?</Body>
               {memberships
                 .filter((m) => m.role === "owner" && !m.business.is_demo)
                 .map((m) => (

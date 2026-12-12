@@ -11,7 +11,6 @@ import { SaveError } from "@/components/SaveError";
 import { Body, Button, ErrorText, Field, Label, Row, Screen, space, Title } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
-import { PRICING_NOTE } from "@/lib/plans";
 import { saveErrorMessage, sessionProblem, supabase } from "@/lib/supabase";
 
 /** Najam po komadu (ležaljke, cabane, vodeni sportovi) idu u bilježnicu, ulaznice i usluge u brojanje. */
@@ -160,7 +159,6 @@ export default function Carobnjak() {
               addon={plan === "notebook" && pastImport}
               onAddon={setPastImport}
             />
-            <Body muted>{PRICING_NOTE}</Body>
           </View>
           <Field
             label="Mjesto"

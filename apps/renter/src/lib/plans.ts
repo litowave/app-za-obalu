@@ -5,8 +5,8 @@ export interface PlanInfo {
   label: string;
   /** Kratko o cijeni, vidi se uz naziv paketa. */
   price: string;
-  /** Cijena u cijelosti, ispod opisa (prazno za besplatni paket). */
-  priceDetail?: string;
+  /** Ispod opisa: uvodna cijena i prekrižena redovna (prazno za besplatni paket). */
+  intro?: { now: string; was: string };
   text: string;
 }
 
@@ -19,21 +19,21 @@ export const PLANS: PlanInfo[] = [
     key: "map",
     label: "Karta",
     price: "Besplatno",
-    text: "Tvoj objekt na karti za turiste: lokacija, opis, ponuda i QR kod u apartmanima.",
+    text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod.",
   },
   {
     key: "counter",
     label: "Promet",
     price: "25 € / sezona",
-    priceDetail: "Sezona 2027.: uvodna cijena 25 € (inače 49 €).",
-    text: "Za aquapark, masažu i usluge: bilježiš broj prodanih ulaznica. Blagajna, izvještaj za sezonu i gužva na karti. Karta uključena.",
+    intro: { now: "25 €", was: "49 €" },
+    text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod + gužva na karti.",
   },
   {
     key: "notebook",
     label: "Bilježnica",
     price: "50 € / sezona",
-    priceDetail: "Sezona 2027.: uvodna cijena 50 € (inače 100 €), bez obzira na broj predmeta.",
-    text: "Za najam po komadu (ležaljke, cabane, pedaline): prodaja, rezervacije, pregled blagajne i izvještaji. Karta uključena.",
+    intro: { now: "50 €", was: "100 €" },
+    text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod, gužva na karti + pregled prometa i izvještaj.",
   },
 ];
 
@@ -55,7 +55,3 @@ export function planFeatures(b: { plan: BusinessPlan; is_demo: boolean }) {
   const count = all || b.plan === "counter";
   return { count, units: all, reservations: all, reports: count };
 }
-
-/** Dok naplata nije uključena, sve radi besplatno. */
-export const PRICING_NOTE =
-  "Naplata kreće sa sezonom 2027. Do tada svi paketi rade besplatno. Svaka dodatna lokacija (poslovnica) plaća pola cijene.";
