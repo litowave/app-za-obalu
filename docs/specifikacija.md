@@ -259,9 +259,10 @@ U aplikaciji (prilagođeno tabletu) i u **web panelu za vlasnike**, već u prvoj
 - Valuta je euro. Iznosi se spremaju u centima, da nema grešaka u zaokruživanju.
 
 ### 6.6 QR kodovi
-- QR kodove izrađuje i dijeli administrator: plastične pločice za smještaj i naljepnice za javna mjesta. Svaki kod je jedinstven, pa se zna koliko je skeniranja došlo s kojeg mjesta.
-- Na kodu je trajno upisana adresa (`litowave.hr/q/ab12`), pa se ta putanja nikad ne smije mijenjati (vidi 10.2).
-- Kod se u bazi može preusmjeriti ili ugasiti bez ponovnog tiskanja.
+- Jedan QR kod za sve smještaje (odluka 12. 12. 2026.): `map.litowave.hr/q/lito`. Gotove datoteke za tisak i slanje su u project files, mapa `qr/`. Aplikacija ne izrađuje kodove.
+- Kod otvara kartu na jeziku preglednika; gost dodirne "Moja trenutna lokacija" i karta se centrira na njega.
+- Svako skeniranje se broji (samo kod i dan, bez podataka o gostu); administrator vidi broj u Admin kartici.
+- Ta adresa je otisnuta i nikad se ne smije mijenjati. Stari kodovi po smještaju i dalje otvaraju kartu na smještaju.
 
 ## 7. Model podataka
 

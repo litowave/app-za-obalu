@@ -40,6 +40,8 @@
     "noPlace": "Diesen Ort gibt es nicht in der Liste",
     "locate": "Mein Standort",
     "locateFailed": "Standort nicht verfügbar. Suche einen Ort nach Namen.",
+    "locateCta": "Meinen aktuellen Standort verwenden",
+    "locating": "Standort wird gesucht…",
     "list": "Liste",
     "map": "Karte",
     "notBusy": "Nicht voll",
