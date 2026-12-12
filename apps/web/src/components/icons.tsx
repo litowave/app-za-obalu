@@ -62,6 +62,15 @@ export function OfferIcon({ offer, size }: { offer: OfferFilter; size?: number }
           <path d={WAVE} />
         </Svg>
       );
+    case "boat":
+      return (
+        <Svg size={size}>
+          <path d="M12 4v9" />
+          <path d="M12 5l5 7h-5" />
+          <path d="M4 14h16l-2 3H6z" />
+          <path d={WAVE} />
+        </Svg>
+      );
     case "aquapark":
       return (
         <Svg size={size}>

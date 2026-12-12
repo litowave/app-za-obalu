@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     admin.from("businesses").select("description, reservation_note").eq("id", businessId).single(),
     admin
       .from("item_types")
-      .select("name, description")
+      .select("name, description, price_cents, price_label")
       .eq("business_id", businessId)
       .is("archived_at", null),
     admin
@@ -114,6 +114,8 @@ Deno.serve(async (req) => {
   for (const t of types.data ?? []) {
     add(t.name);
     add(t.description);
+    // Cijena upisana kao tekst (najam broda, npr. "od 150 € dnevno").
+    if (t.price_cents == null) add(t.price_label);
   }
   for (const s of slots.data ?? []) add(s.name);
   if (texts.size === 0) return json(200, { translated: 0 });

@@ -32,6 +32,7 @@ export function categoryForTemplate(key: string): BusinessCategory {
       return "self_service";
     case "pedalo":
     case "jet_ski":
+    case "boat":
     case "sup":
     case "kayak":
     case "canoe":

@@ -1,10 +1,12 @@
 import {
   CUSTOM_TEMPLATE_KEY,
   centsToInput,
+  hasFreePrice,
   type LabelStyle,
   PRICE_UNIT_LABEL,
   type PriceUnit,
   parseEurToCents,
+  parseFreePrice,
   priceUnitText,
   unitLabel,
 } from "@obala/core";
@@ -52,8 +54,18 @@ export function ItemForm({
       setError("Upiši naziv predmeta.");
       return;
     }
-    const cents = price.trim() === "" ? null : parseEurToCents(price);
-    if (price.trim() !== "" && cents == null) {
+    const free = hasFreePrice(form.templateKey);
+    const freeParsed = free ? parseFreePrice(price) : null;
+    if (freeParsed?.text && freeParsed.text.length > 40) {
+      setError("Cijena može imati najviše 40 znakova.");
+      return;
+    }
+    const cents = freeParsed
+      ? freeParsed.cents
+      : price.trim() === ""
+        ? null
+        : parseEurToCents(price);
+    if (!free && price.trim() !== "" && cents == null) {
       setError("Cijenu upiši kao broj, npr. 15 ili 12,50.");
       return;
     }
@@ -78,6 +90,8 @@ export function ItemForm({
       await onSave({
         ...form,
         priceCents: cents,
+        // Slobodna cijena: tekst (npr. "na upit") sprema se kao opis cijene, bez iznosa.
+        ...(freeParsed ? { priceLabel: freeParsed.text ?? "" } : {}),
         capacity: counting ? cap : null,
         customLabels: counting ? {} : labels,
       });
@@ -98,7 +112,7 @@ export function ItemForm({
         onSelect={(t) => {
           setPicked(t.name);
           setForm(start(inputFromTemplate(businessId, t)));
-          setPrice(centsToInput(Math.round(t.priceEur * 100)));
+          setPrice(t.freePrice ? "" : centsToInput(Math.round(t.priceEur * 100)));
           setCapacity(t.capacity ? String(t.capacity) : "");
           setLabels({});
         }}
@@ -201,47 +215,60 @@ export function ItemForm({
               </Row>
             </View>
           ) : null}
-          <Row gap={space.l}>
-            <View style={{ flex: 1, minWidth: 120 }}>
+          {hasFreePrice(form.templateKey) ? (
+            <Field
+              label="Cijena"
+              value={price}
+              onChangeText={setPrice}
+              placeholder="npr. 150 ili na upit"
+              maxLength={40}
+              hint="Upiši iznos u eurima ili tekst, npr. na upit. Turisti na karti vide upisano."
+            />
+          ) : (
+            <>
+              <Row gap={space.l}>
+                <View style={{ flex: 1, minWidth: 120 }}>
+                  <Field
+                    label={`Cijena za ${priceUnitText({ price_unit: form.priceUnit, price_label: form.priceLabel })} (€)`}
+                    value={price}
+                    onChangeText={setPrice}
+                    keyboardType="decimal-pad"
+                    placeholder="npr. 15"
+                  />
+                </View>
+              </Row>
+              <View>
+                <Label>Cijena se računa po</Label>
+                <Row>
+                  {(["day", "hour", "session"] as PriceUnit[]).map((u) => (
+                    <Chip
+                      key={u}
+                      label={PRICE_UNIT_LABEL[u]}
+                      selected={form.priceUnit === u}
+                      onPress={() =>
+                        set(
+                          form.tracking === "count"
+                            ? { priceUnit: u }
+                            : {
+                                priceUnit: u,
+                                durationMin: u === "day" ? null : (form.durationMin ?? 60),
+                              },
+                        )
+                      }
+                    />
+                  ))}
+                </Row>
+              </View>
               <Field
-                label={`Cijena za ${priceUnitText({ price_unit: form.priceUnit, price_label: form.priceLabel })} (€)`}
-                value={price}
-                onChangeText={setPrice}
-                keyboardType="decimal-pad"
-                placeholder="npr. 15"
+                label="Za što vrijedi cijena (neobavezno)"
+                value={form.priceLabel}
+                onChangeText={(priceLabel) => set({ priceLabel })}
+                placeholder={`npr. do zalaska sunca, 3 sata`}
+                maxLength={40}
+                hint={`Ako ostaviš prazno, piše „${PRICE_UNIT_LABEL[form.priceUnit]}”.`}
               />
-            </View>
-          </Row>
-          <View>
-            <Label>Cijena se računa po</Label>
-            <Row>
-              {(["day", "hour", "session"] as PriceUnit[]).map((u) => (
-                <Chip
-                  key={u}
-                  label={PRICE_UNIT_LABEL[u]}
-                  selected={form.priceUnit === u}
-                  onPress={() =>
-                    set(
-                      form.tracking === "count"
-                        ? { priceUnit: u }
-                        : {
-                            priceUnit: u,
-                            durationMin: u === "day" ? null : (form.durationMin ?? 60),
-                          },
-                    )
-                  }
-                />
-              ))}
-            </Row>
-          </View>
-          <Field
-            label="Za što vrijedi cijena (neobavezno)"
-            value={form.priceLabel}
-            onChangeText={(priceLabel) => set({ priceLabel })}
-            placeholder={`npr. do zalaska sunca, 3 sata`}
-            maxLength={40}
-            hint={`Ako ostaviš prazno, piše „${PRICE_UNIT_LABEL[form.priceUnit]}”.`}
-          />
+            </>
+          )}
           {form.priceUnit !== "day" && form.tracking === "units" ? (
             <Stepper
               label="Trajanje jednog izdavanja (min)"

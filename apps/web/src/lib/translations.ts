@@ -29,7 +29,12 @@ export async function translateBusiness(
   const tr = await loadTranslations(locale, [
     b.description,
     b.reservation_note,
-    ...b.offers.flatMap((o) => [o.name, o.description, ...o.slots.map((s) => s.name)]),
+    ...b.offers.flatMap((o) => [
+      o.name,
+      o.description,
+      o.price_label,
+      ...o.slots.map((s) => s.name),
+    ]),
   ]);
   return {
     ...b,
@@ -39,6 +44,7 @@ export async function translateBusiness(
       ...o,
       name: tr(o.name),
       description: o.description ? tr(o.description) : o.description,
+      price_label: o.price_label ? tr(o.price_label) : o.price_label,
       slots: o.slots.map((s) => ({ ...s, name: tr(s.name) })),
     })),
   };

@@ -1,4 +1,4 @@
-import { formatEur } from "@obala/core";
+import { formatEur, isOnRequest } from "@obala/core";
 import type { CrowdLevel, PublicBusiness, PublicOffer } from "@obala/db";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -74,7 +74,11 @@ export default async function BusinessPage({
   const quiet = quietestHour(hours, nowHour);
 
   const priceText = (cents: number | null, offer: PublicOffer) => {
-    if (cents == null) return t("business.noPrice");
+    if (cents == null) {
+      // Najam broda: iznajmljivač upiše tekst umjesto iznosa; "na upit" se prevodi.
+      const own = offer.price_label?.trim();
+      return own && !isOnRequest(own) ? own : t("business.noPrice");
+    }
     const per =
       offer.price_unit === "hour" && offer.duration_min && offer.duration_min !== 60
         ? t("business.minutes", { n: offer.duration_min })

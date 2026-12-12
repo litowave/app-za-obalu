@@ -11,6 +11,7 @@ export const OFFER_FILTERS = [
   { key: "jet_ski", templates: ["jet_ski", "banana", "wakeboard"], categories: [] },
   { key: "sup_kayak", templates: ["sup", "kayak", "canoe"], categories: ["self_service"] },
   { key: "pedalo", templates: ["pedalo"], categories: [] },
+  { key: "boat", templates: ["boat"], categories: [] },
   { key: "aquapark", templates: ["aquapark"], categories: ["aquapark"] },
   { key: "massage", templates: ["massage"], categories: ["massage"] },
   { key: "diving", templates: ["diving"], categories: ["diving"] },

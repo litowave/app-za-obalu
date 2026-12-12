@@ -29,7 +29,7 @@ export function inputFromTemplate(businessId: string, t: ItemTemplate): NewItemI
     prefix: t.prefix,
     labelStyle: t.labelStyle,
     count: t.count,
-    priceCents: Math.round(t.priceEur * 100),
+    priceCents: t.freePrice ? null : Math.round(t.priceEur * 100),
     priceUnit: t.priceUnit,
     priceLabel: t.priceLabel ?? "",
     durationMin: t.durationMin ?? null,
