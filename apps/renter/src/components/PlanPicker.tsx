@@ -50,7 +50,14 @@ export function PlanPicker({
               <Text style={[s.price, p.key === "map" && s.free]}>{p.price}</Text>
             </View>
             <Text style={s.text}>{p.text}</Text>
-            {p.priceDetail ? <Text style={s.detail}>{p.priceDetail}</Text> : null}
+            {p.intro ? (
+              <View style={s.intro}>
+                <Text style={s.now}>{p.intro.now}</Text>
+                <Text style={s.was} accessibilityLabel={`umjesto ${p.intro.was}`}>
+                  {p.intro.was}
+                </Text>
+              </View>
+            ) : null}
             {p.key === "notebook" && onAddon ? (
               <Pressable
                 onPress={() => {
@@ -143,10 +150,12 @@ const s = StyleSheet.create({
   plusTextOn: { color: color.surface },
   addonLabel: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text },
   addonPrice: { fontFamily: fonts.bodyStrong, fontSize: 15, color: color.text, textAlign: "right" },
-  detail: {
-    fontFamily: fonts.bodyStrong,
-    fontSize: 13,
-    lineHeight: 18,
-    color: color.text,
+  intro: { flexDirection: "row", alignItems: "baseline", gap: space.s, marginTop: 2 },
+  now: { fontFamily: fonts.bodyStrong, fontSize: 16, color: color.text },
+  was: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: color.textMuted,
+    textDecorationLine: "line-through",
   },
 });
