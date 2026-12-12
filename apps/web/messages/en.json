@@ -40,6 +40,8 @@
     "noPlace": "No such place on the list",
     "locate": "My location",
     "locateFailed": "Location is not available. Search a place by name.",
+    "locateCta": "Use my current location",
+    "locating": "Finding your location…",
     "list": "List",
     "map": "Map",
     "notBusy": "Not busy",

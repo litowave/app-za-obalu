@@ -90,7 +90,7 @@ function publicationStatus(b: Business): string {
   if (!b.is_published) return "Objekt nije na karti.";
   if (!b.approved_at)
     return "Zahtjev za objavu je poslan. Objekt se pojavljuje turistima nakon odobrenja.";
-  return "Na karti i u QR vodiču za turiste.";
+  return "Na karti za turiste.";
 }
 
 /** 2027-12-31 → 31. 12. 2027. */

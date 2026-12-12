@@ -40,6 +40,8 @@
     "noPlace": "Nema takvog mjesta na popisu",
     "locate": "Moja lokacija",
     "locateFailed": "Lokacija nije dostupna. Potražite mjesto po imenu.",
+    "locateCta": "Moja trenutna lokacija",
+    "locating": "Tražim lokaciju…",
     "list": "Popis",
     "map": "Karta",
     "notBusy": "Nije gužva",

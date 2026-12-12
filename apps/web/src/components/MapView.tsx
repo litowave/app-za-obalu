@@ -65,6 +65,7 @@ export function MapView({ center, initialOffer, initialSelected = null }: Props)
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
   const [free, setFree] = useState<number | null>(null);
   const [hours, setHours] = useState<{ hour: number; level: CrowdLevel }[]>([]);
 
@@ -256,14 +257,19 @@ export function MapView({ center, initialOffer, initialSelected = null }: Props)
       setNotice(t("map.locateFailed"));
       return;
     }
+    setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setLocating(false);
         setOrigin(p);
         placeMe(p, "gps");
         flyTo(p, 13);
       },
-      () => setNotice(t("map.locateFailed")),
+      () => {
+        setLocating(false);
+        setNotice(t("map.locateFailed"));
+      },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
   }
@@ -394,6 +400,14 @@ export function MapView({ center, initialOffer, initialSelected = null }: Props)
           {view === "map" ? <ListIcon /> : <MapIcon />}
         </button>
       </div>
+
+      {/* Gost s QR koda još nema lokaciju: glavna radnja je pokazati ponudu oko njega. */}
+      {!origin && !selected && view === "map" ? (
+        <button type="button" className="lito-btn locate-cta" onClick={locate} disabled={locating}>
+          <LocateIcon />
+          {locating ? t("map.locating") : t("map.locateCta")}
+        </button>
+      ) : null}
 
       <p className="map-status" aria-live="polite">
         {failed

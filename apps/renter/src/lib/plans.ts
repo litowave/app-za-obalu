@@ -19,21 +19,21 @@ export const PLANS: PlanInfo[] = [
     key: "map",
     label: "Karta",
     price: "Besplatno",
-    text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod.",
+    text: "Tvoj objekt na karti: lokacija, opis i ponuda.",
   },
   {
     key: "counter",
     label: "Promet",
     price: "25 € / sezona",
     intro: { now: "25 €", was: "49 €" },
-    text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod + gužva na karti.",
+    text: "Tvoj objekt na karti: lokacija, opis i ponuda + gužva na karti.",
   },
   {
     key: "notebook",
     label: "Bilježnica",
     price: "49 € / sezona",
     intro: { now: "49 €", was: "99 €" },
-    text: "Tvoj objekt na karti: lokacija, opis, ponuda i QR kod, gužva na karti + pregled prometa i izvještaj.",
+    text: "Tvoj objekt na karti: lokacija, opis i ponuda, gužva na karti + pregled prometa i izvještaj.",
   },
 ];
 

@@ -40,6 +40,8 @@
     "noPlace": "Località non presente nell'elenco",
     "locate": "La mia posizione",
     "locateFailed": "Posizione non disponibile. Cerca una località per nome.",
+    "locateCta": "Usa la mia posizione attuale",
+    "locating": "Cerco la posizione…",
     "list": "Elenco",
     "map": "Mappa",
     "notBusy": "Poco affollato",
