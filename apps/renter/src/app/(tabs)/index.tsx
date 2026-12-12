@@ -80,7 +80,7 @@ export default function Danas() {
   const features = active
     ? planFeatures(active.business)
     : { count: true, units: true, reservations: true, reports: true };
-  // Bez Bilježnice nema mreže mjesta: vide se samo vrste koje se broje.
+  // Bez Bilježnice vide se samo vrste koje se broje (ulaznice, usluge).
   const types = useMemo(
     () =>
       !features.count
@@ -90,6 +90,12 @@ export default function Danas() {
           : nb.types.filter((t) => t.tracking === "count"),
     [nb.types, features.count, features.units],
   );
+  // Predmeti koje paket Promet ne bilježi, imenom, da se odmah zna o čemu je riječ.
+  const hiddenNames = useMemo(() => {
+    const names = nb.types.filter((t) => !types.includes(t)).map((t) => t.name);
+    if (names.length <= 1) return names[0] ?? "";
+    return `${names.slice(0, -1).join(", ")} i ${names[names.length - 1]}`;
+  }, [nb.types, types]);
   const type: ItemType | undefined = types.find((t) => t.id === typeId) ?? types[0];
   const typeSlots = useMemo(
     () => nb.slots.filter((s) => s.item_type_id === type?.id),
@@ -287,11 +293,8 @@ export default function Danas() {
         {nb.types.length === 0 && !nb.loading && features.count ? (
           <Body muted>Još nema predmeta. Dodaj ih pod „Predmeti”.</Body>
         ) : null}
-        {features.count && !features.units && nb.types.length > types.length ? (
-          <Body muted>
-            Vrste po komadu (mreža mjesta) bilježe se u paketu Bilježnica. Ovdje se vide one koje se
-            broje.
-          </Body>
+        {features.count && !features.units && hiddenNames ? (
+          <Body muted>{hiddenNames} se bilježe u paketu Bilježnica.</Body>
         ) : null}
 
         <ScrollView
