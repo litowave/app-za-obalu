@@ -77,8 +77,9 @@ function Gate() {
   // Navigacija mora ostati montirana i dok se učitava, inače se aplikacija ispočetka montira.
   const busy = authLoading || (session && (loading || !adminLoaded));
   const insets = useSafeAreaInsets();
-  // Odjava je uvijek gore desno, na svakom ekranu nakon prijave.
-  const bar = !!session && first !== "prijava";
+  // Odjava je uvijek gore desno čim postoji prijava, i dok se objekti još učitavaju ili
+  // se nisu učitali: zasloni za učitavanje i grešku pokrivaju samo dio ispod trake.
+  const bar = !!session;
   return (
     <View style={s.page}>
       <View style={s.column}>
@@ -95,61 +96,67 @@ function Gate() {
           </View>
         ) : null}
         {/* Traka je već odmaknula vrh, pa ekrani ispod ne dodaju još jedan razmak. */}
-        <SafeAreaInsetsContext.Provider value={bar ? { ...insets, top: 0 } : insets}>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: color.background },
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="prijava" />
-            <Stack.Screen name="carobnjak" />
-            <Stack.Screen name="pregled" />
-            <Stack.Screen name="radni-dan" />
-            <Stack.Screen name="admin" />
-            <Stack.Screen name="izvjestaji" />
-            <Stack.Screen name="prosle-sezone" />
-            <Stack.Screen name="uvjeti" />
-            <Stack.Screen name="privatnost" />
-          </Stack>
-        </SafeAreaInsetsContext.Provider>
-        {session && !busy && failed && memberships.length === 0 ? (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 16,
-                padding: 24,
-                backgroundColor: color.background,
-              },
-            ]}
-          >
-            <Text
-              style={{
-                fontFamily: fonts.body,
-                fontSize: 16,
-                color: color.text,
-                textAlign: "center",
+        <View style={s.body}>
+          <SafeAreaInsetsContext.Provider value={bar ? { ...insets, top: 0 } : insets}>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: color.background },
               }}
             >
-              Tvoji objekti se nisu učitali. Provjeri vezu i pokušaj ponovno.
-            </Text>
-            <Button title="Pokušaj ponovno" onPress={() => void refresh()} />
-          </View>
-        ) : null}
-        {busy ? (
-          <View
-            style={[
-              StyleSheet.absoluteFill,
-              { alignItems: "center", justifyContent: "center", backgroundColor: color.background },
-            ]}
-          >
-            <ActivityIndicator color={color.buttonText} />
-          </View>
-        ) : null}
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="prijava" />
+              <Stack.Screen name="carobnjak" />
+              <Stack.Screen name="pregled" />
+              <Stack.Screen name="radni-dan" />
+              <Stack.Screen name="admin" />
+              <Stack.Screen name="izvjestaji" />
+              <Stack.Screen name="prosle-sezone" />
+              <Stack.Screen name="uvjeti" />
+              <Stack.Screen name="privatnost" />
+            </Stack>
+          </SafeAreaInsetsContext.Provider>
+          {session && !busy && failed && memberships.length === 0 ? (
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 16,
+                  padding: 24,
+                  backgroundColor: color.background,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  fontFamily: fonts.body,
+                  fontSize: 16,
+                  color: color.text,
+                  textAlign: "center",
+                }}
+              >
+                Tvoji objekti se nisu učitali. Provjeri vezu i pokušaj ponovno.
+              </Text>
+              <Button title="Pokušaj ponovno" onPress={() => void refresh()} />
+            </View>
+          ) : null}
+          {busy ? (
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: color.background,
+                },
+              ]}
+            >
+              <ActivityIndicator color={color.buttonText} />
+            </View>
+          ) : null}
+        </View>
       </View>
     </View>
   );
@@ -167,6 +174,7 @@ const s = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
     borderColor: color.border,
   },
+  body: { flex: 1 },
   bar: {
     flexDirection: "row",
     alignItems: "center",
