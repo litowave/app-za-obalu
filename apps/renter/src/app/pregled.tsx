@@ -15,7 +15,7 @@ import { useBusiness } from "@/lib/business";
 import { categoryLabel } from "@/lib/categories";
 import { createItemType } from "@/lib/items";
 import { oibValid } from "@/lib/oib";
-import { PLANS, planFeatures } from "@/lib/plans";
+import { PAID_PLANS, PLANS, planFeatures } from "@/lib/plans";
 import { awaitsApproval } from "@/lib/review";
 import { saveErrorMessage, signOut, supabase } from "@/lib/supabase";
 
@@ -57,7 +57,7 @@ export default function Pregled() {
   // Koraci 1 i 2 (objekt već postoji): ispravak naziva, vrste, paketa, mjesta i lokacije.
   const [name, setName] = useState("");
   const [category, setCategory] = useState<BusinessCategory>("beach");
-  const [plan, setPlan] = useState<BusinessPlan>("notebook");
+  const [plan, setPlan] = useState<BusinessPlan>(PAID_PLANS ? "notebook" : "map");
   const [pastImport, setPastImport] = useState(false);
   const [place, setPlace] = useState("");
   const [coords, setCoords] = useState<PickedLocation | null>(null);
@@ -113,7 +113,7 @@ export default function Pregled() {
 
   const isOwner = m.role === "owner";
   const submitted = b.is_published && !b.approved_at;
-  const planLabel = PLANS.find((p) => p.key === b.plan)?.label ?? "";
+  const planLabel = PAID_PLANS ? (PLANS.find((p) => p.key === b.plan)?.label ?? "") : "";
 
   async function copyFrom(fromId: string) {
     if (!b) return;
@@ -176,7 +176,7 @@ export default function Pregled() {
     if (!b) return;
     setName(b.name);
     setCategory(b.category);
-    setPlan(b.plan);
+    setPlan(PAID_PLANS ? b.plan : "map");
     setPastImport(b.past_import);
     setPlace(b.place ?? "");
     setError(null);
@@ -255,7 +255,7 @@ export default function Pregled() {
         <Title>{submitted ? "Poslano na pregled" : "Objekt još nije odobren"}</Title>
         <Body>
           {submitted
-            ? `${b.name} čeka odobrenje. Provjeravamo lokaciju, ponudu i podatke o obrtu. Nakon odobrenja objekt je na karti, a bilježnica ti se otvara.`
+            ? `${b.name} čeka odobrenje. Provjeravamo lokaciju, ponudu i podatke o obrtu. Nakon odobrenja objekt je na karti.`
             : `${b.name} još nije odobren. Bilježnica se otvara kad vlasnik pošalje objekt na pregled i kad bude odobren.`}
         </Body>
         <Card>
@@ -281,7 +281,7 @@ export default function Pregled() {
           </Card>
         ) : null}
         {hasOther ? (
-          <Button title="Natrag u bilježnicu" kind="text" onPress={() => router.replace("/")} />
+          <Button title="Natrag" kind="text" onPress={() => router.replace("/")} />
         ) : (
           <Button title="Odjava" kind="text" onPress={() => void signOut()} />
         )}
@@ -297,18 +297,20 @@ export default function Pregled() {
           <Title>Tvoj objekt</Title>
           <Field label="Naziv" value={name} onChangeText={setName} />
           <CategoryPicker value={category} onChange={setCategory} businessId={b.id} />
-          <View style={{ gap: space.s }}>
-            <Label>Paket</Label>
-            <PlanPicker
-              value={plan}
-              onChange={(p) => {
-                setPlan(p);
-                if (p !== "notebook") setPastImport(false);
-              }}
-              addon={pastImport}
-              onAddon={setPastImport}
-            />
-          </View>
+          {PAID_PLANS ? (
+            <View style={{ gap: space.s }}>
+              <Label>Paket</Label>
+              <PlanPicker
+                value={plan}
+                onChange={(p) => {
+                  setPlan(p);
+                  if (p !== "notebook") setPastImport(false);
+                }}
+                addon={pastImport}
+                onAddon={setPastImport}
+              />
+            </View>
+          ) : null}
           <Field
             label="Mjesto"
             value={place}

@@ -33,7 +33,7 @@ import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
 import { isOnMap, openOnMap } from "@/lib/mapLink";
 import { oibValid } from "@/lib/oib";
-import { PLANS, planFeatures } from "@/lib/plans";
+import { PAID_PLANS, PLANS, planFeatures } from "@/lib/plans";
 import { type PushState, usePushSettings } from "@/lib/push";
 import { errorMessage, signOut, supabase } from "@/lib/supabase";
 import { requestTranslation } from "@/lib/translate";
@@ -483,36 +483,38 @@ export default function Postavke() {
 
       {isOwner ? (
         <>
-          <View style={s.block}>
-            <SectionHeading>Paket</SectionHeading>
-            <PlanPicker
-              value={requestedPlan ?? b.plan}
-              onChange={(plan) => {
-                planChange.current = changePlan(plan);
-              }}
-              addon={b.is_demo || (b.past_import && pending?.past_import !== false)}
-              addonLocked={b.is_demo}
-              onAddon={(on) => void setPastImport(on)}
-            />
-            {b.past_import && pending?.past_import === false && !requestedPlan ? (
-              <Body muted>
-                Zatraženo isključivanje unosa prošlih godina. Do potvrde ostaje uključen.
-              </Body>
-            ) : null}
-            {requestedPlan ? (
-              <Body muted>
-                {`Zatražen paket ${planName(requestedPlan)}. Do potvrde vrijedi ${planName(b.plan)}.${
-                  b.past_import && requestedPlan !== "notebook"
-                    ? " Unos prošlih godina se tada isključuje."
-                    : ""
-                }`}
-              </Body>
-            ) : reviewed ? (
-              <Body muted>Paket možeš promijeniti, a promjenu potvrđuje Lito.</Body>
-            ) : null}
-            {paidText(b) ? <Body muted>{paidText(b)}</Body> : null}
-            {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
-          </View>
+          {PAID_PLANS ? (
+            <View style={s.block}>
+              <SectionHeading>Paket</SectionHeading>
+              <PlanPicker
+                value={requestedPlan ?? b.plan}
+                onChange={(plan) => {
+                  planChange.current = changePlan(plan);
+                }}
+                addon={b.is_demo || (b.past_import && pending?.past_import !== false)}
+                addonLocked={b.is_demo}
+                onAddon={(on) => void setPastImport(on)}
+              />
+              {b.past_import && pending?.past_import === false && !requestedPlan ? (
+                <Body muted>
+                  Zatraženo isključivanje unosa prošlih godina. Do potvrde ostaje uključen.
+                </Body>
+              ) : null}
+              {requestedPlan ? (
+                <Body muted>
+                  {`Zatražen paket ${planName(requestedPlan)}. Do potvrde vrijedi ${planName(b.plan)}.${
+                    b.past_import && requestedPlan !== "notebook"
+                      ? " Unos prošlih godina se tada isključuje."
+                      : ""
+                  }`}
+                </Body>
+              ) : reviewed ? (
+                <Body muted>Paket možeš promijeniti, a promjenu potvrđuje Lito.</Body>
+              ) : null}
+              {paidText(b) ? <Body muted>{paidText(b)}</Body> : null}
+              {errorFor === "plan" ? <ErrorText>{error}</ErrorText> : null}
+            </View>
+          ) : null}
 
           {!b.is_demo ? (
             <View style={s.block}>
@@ -749,8 +751,9 @@ export default function Postavke() {
             <View style={s.block}>
               <SectionHeading>Izvještaji</SectionHeading>
               <Body muted>
-                Prihod po godinama i mjesecima i usporedba dan po dan. Unos prošlih godina (ručno,
-                iz Excel tablice, slike ili PDF-a) je dodatak, 19 € jednokratno.
+                {PAID_PLANS
+                  ? "Prihod po godinama i mjesecima i usporedba dan po dan. Unos prošlih godina (ručno, iz Excel tablice, slike ili PDF-a) je dodatak, 19 € jednokratno."
+                  : "Prihod po godinama i mjesecima i usporedba dan po dan."}
               </Body>
               <Button
                 title="Otvori izvještaje"

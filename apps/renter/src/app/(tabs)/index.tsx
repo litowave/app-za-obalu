@@ -45,7 +45,7 @@ import {
 import { useBusiness } from "@/lib/business";
 import { openOnMap } from "@/lib/mapLink";
 import { useNotebook } from "@/lib/notebook";
-import { planFeatures } from "@/lib/plans";
+import { PAID_PLANS, planFeatures } from "@/lib/plans";
 import { useSun } from "@/lib/sun";
 import { errorMessage, supabase } from "@/lib/supabase";
 
@@ -237,8 +237,9 @@ export default function Danas() {
         ) : null}
         {!features.count ? (
           <Banner>
-            Paket Karta: objekt je na karti za turiste. Ponudu i cijene uređuješ u Predmetima. Za
-            bilježenje prometa, blagajnu i gužvu na karti zatraži paket u Postavkama.
+            {PAID_PLANS
+              ? "Paket Karta: objekt je na karti za turiste. Ponudu i cijene uređuješ u Predmetima. Za bilježenje prometa, blagajnu i gužvu na karti zatraži paket u Postavkama."
+              : "Objekt je na karti za turiste. Ponudu i cijene uređuješ u Predmetima, a opis, kontakt i radno vrijeme u Postavkama."}
           </Banner>
         ) : null}
 

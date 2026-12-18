@@ -11,10 +11,12 @@ import { SaveError } from "@/components/SaveError";
 import { Body, Button, ErrorText, Field, Label, Row, Screen, space, Title } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useBusiness } from "@/lib/business";
+import { PAID_PLANS } from "@/lib/plans";
 import { saveErrorMessage, sessionProblem, supabase } from "@/lib/supabase";
 
 /** Najam po komadu (ležaljke, cabane, vodeni sportovi) idu u bilježnicu, ulaznice i usluge u brojanje. */
 function planFor(category: BusinessCategory): BusinessPlan {
+  if (!PAID_PLANS) return "map";
   return category === "beach" || category === "watersports" ? "notebook" : "counter";
 }
 
@@ -41,7 +43,7 @@ export default function Carobnjak() {
   const [step, setStep] = useState(1);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<BusinessCategory>("beach");
-  const [plan, setPlan] = useState<BusinessPlan>("notebook");
+  const [plan, setPlan] = useState<BusinessPlan>(PAID_PLANS ? "notebook" : "map");
   const [planTouched, setPlanTouched] = useState(false);
   const [pastImport, setPastImport] = useState(false);
   const [place, setPlace] = useState("");
@@ -60,7 +62,7 @@ export default function Carobnjak() {
     setStep(d.step === 2 ? 2 : 1);
     setName(d.name ?? "");
     setCategory(d.category ?? "beach");
-    setPlan(d.plan ?? "notebook");
+    setPlan(PAID_PLANS ? (d.plan ?? "notebook") : "map");
     setPlanTouched(!!d.planTouched);
     setPastImport(!!d.pastImport);
     setPlace(d.place ?? "");
@@ -147,19 +149,21 @@ export default function Carobnjak() {
               if (!planTouched) setPlan(planFor(c));
             }}
           />
-          <View style={{ gap: space.s }}>
-            <Label>Paket</Label>
-            <PlanPicker
-              value={plan}
-              onChange={(p) => {
-                setPlan(p);
-                setPlanTouched(true);
-                if (p !== "notebook") setPastImport(false);
-              }}
-              addon={plan === "notebook" && pastImport}
-              onAddon={setPastImport}
-            />
-          </View>
+          {PAID_PLANS ? (
+            <View style={{ gap: space.s }}>
+              <Label>Paket</Label>
+              <PlanPicker
+                value={plan}
+                onChange={(p) => {
+                  setPlan(p);
+                  setPlanTouched(true);
+                  if (p !== "notebook") setPastImport(false);
+                }}
+                addon={plan === "notebook" && pastImport}
+                onAddon={setPastImport}
+              />
+            </View>
+          ) : null}
           <Field
             label="Mjesto"
             value={place}

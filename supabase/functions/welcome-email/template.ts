@@ -54,7 +54,7 @@ export function welcomeEmail({ name, variant, appUrl }: Input): Mail {
   const intro =
     variant === "handover"
       ? "tvoj objekt je već unesen u Lito i sada je na tvom računu. Pogledaj jesu li naziv, lokacija, ponuda i cijene točni i ispravi što ne valja."
-      : "tvoj račun u Litu je otvoren. Lito je digitalna bilježnica za najam uz more: vidiš što je slobodno, rezervirano i prodano, koliko je ušlo u kasu, a turisti te pronalaze na karti.";
+      : "tvoj račun u Litu je otvoren. Lito je karta ponude uz more: turisti u apartmanima skeniraju QR kod i vide što se nudi u blizini, s cijenama i kontaktom. Mjesto na karti je besplatno.";
 
   const stepsLead =
     variant === "handover"
@@ -62,7 +62,7 @@ export function welcomeEmail({ name, variant, appUrl }: Input): Mail {
       : "Za početak upiši četiri stvari:";
 
   const after =
-    "Kad je sve upisano, klikni „Pošalji na pregled“. Svaki objekt pregledam osobno i javim ti se. Nakon odobrenja objekt je na karti i otvara se cijela bilježnica.";
+    "Kad je sve upisano, klikni „Pošalji na pregled“. Svaki objekt pregledam osobno i javim ti se. Nakon odobrenja objekt je na karti.";
 
   const help = "Ako nešto zapne ili nije jasno, samo odgovori na ovaj mail.";
 
