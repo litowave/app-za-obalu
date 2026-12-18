@@ -1,5 +1,12 @@
 import type { BusinessPlan } from "@obala/db";
 
+/**
+ * Plaćeni paketi (Promet, Bilježnica) i dodaci (odluka 18. 12. 2026.): zasad skriveni. Novi
+ * iznajmljivač dodaje samo mjesto na karti, besplatno. Postojeći objekti zadržavaju svoj paket.
+ * Vraća se na true kad se naplata ponovno uključi.
+ */
+export const PAID_PLANS = false;
+
 export interface PlanInfo {
   key: BusinessPlan;
   label: string;

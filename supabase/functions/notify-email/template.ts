@@ -300,14 +300,14 @@ export function approvedEmail(o: { businessName: string; appUrl: string; mapUrl:
   return layout({
     lang: "hr",
     subject: `${o.businessName} je na karti`,
-    preheader: "Objekt je odobren i bilježnica je otvorena.",
+    preheader: "Objekt je odobren i vidljiv turistima na karti.",
     blocks: [
       { p: "Pozdrav," },
       {
-        p: `pregledala sam ${o.businessName} i sve je u redu. Objekt je od sada na karti za turiste, a u aplikaciji ti je otvorena cijela bilježnica.`,
+        p: `pregledala sam ${o.businessName} i sve je u redu. Objekt je od sada na karti za turiste.`,
       },
       {
-        note: "Naziv, opis, lokaciju, kontakt, radno vrijeme, podatke o obrtu i paket i dalje možeš mijenjati, a promjena ide meni na brzu provjeru. Predmeti, cijene i rezervacije mijenjaju se odmah.",
+        note: "Naziv, opis, lokaciju, kontakt, radno vrijeme, podatke o obrtu i dalje možeš mijenjati, a promjena ide meni na brzu provjeru. Ponuda i cijene mijenjaju se odmah.",
       },
       { button: { label: "Otvori Lito", url: o.appUrl } },
       { p: `Kako te turisti vide: ${o.mapUrl}` },

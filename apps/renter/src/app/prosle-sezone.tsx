@@ -33,7 +33,7 @@ import {
   Title,
 } from "@/components/ui";
 import { useBusiness } from "@/lib/business";
-import { PAST_IMPORT } from "@/lib/plans";
+import { PAID_PLANS, PAST_IMPORT } from "@/lib/plans";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { readXlsx } from "@/lib/xlsx";
 
@@ -146,10 +146,14 @@ export default function ProsleSezone() {
           Promet iz godina prije aplikacije unosiš ručno, iz Excel tablice, sa slike ili PDF-a
           bilježnice. Izvještaji ga onda uspoređuju s ovom sezonom.
         </Body>
-        <Body>{`${PAST_IMPORT.label}, ${PAST_IMPORT.price}.`}</Body>
+        {PAID_PLANS ? <Body>{`${PAST_IMPORT.label}, ${PAST_IMPORT.price}.`}</Body> : null}
         {biz.plan === "notebook" ? (
           <Button
-            title={`Dodaj unos prošlih godina, ${PAST_IMPORT.price}`}
+            title={
+              PAID_PLANS
+                ? `Dodaj unos prošlih godina, ${PAST_IMPORT.price}`
+                : "Dodaj unos prošlih godina"
+            }
             onPress={() => void addPastImport()}
             loading={adding}
             block
