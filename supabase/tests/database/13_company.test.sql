@@ -1,7 +1,7 @@
 -- Podaci o obrtu prije zahtjeva za objavu na karti.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('d4444444-0000-0000-0000-000000000004', 'obrt@test.local'),
@@ -17,11 +17,13 @@ set local request.jwt.claims = '{"sub":"d4444444-0000-0000-0000-000000000004","r
 insert into public.businesses (id, name, slug, category, location) values
   ('f1000000-0000-0000-0000-000000000001', 'Ležaljke Obrt', 'lezaljke-obrt', 'beach', 'SRID=4326;POINT(15.94 43.64)');
 
-select throws_ok(
+select lives_ok(
   $$ update public.businesses set is_published = true where id = 'f1000000-0000-0000-0000-000000000001' $$,
-  'P0001', 'Prije zahtjeva za objavu upiši podatke o obrtu ili tvrtki (naziv, OIB, adresa)',
-  'bez podataka o obrtu nema zahtjeva za objavu'
+  'zahtjev za objavu prolazi i bez podataka o obrtu'
 );
+select is((select approved_at from public.businesses where id = 'f1000000-0000-0000-0000-000000000001'),
+  null, 'poslan objekt čeka odobrenje');
+update public.businesses set is_published = false where id = 'f1000000-0000-0000-0000-000000000001';
 select throws_ok(
   $$ update public.profiles set company_oib = '12345678901' where id = auth.uid() $$,
   '23514', null, 'neispravan OIB se ne sprema'
@@ -38,6 +40,14 @@ select is((select count(*)::int from public.profiles), 1, 'iznajmljivač vidi sa
 set local request.jwt.claims = '{"sub":"e5555555-0000-0000-0000-000000000005","role":"authenticated"}';
 select is((select company_oib from public.profiles where id = 'd4444444-0000-0000-0000-000000000004'),
   '69435151530', 'administrator vidi OIB vlasnika');
+select is((select email from public.admin_owner_emails(array['d4444444-0000-0000-0000-000000000004'::uuid])),
+  'obrt@test.local', 'administrator vidi e-mail vlasnika');
+
+set local request.jwt.claims = '{"sub":"d4444444-0000-0000-0000-000000000004","role":"authenticated"}';
+select throws_ok(
+  $$ select * from public.admin_owner_emails(array['e5555555-0000-0000-0000-000000000005'::uuid]) $$,
+  '42501', 'Samo administrator', 'iznajmljivač ne vidi tuđe e-mailove'
+);
 
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
