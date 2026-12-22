@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(16);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-0000-0000-0000-000000000001', 'a@test.local', '{}'),
@@ -83,6 +83,15 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"22222222-0000-0000-0000-000000000002","role":"authenticated"}';
 select is((public.business_public('rab') ->> 'listed')::boolean, false,
   'vlasnik vidi svoj neodobreni objekt kako će ga vidjeti turisti');
+
+-- Administrator prije odobrenja otvara cijeli objekt (gumb Pregledaj).
+reset role;
+insert into auth.users (id, email) values ('33333333-0000-0000-0000-000000000003', 'admin10@test.local');
+insert into public.platform_admins (user_id) values ('33333333-0000-0000-0000-000000000003');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"33333333-0000-0000-0000-000000000003","role":"authenticated"}';
+select is(public.business_public('rab') ->> 'name', 'Neodobreni Rab',
+  'administrator vidi cijeli objekt prije odobrenja');
 
 select * from finish();
 rollback;

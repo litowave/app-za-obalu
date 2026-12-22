@@ -2,6 +2,7 @@ import type { BusinessPlan } from "@obala/db";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { BusinessPreview } from "@/components/BusinessPreview";
 import { QrCodesAdmin } from "@/components/QrCodesAdmin";
 import {
   Body,
@@ -11,9 +12,11 @@ import {
   ErrorText,
   Field,
   fonts,
+  Label,
   Row,
   Screen,
   SectionHeading,
+  Sheet,
   space,
   Title,
 } from "@/components/ui";
@@ -26,6 +29,7 @@ import { requestTranslation } from "@/lib/translate";
 
 interface AdminBusiness {
   id: string;
+  slug: string;
   name: string;
   place: string | null;
   category: string;
@@ -139,6 +143,8 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [list, setList] = useState<AdminBusiness[]>([]);
   const [query, setQuery] = useState("");
+  // Objekt otvoren za pregled prije odluke.
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [paid, setPaid] = useState<Record<string, string>>({});
@@ -155,9 +161,11 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     const { data, error: e } = await supabase
       .from("businesses")
       .select(
-        "id, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id",
+        "id, slug, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id",
       )
       .eq("is_demo", false)
+      // Samo poslani na pregled ili već odobreni: objekti u izradi i odbijeni se ne vide.
+      .or("is_published.eq.true,approved_at.not.is.null")
       .order("created_at", { ascending: false });
     if (e) setError(errorMessage(e));
     const { data: ch } = await supabase
@@ -197,6 +205,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
   );
 
   const pending = list.filter((b) => b.is_published && !b.approved_at);
+  const preview = pending.find((b) => b.id === previewId) ?? null;
   const others = useMemo(() => {
     const q = query.trim().toLowerCase();
     return list
@@ -214,6 +223,34 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     if (e) setError(errorMessage(e));
     await load();
     await refreshCount();
+  }
+
+  async function approve(b: AdminBusiness) {
+    await run(`ok-${b.id}`, () => {
+      requestTranslation(b.id);
+      return supabase.rpc("approve_business", { p_business_id: b.id });
+    });
+    setPreviewId(null);
+  }
+
+  async function reject(b: AdminBusiness) {
+    await run(`no-${b.id}`, () => supabase.rpc("reject_business", { p_business_id: b.id }));
+    setPreviewId(null);
+  }
+
+  /** Odluka o objektu, ista na kartici i na dnu pregleda. */
+  function decision(b: AdminBusiness) {
+    return (
+      <Row gap={space.s}>
+        <Button title="Odobri" loading={busy === `ok-${b.id}`} onPress={() => void approve(b)} />
+        <Button
+          title="Odbij"
+          kind="glass"
+          loading={busy === `no-${b.id}`}
+          onPress={() => void reject(b)}
+        />
+      </Row>
+    );
   }
 
   function savePaid(b: AdminBusiness) {
@@ -263,28 +300,8 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
             </Body>
             <Body muted>Prijavljen {showDate(b.created_at)}</Body>
             <CompanyLine c={companies[b.owner_id]} />
-            <Row gap={space.s}>
-              <Button
-                title="Odobri"
-                loading={busy === `ok-${b.id}`}
-                onPress={() =>
-                  void run(`ok-${b.id}`, () => {
-                    requestTranslation(b.id);
-                    return supabase.rpc("approve_business", { p_business_id: b.id });
-                  })
-                }
-              />
-              <Button
-                title="Odbij"
-                kind="glass"
-                loading={busy === `no-${b.id}`}
-                onPress={() =>
-                  void run(`no-${b.id}`, () =>
-                    supabase.rpc("reject_business", { p_business_id: b.id }),
-                  )
-                }
-              />
-            </Row>
+            <Button title="Pregledaj" kind="glass" block onPress={() => setPreviewId(b.id)} />
+            {decision(b)}
           </Card>
         ))}
         <Body muted>
@@ -430,6 +447,20 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
           </Card>
         ))}
       </View>
+
+      <Sheet visible={!!preview} onClose={() => setPreviewId(null)}>
+        {preview ? (
+          <View style={s.preview}>
+            <BusinessPreview slug={preview.slug} />
+            <View>
+              <Label>Obrt ili tvrtka</Label>
+              <CompanyLine c={companies[preview.owner_id]} />
+            </View>
+            {decision(preview)}
+            <Button title="Zatvori" kind="text" onPress={() => setPreviewId(null)} />
+          </View>
+        ) : null}
+      </Sheet>
     </Screen>
   );
 }
@@ -437,6 +468,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
 const s = StyleSheet.create({
   block: { gap: space.m },
   card: { gap: 6 },
+  preview: { gap: space.l },
   name: { fontFamily: fonts.bodyStrong, fontSize: 16, color: color.text },
   company: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: color.text },
 });
