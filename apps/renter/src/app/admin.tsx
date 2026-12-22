@@ -39,6 +39,7 @@ interface AdminBusiness {
   subscription_until: string | null;
   created_at: string;
   owner_id: string;
+  phone: string | null;
 }
 
 interface Company {
@@ -49,11 +50,48 @@ interface Company {
 
 /** Podaci o obrtu vlasnika, za provjeru u registru i za račun. */
 function CompanyLine({ c }: { c: Company | undefined }) {
-  if (!c?.company_oib) return <Body muted>Podaci o obrtu nisu upisani.</Body>;
+  const parts = [c?.company_name, c?.company_oib && `OIB ${c.company_oib}`, c?.company_address];
+  if (!parts.some(Boolean)) return <Body muted>Podaci o obrtu nisu upisani.</Body>;
   return (
     <Text style={s.company} selectable>
-      {c.company_name} · OIB {c.company_oib} · {c.company_address}
+      {parts.filter(Boolean).join(" · ")}
     </Text>
+  );
+}
+
+/** Što od podataka o obrtu nedostaje (prazno = sve je upisano). */
+function missingCompany(c: Company | undefined): string[] {
+  const missing: string[] = [];
+  if (!c?.company_name) missing.push("naziv");
+  if (!c?.company_oib) missing.push("OIB");
+  if (!c?.company_address) missing.push("adresa");
+  return missing;
+}
+
+/** Obrt, što od podataka nedostaje i kako se javiti vlasniku; za objekt koji čeka odluku. */
+function OwnerInfo({
+  c,
+  email,
+  phone,
+}: {
+  c: Company | undefined;
+  email: string | undefined;
+  phone: string | null;
+}) {
+  const missing = missingCompany(c);
+  const contact = [email, phone].filter(Boolean).join(" · ");
+  return (
+    <>
+      <CompanyLine c={c} />
+      {missing.length > 0 ? (
+        <Text style={s.note}>{`Nedostaje: ${missing.join(", ")}. Javi se vlasniku.`}</Text>
+      ) : null}
+      {contact ? (
+        <Text style={s.company} selectable>
+          {contact}
+        </Text>
+      ) : null}
+    </>
   );
 }
 
@@ -140,6 +178,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
   const router = useRouter();
   const { memberships } = useBusiness();
   const { refresh: refreshCount } = useAdmin();
+  const [emails, setEmails] = useState<Record<string, string>>({});
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [list, setList] = useState<AdminBusiness[]>([]);
   const [query, setQuery] = useState("");
@@ -161,7 +200,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     const { data, error: e } = await supabase
       .from("businesses")
       .select(
-        "id, slug, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id",
+        "id, slug, name, place, category, plan, is_published, approved_at, subscription_until, created_at, owner_id, phone",
       )
       .eq("is_demo", false)
       // Samo poslani na pregled ili već odobreni: objekti u izradi i odbijeni se ne vide.
@@ -186,11 +225,15 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
       ...new Set([...data.map((b) => b.owner_id), ...(pc ?? []).map((x) => x.user_id)]),
     ];
     if (owners.length === 0) return;
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, company_name, company_oib, company_address")
-      .in("id", owners);
+    const [{ data: profiles }, { data: mails }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, company_name, company_oib, company_address")
+        .in("id", owners),
+      supabase.rpc("admin_owner_emails", { p_owner_ids: owners }),
+    ]);
     setCompanies(Object.fromEntries((profiles ?? []).map((p) => [p.id, p])));
+    setEmails(Object.fromEntries((mails ?? []).map((m) => [m.id, m.email])));
   }, []);
 
   useEffect(() => {
@@ -204,6 +247,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
     }, [load]),
   );
 
+  // Red čekanja: samo objekti koje je vlasnik poslao na pregled ("Pošalji na pregled").
   const pending = list.filter((b) => b.is_published && !b.approved_at);
   const preview = pending.find((b) => b.id === previewId) ?? null;
   const others = useMemo(() => {
@@ -299,7 +343,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
               {[b.place, categoryLabel(b.category), planLabel(b.plan)].filter(Boolean).join(" · ")}
             </Body>
             <Body muted>Prijavljen {showDate(b.created_at)}</Body>
-            <CompanyLine c={companies[b.owner_id]} />
+            <OwnerInfo c={companies[b.owner_id]} email={emails[b.owner_id]} phone={b.phone} />
             <Button title="Pregledaj" kind="glass" block onPress={() => setPreviewId(b.id)} />
             {decision(b)}
           </Card>
@@ -413,7 +457,7 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
           <Card key={b.id} style={s.card}>
             <Text style={s.name}>{b.name}</Text>
             <Body muted>
-              {[b.place, planLabel(b.plan), b.approved_at ? "na karti" : "nije na karti"]
+              {[b.place, planLabel(b.plan), b.is_published ? "na karti" : "odobren, nije na karti"]
                 .filter(Boolean)
                 .join(" · ")}
             </Body>
@@ -454,7 +498,11 @@ export function AdminView({ inTab = false }: { inTab?: boolean }) {
             <BusinessPreview slug={preview.slug} />
             <View>
               <Label>Obrt ili tvrtka</Label>
-              <CompanyLine c={companies[preview.owner_id]} />
+              <OwnerInfo
+                c={companies[preview.owner_id]}
+                email={emails[preview.owner_id]}
+                phone={preview.phone}
+              />
             </View>
             {decision(preview)}
             <Button title="Zatvori" kind="text" onPress={() => setPreviewId(null)} />
@@ -471,4 +519,5 @@ const s = StyleSheet.create({
   preview: { gap: space.l },
   name: { fontFamily: fonts.bodyStrong, fontSize: 16, color: color.text },
   company: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: color.text },
+  note: { fontFamily: fonts.bodyStrong, fontSize: 14, lineHeight: 20, color: color.text },
 });
